@@ -13,6 +13,7 @@ addEventListener('keydown', (e) => {
   const a = MAP_ACT[e.code];
   if (a) actions.push(a);
   if (/^Key[A-Z]$/.test(e.code)) actions.push({ ch: e.code.slice(3) });
+  if (/^(Digit|Numpad)[0-9]$/.test(e.code)) actions.push({ ch: e.code.slice(-1) });
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));

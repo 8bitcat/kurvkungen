@@ -1,11 +1,11 @@
 // HUD i spelpixlar: placering, skademätare, varv, fart, vapen/nitro, pengar, minikarta och meddelanden.
-import { drawText, GRAD, panel, tw } from './text.js?v=1';
-import { isoX, isoY } from './iso.js?v=1';
-import { css } from './pix.js?v=1';
-import { FRONT, REAR } from './cars.js?v=1';
-import { input } from './input.js?v=1';
-import { COMPOUNDS, TEAMS } from './f1.js?v=1';
-import { relS, idxAt } from './trackgeo.js?v=1';
+import { drawText, GRAD, panel, tw } from './text.js?v=2';
+import { isoX, isoY } from './iso.js?v=2';
+import { css } from './pix.js?v=2';
+import { FRONT, REAR } from './cars.js?v=2';
+import { input } from './input.js?v=2';
+import { COMPOUNDS, TEAMS } from './f1.js?v=2';
+import { relS, idxAt } from './trackgeo.js?v=2';
 
 export const ordinal = (n) => n + (n === 1 || n === 2 ? ':A' : ':E');
 export const fmtTime = (t) => { if (!(t >= 0)) return '-:--.--'; const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };

@@ -1,10 +1,10 @@
 // Djur som går över vägen. Små plattas till (blod på asfalten), mellanstora flyger iväg,
 // stora (älg, ko, ren, björn, kamel) är en riktig krock – bilen studsar och djuret kastas.
 // Djuren är små 3D-modeller (ellipsoider/cylindrar) som strålföljs till sprites i 8 vinklar.
-import { renderParts, ell, cyl, burnt } from './carsprites.js?v=1';
-import { hash, mul } from './pix.js?v=1';
-import { nearest, idxAt } from './trackgeo.js?v=1';
-import { MAT } from './world-gen.js?v=1';
+import { renderParts, ell, cyl, burnt } from './carsprites.js?v=2';
+import { hash, mul } from './pix.js?v=2';
+import { nearest, idxAt } from './trackgeo.js?v=2';
+import { MAT } from './world-gen.js?v=2';
 
 const C = (x, y, z, r, h, col) => cyl(x, y, z, r, h, col, 2); // lodrät cylinder (ben)
 const legs = (xf, xr, yw, h, r, col, sw) => [
@@ -299,10 +299,10 @@ export class Animals {
     const n = Math.round(r * r * 1.6);
     for (let k = 0; k < n; k++) {
       const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * r;
-      W.mark(x + Math.cos(a) * d, y + Math.sin(a) * d, z, k % 3 ? '#8a1018' : '#b81c24', 0.85);
+      W.mark(x + Math.cos(a) * d, y + Math.sin(a) * d, z, k % 3 ? '#2e8a26' : '#4cb83a', 0.85);
     }
     // utsmetat i körriktningen
-    if (sp > 30) for (let k = 0; k < r * 4; k++) { const t = Math.random() * r * 2.5, w = (Math.random() - 0.5) * r * 0.6; W.mark(x + ux * t - uy * w, y + uy * t + ux * w, z, '#7a0e14', 0.6); }
+    if (sp > 30) for (let k = 0; k < r * 4; k++) { const t = Math.random() * r * 2.5, w = (Math.random() - 0.5) * r * 0.6; W.mark(x + ux * t - uy * w, y + uy * t + ux * w, z, '#22701e', 0.6); }
   }
   // tutan skrämmer djuren av vägen
   scare(x, y, r) {

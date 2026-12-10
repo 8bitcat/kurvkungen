@@ -1,0 +1,7 @@
+{
+  "name": "kurvkungen-server",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "wrangler dev --port 8798", "test": "node test.mjs" },
+  "devDependencies": { "wrangler": "^4" }
+}

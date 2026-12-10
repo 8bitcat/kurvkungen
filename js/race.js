@@ -1,13 +1,13 @@
 // Ett lopp: startuppställning, nedräkning, fast tidssteg, krockar och tacklingar, rekvisita,
 // vapen och projektiler, djur, upplockningar, varv, placeringar, vrak och återinsättning.
-import { Car } from './car.js?v=1';
-import { prepareAI, makeAI, aiDrive } from './ai.js?v=1';
-import { FX } from './fx.js?v=1';
-import { idxAt } from './trackgeo.js?v=1';
-import { CONE_DOWN, oilSprite, glueSprite } from './props.js?v=1';
-import { Animals } from './animals.js?v=1';
-import { css } from './pix.js?v=1';
-import { gpSetup, gpCountdown, gpAero, gpCar, gpFinish } from './gp.js?v=1';
+import { Car } from './car.js?v=2';
+import { prepareAI, makeAI, aiDrive } from './ai.js?v=2';
+import { FX } from './fx.js?v=2';
+import { idxAt } from './trackgeo.js?v=2';
+import { CONE_DOWN, oilSprite, glueSprite } from './props.js?v=2';
+import { Animals } from './animals.js?v=2';
+import { css } from './pix.js?v=2';
+import { gpSetup, gpCountdown, gpAero, gpCar, gpFinish } from './gp.js?v=2';
 
 const STEP = 1 / 120;
 const PICK_KINDS = ['pengar', 'pengar', 'reparera', 'ammo', 'nitro', 'pengar'];

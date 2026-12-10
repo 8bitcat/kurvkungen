@@ -1,23 +1,29 @@
 // KURVKUNGEN – start, skalning, spelloop och alla skärmar (titel, menyer, garage, cuper, lopp, resultat).
-import { World } from './world.js?v=1';
-import { Race } from './race.js?v=1';
-import { Hud, ordinal, fmtTime } from './hud.js?v=1';
-import { drawRace, prewarm, carSprite } from './render.js?v=1';
-import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=1';
-import { drawText, GRAD, panel, tw } from './text.js?v=1';
-import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=1';
-import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=1';
-import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=1';
-import { save, persist, resetSave } from './save.js?v=1';
-import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=1';
-import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=1';
-import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=1';
-import { lapEstimate } from './gp.js?v=1';
-import { VERSION } from './version.js?v=1';
-import { css } from './pix.js?v=1';
-import { Host, Client, snapshot } from './net.js?v=1';
-import { Mirror } from './mirror.js?v=1';
-import { makeAI } from './ai.js?v=1';
+import { World } from './world.js?v=2';
+import { Race } from './race.js?v=2';
+import { Hud, ordinal, fmtTime } from './hud.js?v=2';
+import { drawRace, prewarm, carSprite } from './render.js?v=2';
+import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=2';
+import { drawText, GRAD, panel, tw } from './text.js?v=2';
+import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=2';
+import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=2';
+import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=2';
+import { save, persist, resetSave } from './save.js?v=2';
+import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=2';
+import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=2';
+import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=2';
+import { lapEstimate } from './gp.js?v=2';
+import { VERSION } from './version.js?v=2';
+import { css } from './pix.js?v=2';
+import { Host, Client, snapshot } from './net.js?v=2';
+import { Mirror } from './mirror.js?v=2';
+import { makeAI } from './ai.js?v=2';
+import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=2';
+import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=2';
+import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=2';
+import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=2';
+import { startaAppuppdatering } from './appuppdatering.js?v=2';
+startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på webben gör den ingenting
 
 const Q = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
@@ -42,6 +48,8 @@ function resize() {
 setPointerMap((cx, cy) => [Math.floor((cx * DPR - OXs) / S), Math.floor((cy * DPR - OYs) / S)]);
 addEventListener('resize', resize);
 
+prof();
+if (save.champ && !gpById(save.champ.cup)) { save.champ = null; persist(); }
 const G = { state: 'boot', t: 0, world: null, race: null, hud: null, cam: { x: 0, y: 0, z: 0, shx: 0, shy: 0, shake: 0 }, menu: null, cfg: null, msg: '', loadP: 0, follow: null, followT: 0, results: null, stats: {} };
 window.G = G;
 
@@ -156,6 +164,7 @@ async function boot() {
   startAttract();
   G.state = 'title';
   startMusic('menu');
+  startServices();
 }
 
 function startAttract() {
@@ -206,10 +215,14 @@ export function gEntry(id) {
   }
   return g;
 }
-function playerCarCfg() {
-  const g = gEntry(save.car);
+function playerCarCfg(lana = null) {
+  const wpn = { frontW: save.weapons.front, frontLvl: save.weapons.owned[save.weapons.front] || 0, rearW: save.weapons.rear, rearLvl: save.weapons.owned[save.weapons.rear] || 0 };
+  // dagens utmaning: en bil man kanske inte har än, lånad med halvvägs uppgraderingar
+  if (lana && !save.garage[lana]) return { name: 'Du', isPlayer: true, carId: lana, color: CARS[lana].color, upg: { motor: 2, dack: 2, pansar: 2, nitro: 2, ramm: 1, ljus: 2 }, acc: {}, pattern: 'rander', ...wpn };
+  const id = lana || save.car;
+  const g = gEntry(id);
   return {
-    name: 'Du', isPlayer: true, carId: save.car, color: g.color, upg: g.upg, acc: g.acc, pattern: g.pattern,
+    name: 'Du', isPlayer: true, carId: id, color: g.color, upg: g.upg, acc: g.acc, pattern: g.pattern,
     frontW: save.weapons.front, frontLvl: save.weapons.owned[save.weapons.front] || 0,
     rearW: save.weapons.rear, rearLvl: save.weapons.owned[save.weapons.rear] || 0,
   };
@@ -225,7 +238,7 @@ async function startRace(cfg) {
   else w.resetDynamic();
   G.world = w;
   const cars = [];
-  const pc = playerCarCfg();
+  const pc = playerCarCfg(cfg.lana);
   if (cfg.gpGrid) cars.push(...cfg.gpGrid(w.T).map(({ q, ...c }) => c));
   else if (cfg.carsList) cars.push(...cfg.carsList.map((c, k) => (k === cfg.myIndex && NET.role !== 'guest' ? { ...pc, ...c, isPlayer: true, human: false } : { ...c })));
   else if (cfg.mode === 'time') cars.push(pc);
@@ -270,28 +283,21 @@ function go(state) {
   layoutTouch();
 }
 function mainMenu() {
+  const ch = dailyChallenge();
   return new Menu('HUVUDMENY', [
-    { label: 'MÄSTERSKAP', ok: () => { sfx('ok'); G.menu = cupMenu(); G.state = 'sub'; }, info: () => 'FEM CUPER. VINN PENGAR, KÖP FORDON OCH VAPEN.' },
+    { label: 'GRAND PRIX', value: () => `${GPS.filter((g, i) => gpWon(i)).length}/${GPS.length}`, ok: () => { sfx('ok'); openLadder(); }, info: () => ['VINN ETT GRAND PRIX – FÅ EN NY BIL', 'NÄSTA: ' + GPS[nextGP()].name + ' – ' + CARS[GPS[nextGP()].car].name.toUpperCase()] },
+    { label: 'DAGENS UTMANING', value: () => (challengeDone() ? 'KLAR' : '+1 000 KR'), vcol: () => (challengeDone() ? 0x7ae06a : 0xffe080), ok: () => { sfx('ok'); startChallenge(); }, info: () => [ch.text + ' PÅ ' + ch.trackName, challengeDone() ? 'KLAR FÖR I DAG – NY I MORGON' : 'SAMMA FÖR ALLA I DAG · 1 000 KR + 5 GULD'] },
+    { label: 'SPELA MED KOMPISAR', value: () => { const n = V.vanner.filter((v) => v.inne).length; return n ? n + ' INNE' : ''; }, vcol: () => 0x7ae06a, ok: () => { sfx('ok'); openFriends(); }, info: () => 'VÄNNER, RUM OCH INBJUDNINGAR · +25 % PENGAR IHOP' },
     { label: 'SNABBT LOPP', ok: () => { sfx('ok'); G.menu = quickMenu(); G.state = 'sub'; }, info: () => 'VÄLJ BANA OCH MOTSTÅNDARE.' },
-    { label: 'GRAND PRIX', ok: () => { sfx('ok'); G.menu = gpMenu(); G.state = 'gp'; }, info: () => ['FORMEL 1 – INGA VAPEN, BARA RACING.', 'DÄCKSLITAGE, DEPÅSTOPP, SLIPSTREAM OCH DRS.'] },
-    { label: 'TIDSJAKT', ok: () => { sfx('ok'); G.menu = timeMenu(); G.state = 'sub'; }, info: () => 'ENSAM PÅ BANAN. SLÅ DITT BÄSTA VARV.' },
-    { label: 'SPELA ONLINE', ok: () => { sfx('ok'); G.menu = onlineMenu(); G.state = 'sub'; }, info: () => 'KÖR MOT KOMPISAR MED EN RUMSKOD.' },
-    { label: 'GARAGET', ok: () => { sfx('ok'); openGarage(() => go('menu')); }, info: () => `${save.money} KR I KASSAN` },
+    { label: 'TIDSJAKT', ok: () => { sfx('ok'); G.menu = timeMenu(); G.state = 'sub'; }, info: () => 'ENSAM PÅ BANAN · VECKANS GP MOT VÄNNERNA' },
+    { label: 'FORMEL 1', ok: () => { sfx('ok'); G.menu = gpMenu(); G.state = 'gp'; }, info: () => ['INGA VAPEN, BARA RACING.', 'DÄCK, DEPÅ, SLIPSTREAM OCH DRS.'] },
+    { label: 'GARAGET', value: () => fmtKr(save.money) + ' KR', ok: () => { sfx('ok'); openGarage(() => go('menu')); }, info: () => `${Object.keys(save.garage).length} AV ${ALL_CARS.length} BILAR` },
+    { label: 'BUTIK', value: () => save.guld + ' GULD', vcol: () => 0xffcc33, ok: () => { sfx('ok'); openShop(backToMain); }, info: () => 'GULD, LEGENDBILAR, DUBBLA PENGAR, STARTPAKETET' },
+    { label: 'KUNGAPASSET', value: () => 'NIVÅ ' + passState().niva, ok: () => { sfx('ok'); openPass(backToMain); }, info: () => `SÄSONG ${seasonIndex() + 1} · SLUTAR ${dateText(seasonEnds())}` },
     { label: 'INSTÄLLNINGAR', ok: () => { sfx('ok'); G.menu = settingsMenu(); G.state = 'sub'; } },
-  ], { w: 190, back: () => { G.state = 'title'; } });
+  ], { w: 210, back: () => { G.state = 'title'; }, rowH: 13, dy: 8 });
 }
 const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; };
-function cupMenu() {
-  const items = CUPS.map((c) => ({
-    label: c.name, value: () => (save.cups[c.id] ? ordinal(save.cups[c.id].best) : c.unlock && !save.cups[c.unlock] ? 'LÅST' : 'NY'),
-    dis: () => c.unlock && !(save.cups[c.unlock] && save.cups[c.unlock].best <= 3),
-    info: () => [`${c.tracks.length} LOPP · ${c.laps} VARV · PRISPENGAR ×${c.prize}`, c.unlock && !(save.cups[c.unlock] && save.cups[c.unlock].best <= 3) ? 'KRÄVER TOPP 3 I ' + CUPS.find((x) => x.id === c.unlock).name : c.tracks.map(trackName).join(', ')],
-    ok: () => { sfx('ok'); startChamp(c); },
-  }));
-  if (save.champ) items.unshift({ label: 'FORTSÄTT ' + CUPS.find((c) => c.id === save.champ.cup).name, ok: () => { sfx('ok'); preRace(); }, info: () => `LOPP ${save.champ.race + 1} AV ${CUPS.find((c) => c.id === save.champ.cup).tracks.length}` });
-  items.push({ label: 'TILLBAKA', ok: backToMain });
-  return new Menu('MÄSTERSKAP', items, { w: 220, back: backToMain });
-}
 function startChamp(cup) {
   const opp = makeOpponents(cup, cup.cars || 5);
   save.champ = { cup: cup.id, race: 0, opp, pts: Object.fromEntries([...opp.map((o) => [o.name, 0]), ['Du', 0]]), grid: [...opp.map((o) => o.name), 'Du'] };
@@ -299,14 +305,14 @@ function startChamp(cup) {
   preRace();
 }
 function preRace() {
-  const ch = save.champ, cup = CUPS.find((c) => c.id === ch.cup);
+  const ch = save.champ, cup = gpById(ch.cup);
   const tr = cup.tracks[ch.race];
   G.menu = new Menu(`${cup.name} – LOPP ${ch.race + 1}/${cup.tracks.length}`, [
     { label: 'KÖR!', value: () => trackName(tr), ok: () => { sfx('ok'); startRace({ track: tr, laps: cup.laps, mode: 'race', opponents: ch.opp, grid: ch.grid, prizeMul: cup.prize, champ: true }); } },
     { label: 'GARAGET', value: () => save.money + ' KR', ok: () => { sfx('ok'); openGarage(preRace); } },
     { label: 'STÄLLNING', ok: () => { sfx('ok'); G.results = { standings: true, back: preRace }; G.state = 'standings'; } },
-    { label: 'AVBRYT CUPEN', ok: () => { sfx('back'); save.champ = null; persist(); backToMain(); } },
-  ], { w: 250, back: () => { G.menu = cupMenu(); } });
+    { label: 'AVBRYT GP:T', ok: () => { sfx('back'); save.champ = null; persist(); backToMain(); } },
+  ], { w: 250, back: () => { openLadder(); } });
   G.state = 'sub';
 }
 let qTrack = 0, qLaps = 3, qLevel = 1, qRev = false, qNight = false, qCars = 6;
@@ -331,6 +337,7 @@ function timeMenu() {
   return new Menu('TIDSJAKT', [
     ...trackItems(),
     { label: 'REKORD', value: () => fmtTime(save.records[qId()]) },
+    { label: 'VECKANS GP', value: () => trackName(weeklyTrack()), ok: () => { sfx('ok'); openWeekly(); }, info: () => 'BÄSTA TID PÅ VECKANS BANA BLAND DINA VÄNNER' },
     { label: 'KÖR!', ok: () => { sfx('ok'); startRace({ track: qId(), laps: 5, mode: 'time', opponents: [], prizeMul: 0 }); } },
     { label: 'TILLBAKA', ok: backToMain },
   ], { w: 280, back: backToMain });
@@ -341,6 +348,8 @@ function settingsMenu() {
     { label: 'MUSIK', value: () => (audio.music ? 'PÅ' : 'AV'), ok: () => toggleMusic(), left: () => toggleMusic(), right: () => toggleMusic() },
     { label: 'LJUDEFFEKTER', value: () => (audio.sfx ? 'PÅ' : 'AV'), ok: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, left: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, right: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); } },
     { label: 'AUTOGAS (PEK)', value: () => (input.autoGas ? 'PÅ' : 'AV'), ok: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, left: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, right: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, info: () => 'PÅ MOBILEN GASAR BILEN SJÄLV – DU STYR, BROMSAR OCH SKJUTER.' },
+    { label: 'NOTISER  >', ok: () => { sfx('ok'); G.menu = notisMenu(); }, info: () => 'VÄLJ VILKA PÅMINNELSER DU VILL HA' },
+    { label: 'ÅTERSTÄLL KÖP', ok: () => { sfx('ok'); doRestore(); }, info: () => 'HÄMTAR KÖP DU GJORT TIDIGARE FRÅN APP STORE' },
     { label: 'NOLLSTÄLL SPELET', value: () => (confirm ? 'SÄKER?' : ''), ok: () => { if (!confirm) { confirm = true; sfx('deny'); return; } resetSave(); location.reload(); }, info: () => 'RADERAR PENGAR, BILAR OCH REKORD.' },
     { label: 'TILLBAKA', ok: backToMain },
   ], { w: 230, back: backToMain });
@@ -354,7 +363,7 @@ function openGarage(back) {
   const g = () => gEntry(view);
   const owned = () => !!save.garage[view];
   let pat = owned() ? g().pattern : 'rander';
-  const cycleCar = (d) => { const i = CAR_ORDER.indexOf(view); view = CAR_ORDER[(i + d + CAR_ORDER.length) % CAR_ORDER.length]; if (owned()) { save.car = view; pat = g().pattern; persist(); } else pat = 'rander'; };
+  const cycleCar = (d) => { const i = ALL_CARS.indexOf(view); view = ALL_CARS[(i + d + ALL_CARS.length) % ALL_CARS.length]; if (owned()) { save.car = view; pat = g().pattern; persist(); } else pat = 'rander'; };
   const colorList = CAR_COLORS;
   const pay = (p) => { if (save.money < p) { sfx('deny'); return false; } save.money -= p; sfx('buy'); persist(); return true; };
   const upItem = (k) => ({
@@ -396,7 +405,19 @@ function openGarage(back) {
   const toMain = () => { G.menu = main; };
   const sub = (title, items) => new Menu(title, [...items, { label: 'TILLBAKA', ok: () => { sfx('back'); toMain(); } }], { w: 254, back: toMain, rowH: 14 });
   const main = new Menu('GARAGET', [
-    { label: 'FORDON', value: () => CARS[view].name.toUpperCase() + (owned() ? '' : '  ' + CARS[view].price + ' KR'), left: () => cycleCar(-1), right: () => cycleCar(1), ok: () => { if (owned()) return; if (pay(CARS[view].price)) { save.garage[view] = { color: CARS[view].color }; gEntry(view); save.car = view; pat = 'rander'; persist(); } }, info: () => owned() ? CARS[view].desc.toUpperCase() : `KÖP FÖR ${CARS[view].price} KR (ENTER)` },
+    {
+      label: 'FORDON', left: () => cycleCar(-1), right: () => cycleCar(1),
+      value: () => { const st = carState(view); return CARS[view].name.toUpperCase() + (st === 'owned' ? '' : st === 'buy' ? '  ' + fmtKr(CARS[view].price) + ' KR' : st === 'guld' ? '  ' + LEGENDS[view].guld + ' GULD' : '  LÅST'); },
+      vcol: () => ({ owned: 0xffe080, buy: 0xffe080, guld: 0xffcc33 }[carState(view)] || 0x9a94b0),
+      ok: () => {
+        const st = carState(view);
+        if (st === 'owned') return;
+        if (st === 'buy') { if (save.money < CARS[view].price) { sfx('deny'); toast(`DU SAKNAR ${fmtKr(CARS[view].price - save.money)} KR`, GRAD.red); return; } if (pay(CARS[view].price)) { giveCar(view); save.car = view; pat = g().pattern; persist(); toast(CARS[view].name.toUpperCase() + ' ÄR DIN!', GRAD.green); } return; }
+        if (st === 'guld') { if (buyLegend(view)) { sfx('buy'); save.car = view; pat = g().pattern; persist(); toast(CARS[view].name.toUpperCase() + ' ÄR DIN!', GRAD.green); } else { sfx('deny'); toast(`${LEGENDS[view].guld - save.guld} GULD FATTAS – SE BUTIKEN`, GRAD.red); } return; }
+        sfx('deny'); toast(carLockText(view), GRAD.gold);
+      },
+      info: () => { const st = carState(view); if (st === 'owned') return CARS[view].desc.toUpperCase(); if (st === 'buy' && save.money < CARS[view].price) return [carLockText(view), `DU SAKNAR ${fmtKr(CARS[view].price - save.money)} KR`]; return [carLockText(view), st === 'buy' ? 'ENTER = KÖP' : st === 'guld' ? 'ENTER = KÖP MED GULD' : '']; },
+    },
     { label: 'FÄRG', value: () => '', dis: () => !owned(), left: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + colorList.length - 1 + (i < 0 ? 1 : 0)) % colorList.length]; persist(); }, right: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + 1) % colorList.length]; persist(); } },
     {
       label: 'LACK', dis: () => !owned(),
@@ -409,8 +430,9 @@ function openGarage(back) {
     { label: 'UPPGRADERINGAR  >', dis: () => !owned(), ok: () => { sfx('ok'); G.menu = sub('UPPGRADERINGAR', UPG_ORDER.map(upItem)); }, info: () => 'MOTOR, DÄCK, PANSAR, NITRO, RAMBOCK, STRÅLKASTARE' },
     { label: 'TILLBEHÖR  >', dis: () => !owned(), ok: () => { sfx('ok'); G.menu = sub('TILLBEHÖR', ACC_ORDER.map(accItem)); }, info: () => 'SPOILER, SPIKDÄCK, SJÄLVLAGNING, NEON, TUTA, TURBO' },
     { label: 'VAPEN  >', ok: () => { sfx('ok'); G.menu = sub('VAPEN', [weapItem('front', FRONT, FRONT_ORDER), weapItem('rear', REAR, REAR_ORDER)]); }, info: () => `${FRONT_ORDER.length} FRAMVAPEN OCH ${REAR_ORDER.length} BAKVAPEN` },
+    { label: 'BUTIKEN', value: () => save.guld + ' GULD', vcol: () => 0xffcc33, ok: () => { sfx('ok'); openShop(() => openGarage(back)); }, info: () => 'GULD, LEGENDBILAR OCH ERBJUDANDEN' },
     { label: 'KLAR', ok: () => { sfx('ok'); finish(); } },
-  ], { w: 254, back: finish, rowH: 14 });
+  ], { w: 254, back: finish, rowH: 13 });
   garage = { main, get view() { return view; }, get pat() { return pat; }, owned };
   G.menu = main; G.state = 'garage';
 }
@@ -423,8 +445,9 @@ function drawGarage(t) {
   panel(ctx, LX, 8, LW, LH, 'rgba(20,16,40,0.78)', '#6a6488');
   const px = LX + Math.round(LW / 2), py = 8 + Math.round(LH * 0.42);
   const ge = garage.owned() ? gEntry(view) : null;
-  const col = ge ? ge.color : 0x8a8694;
-  const look = { pal: palette(col), pattern: garage.pat, spoiler: !!(ge && ge.acc.spoiler), ramm: ge ? ge.upg.ramm : 0 };
+  const lockd = !ge && carState(view) === 'locked';
+  const col = ge ? ge.color : lockd ? 0x4a4658 : LEGENDS[view] ? LEGENDS[view].color : CARS[view].color;
+  const look = { pal: palette(col), pattern: ge ? garage.pat : LEGENDS[view] ? LEGENDS[view].pattern : garage.pat, spoiler: !!(ge && ge.acc.spoiler), ramm: ge ? ge.upg.ramm : 0 };
   const ang = (t * 0.6) % (Math.PI * 2);
   const k = Math.round(ang / (Math.PI * 2) * 32) % 32;
   const key = view + lookKey(look) + ':' + k;
@@ -434,7 +457,9 @@ function drawGarage(t) {
   ctx.fillStyle = '#3c3858'; for (let y = -9; y <= 9; y++) { const w = Math.round(Math.sqrt(81 - y * y) * 4.4); ctx.fillRect(px - w, py + 21 + Math.round(y / 2), w * 2, 1); }
   if (ge && ge.acc.neon) { ctx.fillStyle = 'rgba(60,220,255,0.35)'; ctx.beginPath(); ctx.ellipse(px, py + 22, 30, 12, 0, 0, 7); ctx.fill(); }
   ctx.drawImage(spr, px - spr.ox, py + 22 - spr.oy);
-  drawText(ctx, CARS[view].name.toUpperCase(), px, 14, { big: true, grad: GRAD.gold, align: 'c' });
+  if (!ge) drawLock(px + 30, py - 8);
+  drawText(ctx, CARS[view].name.toUpperCase(), px, 14, { big: true, grad: LEGENDS[view] ? GRAD.fire : GRAD.gold, align: 'c' });
+  if (!ge) wrap(carLockText(view), LW - 12).slice(0, 2).forEach((l, k) => drawText(ctx, l, px, 30 + k * 9, { color: lockd ? 0x9a94b0 : 0xffe080, align: 'c' }));
   const st = ge ? carStats(view, ge.upg, ge.acc) : carStats(view);
   const rows = [['FART', st.vmax / 360], ['ACCELERATION', st.acc / 470], ['GREPP', st.grip / 1650], ['TÅLIGHET', (1.25 - st.armor) / 1.0], ['VIKT', st.mass / 3.6]];
   const bw = LW - 76;
@@ -445,7 +470,7 @@ function drawGarage(t) {
     ctx.fillStyle = '#f2c21c'; ctx.fillRect(LX + 68, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 6);
     ctx.fillStyle = '#fff2a0'; ctx.fillRect(LX + 68, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 1);
   });
-  drawText(ctx, save.money + ' KR', VW - 12, r.Y + r.H + 6, { big: true, grad: GRAD.gold, align: 'r' });
+  drawText(ctx, fmtKr(save.money) + ' KR · ' + save.guld + ' GULD', VW - 12, Math.min(VH - 14, r.Y + r.H + 26), { big: true, grad: GRAD.gold, align: 'r' });
   const ci = m.items.findIndex((it) => it.label === 'FÄRG');
   if (ci >= 0 && ge) { const yy = r.Y + 24 + ci * 14 + 2; ctx.fillStyle = '#1a1426'; ctx.fillRect(r.X + r.W - 30, yy, 14, 9); ctx.fillStyle = css(ge.color); ctx.fillRect(r.X + r.W - 29, yy + 1, 12, 7); }
 }
@@ -462,7 +487,9 @@ function showResults() {
     const best = P.bestLap;
     const old = save.records[cfg.track];
     res.record = best && (!old || best < old);
-    if (res.record) save.records[cfg.track] = best;
+    if (res.record) { save.records[cfg.track] = best; rekord(cfg.track, trackName(cfg.track), best); }
+    if (cfg.weekly && best) veckotid(cfg.track, cfg.weekly, best).then((j) => { if (j && j.plats) res.weeklyPlace = j.plats; });
+    passXP(30);
     res.best = best; res.laps = P.lapTimes;
   } else {
     R.finishOrder.forEach((c, k) => {
@@ -470,23 +497,38 @@ function showResults() {
       res.rows.push({ name: c.isPlayer ? 'DU' : c.name.toUpperCase(), time: c.finishTime, best: c.bestLap, prize, me: c.isPlayer, color: c.color, kills: c.kills });
       if (c.isPlayer) { res.place = k + 1; res.prize = prize; res.pickup = c.money; res.money = prize + c.money; res.roadkill = c.roadkill; res.kills = c.kills; }
     });
-    save.money += res.money;
+    const friends = cfg.online && NET.players.length > 1;
+    const e = earn(res.money, { won: res.place === 1, friends, vanstreak: friends ? roomStreak() : 0 });
+    res.money = e.total; res.bonus = e.rader;
+    res.xp = raceXP(res.place); res.levels = passXP(res.xp);
+    if (res.place === 1) askOnce();
+    if (cfg.challenge) res.challenge = challengeCheck(cfg.challenge, res);
+    if (cfg.online) afterOnline();
     if (P.bestLap && (!save.records[cfg.track] || P.bestLap < save.records[cfg.track])) save.records[cfg.track] = P.bestLap;
     if (cfg.champ && save.champ) {
       const ch = save.champ;
       R.finishOrder.forEach((c, k) => { ch.pts[c.isPlayer ? 'Du' : c.name] += POINTS[k] || 0; });
       ch.grid = [...R.finishOrder].reverse().map((c) => (c.isPlayer ? 'Du' : c.name));
       ch.race++;
-      const cup = CUPS.find((c) => c.id === ch.cup);
+      const cup = gpById(ch.cup);
       if (ch.race >= cup.tracks.length) {
         const order = Object.entries(ch.pts).sort((a, b) => b[1] - a[1]);
         const place = order.findIndex(([n]) => n === 'Du') + 1;
         res.champEnd = { cup, order, place };
-        const bonus = [3000, 1500, 800][place - 1] || 0;
+        const bonus = GP_BONUS[place - 1] || 0;
         res.champEnd.bonus = Math.round(bonus * cup.prize);
         save.money += res.champEnd.bonus;
+        const gi = gpIndex(cup.id), next = GPS[gi + 1], wasOpen = next ? gpOpen(gi + 1) : true;
         const prev = save.cups[cup.id];
         save.cups[cup.id] = { best: prev ? Math.min(prev.best, place) : place };
+        if (place === 1) {
+          if (giveCar(cup.car)) res.champEnd.newCar = cup.car;
+          else if (!prev || prev.best > 1) { res.champEnd.carCash = Math.round(CARS[cup.car].price / 2); save.money += res.champEnd.carCash; }
+          if (!save.forstaGPsent) { save.forstaGPsent = true; forstaGP(); }
+          passXP(100);
+          if (cup.car === 'kronan') save.titel = 'KURVKUNGEN';
+        }
+        if (next && !wasOpen && gpOpen(gi + 1)) res.champEnd.opened = next.name;
         save.champ = null;
       }
     }
@@ -503,6 +545,7 @@ function drawResults(t) {
   if (res.gpRace) return drawGPResults(t);
   if (res.gpStand) return drawGPStandings(t);
   const W = Math.min(VW - 16, 360), X = Math.round(VW / 2 - W / 2);
+  if (res.newCar) return drawNewCar(t);
   if (res.standings) return drawStandings(t, X, W);
   if (res.cfg.mode === 'time') {
     panel(ctx, X, 16, W, 150);
@@ -510,8 +553,10 @@ function drawResults(t) {
     res.laps.forEach((lt, k) => drawText(ctx, `VARV ${k + 1}   ${fmtTime(lt)}`, VW / 2, 46 + k * 10, { color: lt === res.best ? 0xffe080 : 0xd8d4e8, align: 'c' }));
     drawText(ctx, 'BÄSTA VARV ' + fmtTime(res.best), VW / 2, 112, { big: true, grad: GRAD.white, align: 'c' });
     if (res.record && ((t * 3) | 0) % 2) drawText(ctx, 'NYTT REKORD!', VW / 2, 132, { big: true, scale: 2, grad: GRAD.fire, align: 'c' });
+    if (res.cfg.weekly) drawText(ctx, res.weeklyPlace ? `VECKANS GP: ${ordinal(res.weeklyPlace)} BLAND DINA VÄNNER` : 'VECKANS GP: TIDEN SKICKAS…', VW / 2, 154, { color: 0xffe080, align: 'c' });
   } else {
-    const H = 44 + res.rows.length * 12 + 52;
+    const extra = (res.bonus ? res.bonus.length : 0) * 9 + 10;
+    const H = 44 + res.rows.length * 12 + 52 + extra;
     panel(ctx, X, 10, W, H);
     drawText(ctx, 'RESULTAT – ' + trackName(res.cfg.track), VW / 2, 18, { big: true, grad: GRAD.gold, align: 'c' });
     drawText(ctx, 'FÖRARE', X + 30, 34, { color: 0x9a94b0 }); drawText(ctx, 'TID', X + W * 0.5, 34, { color: 0x9a94b0 }); drawText(ctx, 'BÄSTA VARV', X + W * 0.68, 34, { color: 0x9a94b0 }); drawText(ctx, 'PRIS', X + W - 10, 34, { color: 0x9a94b0, align: 'r' });
@@ -526,9 +571,12 @@ function drawResults(t) {
       drawText(ctx, r.prize + ' KR', X + W - 10, y, { color: 0xffe080, align: 'r' });
     });
     const y = 46 + res.rows.length * 12 + 6;
-    drawText(ctx, `PRIS ${res.prize} KR  +  UPPLOCKAT ${res.pickup} KR  =  ${res.money} KR`, VW / 2, y, { color: 0xffe080, align: 'c' });
-    drawText(ctx, `I KASSAN: ${save.money} KR`, VW / 2, y + 12, { big: true, grad: GRAD.gold, align: 'c' });
-    drawText(ctx, `UTSLAGNA BILAR: ${res.kills || 0}   ÖVERKÖRDA DJUR: ${res.roadkill || 0}`, VW / 2, y + 26, { color: 0xd8d4e8, align: 'c' });
+    drawText(ctx, `PRIS ${res.prize} KR  +  UPPLOCKAT ${res.pickup} KR`, VW / 2, y, { color: 0xffe080, align: 'c' });
+    let yb = y + 10;
+    for (const [txt, b] of res.bonus || []) { drawText(ctx, `${txt}  +${fmtKr(b)} KR`, VW / 2, yb, { color: 0x7ae06a, align: 'c' }); yb += 9; }
+    drawText(ctx, `+${fmtKr(res.money)} KR   ·   I KASSAN ${fmtKr(save.money)} KR`, VW / 2, yb + 2, { big: true, grad: GRAD.gold, align: 'c' });
+    drawText(ctx, `KUNGAPASSET +${res.xp || 0} XP${res.levels && res.levels.length ? '  ·  NIVÅ ' + res.levels[res.levels.length - 1] + '!' : ''}${res.challenge ? '  ·  DAGENS UTMANING KLAR! +1 000 KR +5 GULD' : ''}`, VW / 2, yb + 16, { color: res.challenge ? 0x7ae06a : 0xd8d4e8, align: 'c' });
+    drawText(ctx, `UTSLAGNA BILAR: ${res.kills || 0}   ÖVERKÖRDA DJUR: ${res.roadkill || 0}`, VW / 2, yb + 26, { color: 0x9a94b0, align: 'c' });
   }
   if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT FORTSÄTTA' : 'TRYCK ENTER', VW / 2, VH - 16, { color: 0xffffff, align: 'c' });
 }
@@ -537,8 +585,8 @@ function drawStandings(t, X, W) {
   const ch = save.champ;
   const ce = res.champEnd;
   const order = ce ? ce.order : Object.entries(ch.pts).sort((a, b) => b[1] - a[1]);
-  const cup = ce ? ce.cup : CUPS.find((c) => c.id === ch.cup);
-  panel(ctx, X, 14, W, 40 + order.length * 12 + (ce ? 40 : 10));
+  const cup = ce ? ce.cup : gpById(ch.cup);
+  panel(ctx, X, 14, W, 40 + order.length * 12 + (ce ? 56 : 10));
   drawText(ctx, cup.name + (ce ? ' – SLUTSTÄLLNING' : ' – STÄLLNING'), VW / 2, 22, { big: true, grad: GRAD.gold, align: 'c' });
   order.forEach(([n, p], k) => {
     const y = 40 + k * 12, me = n === 'Du';
@@ -551,7 +599,11 @@ function drawStandings(t, X, W) {
     const y = 40 + order.length * 12 + 8;
     if (ce.place === 1 && ((t * 3) | 0) % 2) drawText(ctx, 'DU ÄR KURVKUNGEN!', VW / 2, y, { big: true, scale: 2, grad: GRAD.fire, align: 'c' });
     else if (ce.place > 1) drawText(ctx, ordinal(ce.place) + ' I CUPEN', VW / 2, y, { big: true, grad: GRAD.white, align: 'c' });
-    if (ce.bonus) drawText(ctx, `CUPBONUS +${ce.bonus} KR`, VW / 2, y + 22, { color: 0xffe080, align: 'c' });
+    if (ce.bonus) drawText(ctx, `GP-BONUS +${fmtKr(ce.bonus)} KR`, VW / 2, y + 22, { color: 0xffe080, align: 'c' });
+    if (ce.newCar) drawText(ctx, `DU VANN ${CARS[ce.newCar].name.toUpperCase()}!`, VW / 2, y + 32, { color: 0x7ae06a, align: 'c' });
+    else if (ce.carCash) drawText(ctx, `DU HADE REDAN ${CARS[ce.cup.car].name.toUpperCase()}: +${fmtKr(ce.carCash)} KR`, VW / 2, y + 32, { color: 0x7ae06a, align: 'c' });
+    else if (ce.place > 1 && !gpWon(gpIndex(ce.cup.id))) drawText(ctx, `VINN FÖR ATT FÅ ${CARS[ce.cup.car].name.toUpperCase()}`, VW / 2, y + 32, { color: 0xd8d4e8, align: 'c' });
+    if (ce.opened) drawText(ctx, `${ce.opened} ÄR ÖPPET!`, VW / 2, y + 42, { color: 0xffe080, align: 'c' });
   }
   if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT FORTSÄTTA' : 'TRYCK ENTER', VW / 2, VH - 16, { color: 0xffffff, align: 'c' });
 }
@@ -561,7 +613,8 @@ function resultsNext() {
   if (res.gpQuali) { startGPRace(res.cfg.gp, res.grid); return; }
   if (res.gpRace) { if (NET.role) { afterRace(); return; } if (res.cfg.gp.season) { G.results = { gpStand: true, final: res.seasonEnd, back: gpBack }; G.state = 'standings'; } else gpBack(); return; }
   if (res.gpStand) { res.back(); return; }
-  if (res.standings) { if (res.back) res.back(); else afterRace(); return; }
+  if (res.newCar) { afterRace(); return; }
+  if (res.standings) { if (res.champEnd && res.champEnd.newCar && !res.shownCar) { G.results = { newCar: res.champEnd.newCar, cup: res.champEnd.cup }; return; } if (res.back) res.back(); else afterRace(); return; }
   if (res.cfg.champ) { G.results = { standings: true, champEnd: res.champEnd, back: res.champEnd ? null : () => { startAttract(); preRace(); } }; if (!res.champEnd && !save.champ) { afterRace(); return; } return; }
   afterRace();
 }
@@ -578,9 +631,12 @@ function afterRace() {
 const GP_LEVELS = ['LÄTT', 'MEDEL', 'SVÅR'], GP_SKILL = [0.8, 0.9, 1.0];
 const TYRE_INFO = { soft: 'SNABBAST MEN SLITS FORT', medium: 'BALANSERAT GREPP OCH SLITAGE', hard: 'LÅNGSAMMAST MEN HÅLLER LÄNGE' };
 function gpSave() {
-  if (!save.gp) save.gp = { team: 'papaya', seat: 0, track: 0, night: false, laps: 5, quali: true, start: 'medium', level: 1, season: null };
+  if (!save.gp) save.gp = { team: 'dynamo', seat: 0, track: 0, night: false, laps: 5, quali: true, start: 'medium', level: 1, season: null };
+  if (!teamOpen(save.gp.team)) save.gp.team = TEAM_ORDER[0];
   return save.gp;
 }
+// bläddra bland de öppna stallen
+function cycTeam(g, d) { const open = TEAMS.filter((t) => teamOpen(t.id)); const i = open.findIndex((t) => t.id === g.team); g.team = open[(i + d + open.length) % open.length].id; }
 // alla 22 förare; spelaren tar en av stallets platser
 function gpField(o) {
   const out = [];
@@ -634,10 +690,10 @@ const qualiItem = (o) => ({
 function gpMenu() {
   const g = gpSave();
   const ti = () => TEAMS.findIndex((t) => t.id === g.team);
-  const cyc = (d) => { g.team = TEAMS[(ti() + d + TEAMS.length) % TEAMS.length].id; persist(); };
+  const cyc = (d) => { cycTeam(g, d); persist(); };
   const seat = () => { g.seat ^= 1; persist(); };
   const items = [
-    { label: 'STALL', value: () => teamById(g.team).name.toUpperCase(), left: () => cyc(-1), right: () => cyc(1), ok: () => cyc(1), info: () => 'DAGENS STALL – EGNA NAMN, SAMMA FÄRGER' },
+    { label: 'STALL', value: () => teamById(g.team).name.toUpperCase(), left: () => cyc(-1), right: () => cyc(1), ok: () => cyc(1), info: () => [`${TEAMS.filter((t) => teamOpen(t.id)).length} AV ${TEAMS.length} STALL ÖPPNA`, 'TOPP 5 I EN SÄSONG ÖPPNAR NÄSTA STALL'] },
     { label: 'DU ERSÄTTER', value: () => teamById(g.team).drivers[g.seat][0].toUpperCase(), left: seat, right: seat, ok: seat, info: () => 'STALLKAMRAT: ' + teamById(g.team).drivers[g.seat ^ 1][0].toUpperCase() },
     { label: 'MOTSTÅND', value: () => GP_LEVELS[g.level ?? 1], left: () => { g.level = Math.max(0, (g.level ?? 1) - 1); persist(); }, right: () => { g.level = Math.min(2, (g.level ?? 1) + 1); persist(); } },
   ];
@@ -760,8 +816,11 @@ function gpResults() {
   });
   if (NET.role === 'host') NET.host.broadcast({ t: 'gpres', rows });
   const me = rows.find((r) => r.me), place = rows.indexOf(me) + 1;
-  const money = 100 + me.pts * 40;
-  save.money += money;
+  const e = earn(100 + me.pts * 40, { won: place === 1, friends: cfg.online && NET.players.length > 1, vanstreak: cfg.online ? roomStreak() : 0 });
+  const money = e.total;
+  passXP(raceXP(Math.min(8, place)));
+  if (place === 1) askOnce();
+  if (cfg.online) afterOnline();
   const res = { gpRace: true, cfg, rows, place, money };
   const g = gpSave(), s = g.season;
   if (o.season && s) {
@@ -775,6 +834,7 @@ function gpResults() {
       save.money += res.seasonEnd.bonus;
       g.titles = g.titles || [];
       if (res.seasonEnd.place === 1) g.titles.push(s.team);
+      if (res.seasonEnd.place <= 5) res.seasonEnd.newTeam = unlockTeam();
       g.season = null;
     }
   }
@@ -873,6 +933,7 @@ function drawGPStandings(t) {
     else drawText(ctx, ordinal(F.place) + ' I VM', cx, y, { big: true, grad: GRAD.white, align: 'c' });
     if (F.cplace === 1) drawText(ctx, 'STALLET TOG KONSTRUKTÖRSTITELN!', cx, y + 18, { color: 0xffe080, align: 'c' });
     drawText(ctx, `SÄSONGSBONUS +${F.bonus} KR`, cx, y + 28, { color: 0xffe080, align: 'c' });
+    drawText(ctx, F.newTeam ? `NYTT STALL: ${teamById(F.newTeam).name.toUpperCase()}!` : 'TOPP 5 ÖPPNAR NÄSTA STALL', cx, y + 38, { color: F.newTeam ? 0x7ae06a : 0x9a94b0, align: 'c' });
   }
   if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT FORTSÄTTA' : 'TRYCK ENTER', VW / 2, VH - 12, { color: 0xffffff, align: 'c' });
 }
@@ -893,16 +954,16 @@ function deser(R, x) { if (x == null || typeof x !== 'object') return x; if ('c'
 function onlineMenu() {
   return new Menu('SPELA ONLINE', [
     { label: 'SKAPA RUM', ok: () => { sfx('ok'); hostRoom(); }, info: () => 'DU BLIR VÄRD. KOMPISARNA SKRIVER IN KODEN.' },
-    { label: 'GÅ MED I RUM', ok: () => { sfx('ok'); NET.typed = ''; NET.err = ''; G.state = 'code'; layoutTouch(); }, info: () => 'SKRIV IN KODEN DU FÅTT AV VÄRDEN.' },
+    { label: 'GÅ MED I RUM', ok: () => { sfx('ok'); openCode('rum'); }, info: () => 'SKRIV IN KODEN DU FÅTT AV VÄRDEN.' },
     { label: 'DITT NAMN', value: () => myName(), left: () => { const i = NAMES.indexOf(myName()); save.settings.name = NAMES[(i + NAMES.length - 1) % NAMES.length]; persist(); }, right: () => { const i = NAMES.indexOf(myName()); save.settings.name = NAMES[(i + 1) % NAMES.length]; persist(); } },
     { label: 'TILLBAKA', ok: backToMain },
   ], { w: 240, back: backToMain });
 }
-function myCfg() { const c = playerCarCfg(), g = gpSave(); return { ...c, name: myName(), isPlayer: false, gp: { team: g.team, seat: g.seat, start: g.start } }; }
+function myCfg() { const c = playerCarCfg(), g = gpSave(); return { ...c, name: myName(), kod: V.kod || null, isPlayer: false, gp: { team: g.team, seat: g.seat, start: g.start } }; }
 async function hostRoom() {
   G.state = 'loading'; G.msg = 'SKAPAR RUM'; G.loadP = 0.5;
   const H = new Host();
-  try { await H.open(); } catch (e) { NET.err = 'KUNDE INTE SKAPA RUM: ' + String(e.message || e).toUpperCase(); G.menu = onlineMenu(); G.state = 'sub'; G.hud && G.hud.say(NET.err, 3, GRAD.red, false); return; }
+  try { await H.open(); } catch (e) { NET.err = 'KUNDE INTE SKAPA RUM: ' + String(e.message || e).toUpperCase(); openFriends(); toast(NET.err, GRAD.red); return false; }
   Object.assign(NET, { role: 'host', host: H, code: H.code, players: [{ pid: 0, name: myName(), cfg: myCfg() }], inRace: false, ready: new Set() });
   H.onJoin = () => {};
   H.onLeave = (pid) => {
@@ -938,7 +999,7 @@ const lobbyGP = () => NET.lobby.mode === 'gp';
 const lobbyTrack = () => (lobbyGP() ? GP_ORDER[NET.lobby.gpTrack] + (NET.lobby.night ? '_n' : '') : BASE_TRACKS[NET.lobby.track] + (NET.lobby.rev ? '_r' : '') + (NET.lobby.night ? '_n' : ''));
 const lobbyLaps = () => (lobbyGP() ? NET.lobby.gpLaps : NET.lobby.laps);
 const lobbyAi = () => (lobbyGP() ? Math.max(0, Math.min(NET.lobby.gpAi, 22 - NET.players.length)) : NET.lobby.ai);
-const lobbyPlayers = () => NET.players.map((p) => { const g = p.cfg.gp; const tm = g && TEAMS.find((x) => x.id === g.team); return { name: p.name, carId: p.cfg.carId, color: p.cfg.color, team: tm ? tm.id : null }; });
+const lobbyPlayers = () => NET.players.map((p) => { const g = p.cfg.gp; const tm = g && TEAMS.find((x) => x.id === g.team); return { name: p.name, carId: NET.lobby.lika ? 'pirat' : p.cfg.carId, color: p.cfg.color, team: tm ? tm.id : null, kod: p.cfg.kod || null }; });
 function lobbyBroadcast() {
   if (NET.role !== 'host') return;
   NET.host.broadcast({ t: 'lobby', code: NET.code, mode: NET.lobby.mode, players: lobbyPlayers(), track: lobbyTrack(), laps: lobbyLaps(), ai: lobbyAi() });
@@ -949,7 +1010,7 @@ const teamLight = (tm) => [tm.c1, tm.c3, tm.c2].find((c) => lum(c) > 0.42) ?? 0x
 function gpLobbyItems() {
   const g = gpSave();
   const sync = () => { persist(); if (NET.role === 'host') { NET.players[0].cfg = myCfg(); lobbyBroadcast(); } else if (NET.client) NET.client.send({ t: 'hello', name: myName(), cfg: myCfg() }); };
-  const cyc = (d) => { const i = TEAMS.findIndex((t) => t.id === g.team); g.team = TEAMS[(i + d + TEAMS.length) % TEAMS.length].id; sync(); };
+  const cyc = (d) => { cycTeam(g, d); sync(); };
   const tyre = (d) => { g.start = COMPOUND_ORDER[(COMPOUND_ORDER.indexOf(g.start) + d + 3) % 3]; sync(); };
   return [
     { label: 'DITT STALL', value: () => teamById(g.team).name.toUpperCase(), vcol: () => teamLight(teamById(g.team)), left: () => cyc(-1), right: () => cyc(1), ok: () => cyc(1), info: () => 'TVÅ SPELARE I SAMMA STALL BLIR STALLKAMRATER' },
@@ -969,9 +1030,10 @@ function openLobby() {
       { label: 'VARV', value: () => L.gpLaps, left: () => laps(-1), right: () => laps(1), info: () => (L.gpLaps >= 3 ? 'MINST ETT DEPÅSTOPP OCH TVÅ DÄCKBLANDNINGAR' : 'UNDER 3 VARV: INGET DEPÅKRAV') },
       { label: 'DATORBILAR', value: () => lobbyAi(), left: () => { L.gpAi = Math.max(0, lobbyAi() - 1); ch(); }, right: () => { L.gpAi = Math.min(22 - NET.players.length, lobbyAi() + 1); ch(); }, info: () => `${NET.players.length + lobbyAi()} BILAR PÅ STARTGRIDDEN` },
       ...gpLobbyItems(),
+      ...inviteItems(),
       { label: 'STARTA LOPPET!', ok: () => { sfx('ok'); hostStart(); }, info: () => `${NET.players.length} SPELARE + ${lobbyAi()} DATORFÖRARE` },
       { label: 'STÄNG RUMMET', ok: () => { sfx('back'); leaveOnline(); } },
-    ], { w: 230, back: () => leaveOnline(), rowH: 13 });
+    ], { w: 230, back: () => leaveOnline(), rowH: 12 });
     lobbyBroadcast();
   } else if (NET.role === 'host') {
     const L = NET.lobby, ch = () => { lobbyBroadcast(); };
@@ -982,9 +1044,11 @@ function openLobby() {
       { label: 'TID', value: () => (L.night ? 'NATT' : 'DAG'), left: () => { L.night = !L.night; ch(); }, right: () => { L.night = !L.night; ch(); }, ok: () => { L.night = !L.night; ch(); } },
       { label: 'VARV', value: () => L.laps, left: () => { L.laps = Math.max(1, L.laps - 1); ch(); }, right: () => { L.laps = Math.min(9, L.laps + 1); ch(); } },
       { label: 'DATORBILAR', value: () => L.ai, left: () => { L.ai = Math.max(0, L.ai - 1); ch(); }, right: () => { L.ai = Math.min(7, L.ai + 1); ch(); } },
+      { label: 'LIKA BILAR', value: () => (L.lika ? 'JA' : 'NEJ'), ok: () => { L.lika = !L.lika; ch(); }, left: () => { L.lika = !L.lika; ch(); }, right: () => { L.lika = !L.lika; ch(); }, info: () => (L.lika ? 'ALLA KÖR PIRATEN MED SAMMA UPPGRADERINGAR' : 'ALLA KÖR SINA EGNA BILAR FRÅN GARAGET') },
+      ...inviteItems(),
       { label: 'STARTA LOPPET!', ok: () => { sfx('ok'); hostStart(); }, info: () => `${NET.players.length} SPELARE + ${L.ai} DATORBILAR` },
       { label: 'STÄNG RUMMET', ok: () => { sfx('back'); leaveOnline(); } },
-    ], { w: 230, back: () => leaveOnline(), rowH: 14 });
+    ], { w: 230, back: () => leaveOnline(), rowH: 12 });
     lobbyBroadcast();
   } else if (NET.lobbyInfo && NET.lobbyInfo.mode === 'gp') {
     G.menu = new Menu('RUM ' + NET.code, [
@@ -1035,13 +1099,14 @@ function hostStartGP() {
   const gp = { track: GP_ORDER[L.gpTrack], night: L.night, laps, online: true };
   NET.ready = new Set(); NET.inRace = true;
   for (const p of NET.players) if (p.pid !== 0) NET.host.send(p.pid, { t: 'start', track, laps, f1: true, gp, cars: clean, me: NET.pidCar[p.pid] });
-  startRace({ track, laps, mode: 'race', f1: true, gp, wearLaps: laps, carsList: clean, myIndex: NET.pidCar[0], prizeMul: 0.4, online: true }).then(() => holdForGuests(true));
+  startRace({ track, laps, mode: 'race', f1: true, gp, wearLaps: laps, carsList: clean, myIndex: NET.pidCar[0], prizeMul: 1, online: true }).then(() => holdForGuests(true));
 }
 function hostStart() {
   if (lobbyGP()) { hostStartGP(); return; }
   const L = NET.lobby;
   const track = lobbyTrack();
-  const humans = NET.players.map((p) => ({ ...p.cfg, name: p.name, human: p.pid !== 0, isPlayer: false, pid: p.pid }));
+  const LIKA = { carId: 'pirat', upg: { motor: 2, dack: 2, pansar: 2, nitro: 2, ramm: 2, ljus: 2 }, acc: {}, frontW: 'kulspruta', frontLvl: 1, rearW: 'minor', rearLvl: 1 };
+  const humans = NET.players.map((p) => ({ ...p.cfg, ...(L.lika ? LIKA : {}), name: p.name, human: p.pid !== 0, isPlayer: false, pid: p.pid }));
   // samma färg på två spelare? ge den senare en ledig färg
   const used = new Set();
   for (const h of humans) { if (used.has(h.color)) h.color = CAR_COLORS.find((c) => !used.has(c)) ?? h.color; used.add(h.color); }
@@ -1052,17 +1117,17 @@ function hostStart() {
   const clean = list.map(({ pid, ...c }) => c);
   NET.ready = new Set(); NET.inRace = true;
   for (const p of NET.players) if (p.pid !== 0) NET.host.send(p.pid, { t: 'start', track, laps: L.laps, cars: clean.map((c) => ({ ...c, isPlayer: false })), me: NET.pidCar[p.pid] });
-  startRace({ track, laps: L.laps, mode: 'race', carsList: clean, myIndex: NET.pidCar[0], prizeMul: 0.4, online: true }).then(() => holdForGuests(false));
+  startRace({ track, laps: L.laps, mode: 'race', carsList: clean, myIndex: NET.pidCar[0], prizeMul: 1, online: true }).then(() => holdForGuests(false));
 }
 async function joinRoom(code) {
   G.state = 'loading'; G.msg = 'ANSLUTER TILL ' + code; G.loadP = 0.5;
   const C = new Client();
-  try { await C.join(code); } catch (e) { NET.err = String(e.message || e).toUpperCase(); G.state = 'code'; NET.typed = ''; return; }
+  try { await C.join(code); } catch (e) { NET.err = String(e.message || e).toUpperCase(); NET.codeMode = 'rum'; G.state = 'code'; NET.typed = ''; return; }
   Object.assign(NET, { role: 'guest', client: C, code, players: [], inRace: false });
   C.onMsg = (m) => {
     if (m.t === 'lobby') { const was = NET.lobbyInfo && NET.lobbyInfo.mode; NET.players = m.players; NET.lobbyInfo = m; if (was !== m.mode && G.state === 'lobby') openLobby(); }
     else if (m.t === 'busy' || m.t === 'full') { NET.err = m.t === 'busy' ? 'LOPPET HAR REDAN BÖRJAT' : 'RUMMET ÄR FULLT'; leaveOnline(true); }
-    else if (m.t === 'start') { NET.inRace = true; startRace({ track: m.track, laps: m.laps, mode: 'race', carsList: m.cars, myIndex: m.me, prizeMul: 0.4, online: true, f1: !!m.f1, gp: m.gp, wearLaps: m.laps }); }
+    else if (m.t === 'start') { NET.inRace = true; startRace({ track: m.track, laps: m.laps, mode: 'race', carsList: m.cars, myIndex: m.me, prizeMul: 1, online: true, f1: !!m.f1, gp: m.gp, wearLaps: m.laps }); }
     else if (m.t === 's') { if (NET.mirror && G.race && G.race.mirror) NET.mirror.push(m); }
     else if (m.t === 'e') {
       const R = G.race;
@@ -1085,11 +1150,15 @@ function guestResults(order) {
   const me = NET.mirror ? NET.mirror.me : -1;
   const res = { rows: [], money: 0, cfg: G.cfg };
   order.forEach(([idx, time, best, kills, roadkill, money], k) => {
-    const c = R.cars[idx], prize = Math.round((PRIZES[k] || 0) * 0.4);
+    const c = R.cars[idx], prize = Math.round((PRIZES[k] || 0) * 1);
     res.rows.push({ name: idx === me ? 'DU' : c.name.toUpperCase(), time, best, prize, me: idx === me, color: c.color, kills });
     if (idx === me) { res.place = k + 1; res.prize = prize; res.pickup = money; res.money = prize + money; res.roadkill = roadkill; res.kills = kills; }
   });
-  save.money += res.money || 0; persist();
+  const friends = NET.players.length > 1;
+  const e = earn(res.money || 0, { won: res.place === 1, friends, vanstreak: friends ? roomStreak() : 0 });
+  res.money = e.total; res.bonus = e.rader; res.xp = raceXP(res.place || 8); res.levels = passXP(res.xp);
+  if (res.place === 1) askOnce();
+  afterOnline();
   G.results = res; G.state = 'results';
   NET.mirror = null;
   startMusic('menu');
@@ -1102,8 +1171,9 @@ function guestGPResults(rows) {
   const me = NET.mirror ? NET.mirror.me : -1;
   const rr = rows.map((r) => ({ ...r, name: r.idx === me ? 'DU' : r.nm, me: r.idx === me }));
   const mine = rr.find((r) => r.me), place = mine ? rr.indexOf(mine) + 1 : rr.length;
-  const money = 100 + (mine ? mine.pts : 0) * 40;
-  save.money += money; persist();
+  const money = earn(100 + (mine ? mine.pts : 0) * 40, { won: place === 1, friends: NET.players.length > 1, vanstreak: roomStreak() }).total;
+  passXP(raceXP(Math.min(8, place)));
+  afterOnline();
   G.results = { gpRace: true, cfg: G.cfg, rows: rr, place, money }; G.state = 'results';
   NET.mirror = null;
   startMusic('menu');
@@ -1115,18 +1185,24 @@ function leaveOnline(showErr = false) {
   Object.assign(NET, { role: null, host: null, client: null, mirror: null, inRace: false, players: [] });
   stopEngines();
   if (G.race && G.race.mode !== 'attract') startAttract();
-  G.menu = onlineMenu(); G.state = 'sub';
-  if (showErr && NET.err) G.hud.say(NET.err, 3, GRAD.red, false);
+  openFriends();
+  if (showErr && NET.err) toast(NET.err, GRAD.red);
   startMusic('menu');
   layoutTouch();
   void wasRole;
 }
+const CODE = { rum: { len: 4, keys: 'ABCDEFGHJKLMNPQRSTUVWXYZ', title: 'GÅ MED I RUM', sub: 'SKRIV RUMSKODEN' }, van: { len: 6, keys: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', title: 'LÄGG TILL VÄN', sub: 'SKRIV VÄNNENS KOD (FINNS UNDER SPELA MED KOMPISAR)' } };
+function openCode(mode) { NET.codeMode = mode; NET.typed = ''; NET.err = ''; G.state = 'code'; layoutTouch(); }
 function codeAction(a) {
-  if (a && a.ch && /^[A-Z]$/.test(a.ch) && NET.typed.length < 4) { NET.typed += a.ch; sfx('menu'); }
+  const C = CODE[NET.codeMode || 'rum'];
+  if (a && a.ch && C.keys.includes(a.ch) && NET.typed.length < C.len) { NET.typed += a.ch; sfx('menu'); }
   else if (a === 'back' && NET.typed.length) NET.typed = NET.typed.slice(0, -1);
-  else if (a === 'back' || a === 'exit') { G.menu = onlineMenu(); G.state = 'sub'; }
-  else if (a === 'ok' && NET.typed.length === 4) { sfx('ok'); joinRoom(NET.typed); }
-  else if (a && a.tap) {
+  else if (a === 'back' || a === 'exit') openFriends();
+  else if (a === 'ok' && NET.typed.length === C.len) {
+    sfx('ok');
+    if (NET.codeMode === 'van') { const kod = NET.typed; NET.err = 'LÄGGER TILL…'; laggTill(kod).then((v) => { if (v) { toast(`${v.namn} ÄR NU DIN VÄN!`, GRAD.green); openFriends(); } else { NET.err = (V.status === 404 ? 'HITTADE INGEN MED KODEN ' + kod : V.status === 429 ? 'DU HAR FÖR MÅNGA VÄNNER' : V.fel).toUpperCase(); NET.typed = ''; } }); }
+    else joinRoom(NET.typed);
+  } else if (a && a.tap) {
     for (const b of codeKeys) if (a.tap[0] >= b.x && a.tap[0] < b.x + b.w && a.tap[1] >= b.y && a.tap[1] < b.y + b.h) {
       if (b.k === '<') codeAction('back'); else if (b.k === 'OK') codeAction('ok'); else if (b.k === 'X') codeAction('exit'); else codeAction({ ch: b.k });
       return;
@@ -1135,30 +1211,31 @@ function codeAction(a) {
 }
 let codeKeys = [];
 function drawCode(t) {
+  const C = CODE[NET.codeMode || 'rum'];
   dimBg(0.55);
-  const W = Math.min(VW - 16, 330), X = Math.round(VW / 2 - W / 2);
-  panel(ctx, X, 10, W, VH - 20);
-  drawText(ctx, 'GÅ MED I RUM', VW / 2, 18, { big: true, grad: GRAD.gold, align: 'c' });
-  drawText(ctx, 'SKRIV RUMSKODEN', VW / 2, 32, { color: 0xd8d4e8, align: 'c' });
-  for (let k = 0; k < 4; k++) {
-    const bx = Math.round(VW / 2 - 52 + k * 27);
-    ctx.fillStyle = '#1a1426'; ctx.fillRect(bx, 42, 22, 26);
-    ctx.fillStyle = k === NET.typed.length && ((t * 3) | 0) % 2 ? '#f2c21c' : '#3a3450'; ctx.fillRect(bx + 1, 66, 20, 2);
-    if (NET.typed[k]) drawText(ctx, NET.typed[k], bx + 11, 47, { big: true, scale: 2, grad: GRAD.white, align: 'c' });
+  const W = Math.min(VW - 16, 340), X = Math.round(VW / 2 - W / 2);
+  panel(ctx, X, 8, W, VH - 16);
+  drawText(ctx, C.title, VW / 2, 14, { big: true, grad: GRAD.gold, align: 'c' });
+  drawText(ctx, C.sub, VW / 2, 28, { color: 0xd8d4e8, align: 'c' });
+  const bw = 22, gap = 5, x0 = Math.round(VW / 2 - (C.len * (bw + gap) - gap) / 2);
+  for (let k = 0; k < C.len; k++) {
+    const bx = x0 + k * (bw + gap);
+    ctx.fillStyle = '#1a1426'; ctx.fillRect(bx, 38, bw, 26);
+    ctx.fillStyle = k === NET.typed.length && ((t * 3) | 0) % 2 ? '#f2c21c' : '#3a3450'; ctx.fillRect(bx + 1, 62, bw - 2, 2);
+    if (NET.typed[k]) drawText(ctx, NET.typed[k], bx + bw / 2, 43, { big: true, scale: 2, grad: GRAD.white, align: 'c' });
   }
-  if (NET.err) drawText(ctx, NET.err, VW / 2, 74, { color: 0xff7060, align: 'c' });
-  // tangentbord på skärmen
-  const keys = [...'ABCDEFGHJKLMNPQRSTUVWXYZ', '<', 'OK', 'X'];
+  if (NET.err) drawText(ctx, NET.err, VW / 2, 70, { color: 0xff7060, align: 'c' });
+  const keys = [...C.keys, '<', 'OK', 'X'];
   codeKeys = [];
-  const kw = 22, kh = 16, cols = 9, kx0 = Math.round(VW / 2 - (cols * (kw + 3)) / 2);
+  const kw = 22, kh = 15, cols = 9, kx0 = Math.round(VW / 2 - (cols * (kw + 3)) / 2);
   keys.forEach((k, i) => {
-    const x = kx0 + (i % cols) * (kw + 3), y = 86 + Math.floor(i / cols) * (kh + 3);
+    const x = kx0 + (i % cols) * (kw + 3), y = 80 + Math.floor(i / cols) * (kh + 3);
     ctx.fillStyle = k === 'OK' ? '#2f8f46' : k === 'X' ? '#9e1b22' : '#2a2640'; ctx.fillRect(x, y, kw, kh);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x, y, kw, 1);
-    drawText(ctx, k, x + kw / 2, y + 5, { color: 0xffffff, align: 'c' });
+    drawText(ctx, k, x + kw / 2, y + 4, { color: 0xffffff, align: 'c' });
     codeKeys.push({ k, x, y, w: kw, h: kh });
   });
-  drawText(ctx, input.touch ? 'TRYCK PÅ BOKSTÄVERNA' : 'SKRIV MED TANGENTBORDET · ENTER = ANSLUT · ESC = TILLBAKA', VW / 2, VH - 22, { color: 0x9a94b0, align: 'c' });
+  drawText(ctx, input.touch ? 'TRYCK PÅ TECKNEN' : 'SKRIV MED TANGENTBORDET · ENTER = KLAR · ESC = TILLBAKA', VW / 2, VH - 20, { color: 0x9a94b0, align: 'c' });
 }
 function drawLobby(t) {
   dimBg(0.5);
@@ -1181,6 +1258,483 @@ function drawLobby(t) {
   });
   if (NET.role === 'guest' && ((t * 2) | 0) % 2) drawText(ctx, 'VÄNTAR PÅ ATT VÄRDEN STARTAR...', LX + LW / 2, 80 + list.length * 10 + 8, { color: 0xd8d4e8, align: 'c' });
   if (NET.role === 'host' && list.length < 2) drawText(ctx, 'BE KOMPISARNA VÄLJA "GÅ MED I RUM"', LX + LW / 2, 80 + list.length * 10 + 8, { color: 0xd8d4e8, align: 'c' });
+}
+
+// ---------- hjälp för de nya skärmarna ----------
+const fmtKr = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const MANAD = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
+const dateText = (d) => `${d.getDate()} ${MANAD[d.getMonth()]}`;
+const MENU_STATES = new Set(['menu', 'sub', 'garage', 'pause', 'gp', 'ladder', 'shop', 'pass', 'vanner', 'daily', 'weekly']);
+const toasts = [];
+function toast(text, grad = GRAD.gold, dur = 2.8) { toasts.push({ text: String(text).toUpperCase(), grad, t: dur }); if (toasts.length > 3) toasts.shift(); }
+function drawToasts(dt) {
+  let y = VH - 34;
+  for (let k = toasts.length - 1; k >= 0; k--) {
+    const m = toasts[k]; m.t -= dt;
+    if (m.t <= 0) { toasts.splice(k, 1); continue; }
+    const w = Math.min(VW - 8, tw(m.text) + 16);
+    panel(ctx, Math.round(VW / 2 - w / 2), y - 4, w, 14, 'rgba(20,16,40,0.94)', '#f2c21c');
+    drawText(ctx, m.text, VW / 2, y, { grad: m.grad, align: 'c' });
+    y -= 18;
+  }
+}
+// pengar, guld och streak i hörnen på menyerna
+function drawWallet() {
+  drawText(ctx, `${fmtKr(save.money)} KR  ·  ${save.guld} GULD`, VW - 6, VH - 11, { color: 0xffe080, align: 'r' });
+  const st = save.streak;
+  if (st && st.n > 0) { drawFlame(8, VH - 16); drawText(ctx, `STREAK ${st.n} ${st.n === 1 ? 'DAG' : 'DAGAR'}`, 18, VH - 11, { color: 0xffb030 }); }
+  if (save.titel) drawText(ctx, save.titel, 6, 6, { color: 0xffd040 });
+}
+function drawFlame(x, y) {
+  const F = ['..1..', '.121.', '.121.', '12321', '12321', '.121.'], C = { 1: '#e8441c', 2: '#ffb030', 3: '#fff2a0' };
+  F.forEach((r, j) => [...r].forEach((c, i) => { if (C[c]) { ctx.fillStyle = C[c]; ctx.fillRect(x + i, y + j, 1, 1); } }));
+}
+function drawLock(x, y) {
+  ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y + 3, 9, 8);
+  ctx.fillStyle = '#c8c0d8'; ctx.fillRect(x, y + 4, 7, 6); ctx.fillRect(x + 1, y, 1, 4); ctx.fillRect(x + 5, y, 1, 4); ctx.fillRect(x + 2, y - 1, 3, 1);
+  ctx.fillStyle = '#4a4458'; ctx.fillRect(x + 3, y + 6, 1, 2);
+}
+function drawCoin(x, y, r = 9) {
+  for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); ctx.fillStyle = j < -r / 3 ? '#fff2a0' : j < r / 3 ? '#ffcc33' : '#d89a18'; ctx.fillRect(x - w, y + j, w * 2, 1); }
+  ctx.fillStyle = '#b8780c'; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283; ctx.fillRect(Math.round(x + Math.cos(a) * (r - 3)), Math.round(y + Math.sin(a) * (r - 3)), 1, 1); }
+}
+// snurrande bil på en platta (legend: dess eget utseende, dark: låst)
+const spinCache = new Map();
+function spinCar(id, px, py, t, dark = false) {
+  const ge = save.garage[id] ? gEntry(id) : null, L = LEGENDS[id];
+  const col = dark ? 0x4a4658 : ge ? ge.color : L ? L.color : CARS[id].color;
+  const look = { pal: palette(col), pattern: dark ? 'enfarg' : ge ? ge.pattern : L ? L.pattern : 'rander', spoiler: !!(ge && ge.acc.spoiler), ramm: ge ? ge.upg.ramm : 0 };
+  const k = Math.round(((t * 0.6) % (Math.PI * 2)) / (Math.PI * 2) * 32) % 32;
+  const key = id + lookKey(look) + ':' + k;
+  if (!spinCache.has(key)) { if (spinCache.size > 200) spinCache.clear(); spinCache.set(key, renderCar(CARS[id].model, look, k / 32 * Math.PI * 2, 2)); }
+  const spr = spinCache.get(key);
+  ctx.fillStyle = '#2a2640'; for (let y = -10; y <= 10; y++) { const w = Math.round(Math.sqrt(100 - y * y) * 4.4); ctx.fillRect(px - w, py + 22 + Math.round(y / 2), w * 2, 1); }
+  ctx.fillStyle = '#3c3858'; for (let y = -9; y <= 9; y++) { const w = Math.round(Math.sqrt(81 - y * y) * 4.4); ctx.fillRect(px - w, py + 21 + Math.round(y / 2), w * 2, 1); }
+  if (!dark && ((ge && ge.acc.neon) || (!ge && L && L.neon))) { ctx.fillStyle = 'rgba(60,220,255,0.35)'; ctx.beginPath(); ctx.ellipse(px, py + 22, 30, 12, 0, 0, 7); ctx.fill(); }
+  ctx.drawImage(spr, px - spr.ox, py + 22 - spr.oy);
+}
+// radbrytning i spelpixlar
+function wrap(text, maxW) {
+  const out = []; let line = '';
+  for (const w of String(text).split(' ')) { const tryL = line ? line + ' ' + w : w; if (tw(tryL) > maxW && line) { out.push(line); line = w; } else line = tryL; }
+  if (line) out.push(line);
+  return out;
+}
+const leftPanel = (r, minH = 168) => { const LW = Math.max(150, VW - r.W - 24), LH = Math.max(r.H, minH); panel(ctx, 8, 8, LW, LH, 'rgba(20,16,40,0.8)', '#6a6488'); return { LX: 8, LW, LH, cx: 8 + Math.round(LW / 2) }; };
+
+// ---------- Grand Prix-stegen ----------
+function openLadder() {
+  const items = GPS.map((g, i) => ({
+    label: `${i + 1}. ${g.name}`, gi: i,
+    value: () => (gpWon(i) ? 'VUNNEN' : save.cups[g.id] ? ordinal(save.cups[g.id].best) : gpOpen(i) ? 'ÖPPEN' : 'LÅST'),
+    vcol: () => (gpWon(i) ? 0x7ae06a : gpOpen(i) ? 0xffe080 : 0x7a7488),
+    ok: () => {
+      if (!gpOpen(i)) { sfx('deny'); toast(`TOPP 3 I ${GPS[i - 1].name} ÖPPNAR DET HÄR`, GRAD.gold); return; }
+      sfx('ok'); startChamp(g);
+    },
+  }));
+  const cur = save.champ && gpById(save.champ.cup);
+  if (cur) items.unshift({ label: 'FORTSÄTT ' + cur.name, cont: true, ok: () => { sfx('ok'); preRace(); } });
+  items.push({ label: 'TILLBAKA', ok: () => { sfx('back'); backToMain(); } });
+  const m = new Menu('GRAND PRIX', items, { w: 220, back: backToMain, rowH: 12 });
+  m.sel = cur ? 0 : Math.max(0, items.findIndex((it) => it.gi === nextGP()));
+  G.menu = m; G.state = 'ladder';
+}
+function drawLadder(t) {
+  dimBg(0.55);
+  const m = G.menu, r = m.draw(ctx, VW, VH, t, VW - 228, 6, 220);
+  const { LX, LW, LH, cx } = leftPanel(r);
+  const it = m.items[m.sel] || {};
+  const g = it.cont ? gpById(save.champ.cup) : GPS[it.gi ?? nextGP()];
+  const i = gpIndex(g.id), open = gpOpen(i), won = gpWon(i), car = g.car;
+  drawText(ctx, g.name, cx, 14, { big: true, grad: open ? GRAD.gold : GRAD.gray, align: 'c' });
+  drawText(ctx, `${g.tracks.length} LOPP · ${g.laps} VARV · ${g.cars + 1} BILAR`, cx, 28, { color: 0xd8d4e8, align: 'c' });
+  wrap(g.tracks.map(trackName).join(', '), LW - 16).slice(0, 3).forEach((l, k) => drawText(ctx, l, cx, 38 + k * 8, { color: 0x9a94b0, align: 'c' }));
+  const py = 8 + Math.round(LH * 0.45);
+  spinCar(car, cx, py, t, !open && !save.garage[car]);
+  if (!save.garage[car]) drawLock(cx + 30, py - 8);
+  drawText(ctx, (won ? 'VUNNEN: ' : 'VINN: ') + CARS[car].name.toUpperCase(), cx, py + 38, { big: true, grad: won ? GRAD.green : GRAD.white, align: 'c' });
+  const yy = 8 + LH - 30;
+  drawText(ctx, `ETTA I ETT LOPP ${fmtKr(PRIZES[0] * g.prize)} KR · GP-BONUS ${fmtKr(GP_BONUS[0] * g.prize)} KR`, cx, yy, { color: 0xffe080, align: 'c' });
+  const st = carState(car);
+  drawText(ctx, it.cont ? `LOPP ${save.champ.race + 1} AV ${g.tracks.length} · DU HAR ${save.champ.pts.Du} P` : st === 'owned' ? 'BILEN STÅR I DITT GARAGE' : !open ? `TOPP 3 I ${GPS[i - 1].name} ÖPPNAR` : car === 'kronan' ? 'KRONAN GÅR INTE ATT KÖPA' : `ELLER KÖP DEN FÖR ${fmtKr(CARS[car].price)} KR I GARAGET`, cx, yy + 10, { color: 0xd8d4e8, align: 'c' });
+  drawText(ctx, `${GPS.filter((x, k) => gpWon(k)).length} AV ${GPS.length} VUNNA`, cx, yy + 20, { color: 0x9a94b0, align: 'c' });
+  void LX;
+}
+
+// ---------- dagens utmaning ----------
+function startChallenge() {
+  const ch = dailyChallenge();
+  startRace({ track: ch.track, laps: ch.laps, mode: 'race', opponents: makeOpponents(GPS[ch.level], 5), prizeMul: 0.6, challenge: ch, lana: ch.car });
+}
+
+// ---------- dagbonus och streak ----------
+const DAY_SHORT = ['500 KR', '750 KR', '20 GULD', '1000 KR', '2× KR', '1500 KR', '60 GULD'];
+function openDaily() {
+  const r = checkDaily();
+  if (!r) return false;
+  if (r.tillbaka && !r.dag && !r.hot) { toast('VÄLKOMMEN TILLBAKA! +2 000 KR', GRAD.green); return false; }
+  G.daily = r;
+  const done = () => { G.daily = null; G.menu = mainMenu(); G.state = 'menu'; };
+  if (r.hot) {
+    G.menu = new Menu(null, [
+      { label: `RÄDDA STREAKEN – ${FRYS_PRIS} GULD`, value: () => `${save.guld} GULD`, ok: () => { const x = saveStreak(true); if (!x) { sfx('deny'); toast('FÖR LITE GULD – SE BUTIKEN', GRAD.red); return; } sfx('buy'); G.daily = x; G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); done(); } }], { w: 200 }); } },
+      { label: 'BUTIKEN', ok: () => { sfx('ok'); openShop(() => { G.state = 'daily'; G.menu = dailyMenuHot(); }, 'guld'); } },
+      { label: 'BÖRJA OM PÅ DAG 1', ok: () => { sfx('back'); G.daily = saveStreak(false); G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); done(); } }], { w: 200 }); } },
+    ], { w: 240 });
+  } else G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('buy'); done(); } }], { w: 200, back: done });
+  G.state = 'daily';
+  return true;
+}
+function dailyMenuHot() { G.daily = { hot: true, n: save.streak.n }; openDaily.hotMenu = true; const x = G.menu; void x; return new Menu(null, [
+  { label: `RÄDDA STREAKEN – ${FRYS_PRIS} GULD`, value: () => `${save.guld} GULD`, ok: () => { const r = saveStreak(true); if (!r) { sfx('deny'); toast('FÖR LITE GULD', GRAD.red); return; } sfx('buy'); G.daily = r; G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); G.daily = null; G.menu = mainMenu(); G.state = 'menu'; } }], { w: 200 }); } },
+  { label: 'BÖRJA OM PÅ DAG 1', ok: () => { sfx('back'); G.daily = saveStreak(false); G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); G.daily = null; G.menu = mainMenu(); G.state = 'menu'; } }], { w: 200 }); } },
+], { w: 240 }); }
+function drawDaily(t) {
+  dimBg(0.6);
+  const d = G.daily || {}, W = Math.min(VW - 16, 400), X = Math.round(VW / 2 - W / 2);
+  panel(ctx, X, 8, W, VH - 16);
+  if (d.hot) {
+    drawText(ctx, 'STREAKEN BRINNER!', VW / 2, 16, { big: true, scale: 2, grad: GRAD.fire, align: 'c' });
+    drawText(ctx, `DU MISSADE I GÅR. DIN STREAK PÅ ${d.n} DAGAR KAN RÄDDAS.`, VW / 2, 44, { color: 0xffffff, align: 'c' });
+    drawText(ctx, 'EN FRYSNING PER VECKA ÄR GRATIS – DEN ÄR REDAN ANVÄND.', VW / 2, 56, { color: 0x9a94b0, align: 'c' });
+    drawFlame(VW / 2 - 2, 70);
+  } else {
+    drawText(ctx, 'DAGENS BONUS', VW / 2, 14, { big: true, grad: GRAD.gold, align: 'c' });
+    drawFlame(VW / 2 - tw(`STREAK ${d.n} DAGAR`) / 2 - 10, 28);
+    drawText(ctx, `STREAK ${d.n} ${d.n === 1 ? 'DAG' : 'DAGAR'}`, VW / 2, 30, { color: 0xffb030, align: 'c' });
+    const bw = Math.floor((W - 24) / 7), bx0 = X + 12;
+    for (let k = 0; k < 7; k++) {
+      const x = bx0 + k * bw, on = k + 1 === d.dag, past = k + 1 < d.dag;
+      ctx.fillStyle = on ? '#5a4a18' : past ? '#1f3a26' : '#2a2640'; ctx.fillRect(x + 1, 42, bw - 2, 34);
+      ctx.fillStyle = on ? '#ffcc33' : past ? '#3fbf5f' : '#3a3450'; ctx.fillRect(x + 1, 42, bw - 2, 1); ctx.fillRect(x + 1, 75, bw - 2, 1);
+      drawText(ctx, 'DAG ' + (k + 1), x + bw / 2, 46, { color: on ? 0xffffff : 0x9a94b0, align: 'c' });
+      drawText(ctx, DAY_SHORT[k], x + bw / 2, 60, { color: on ? 0xffe080 : past ? 0x7ae06a : 0xd8d4e8, align: 'c' });
+    }
+    const R = DAILY[(d.dag || 1) - 1];
+    if (((t * 3) | 0) % 2 || true) drawText(ctx, '+' + R.txt, VW / 2, 88, { big: true, scale: 2, grad: GRAD.gold, align: 'c' });
+    let y = 114;
+    if (d.milstolpe) { drawText(ctx, `MILSTOLPE ${d.milstolpe.n} DAGAR: ${d.milstolpe.txt}!`, VW / 2, y, { color: 0x7ae06a, align: 'c' }); y += 10; }
+    if (d.tillbaka) { drawText(ctx, 'VÄLKOMMEN TILLBAKA! +2 000 KR', VW / 2, y, { color: 0x7ae06a, align: 'c' }); y += 10; }
+    const nm = MILESTONES.find((m) => m.n > d.n);
+    if (nm) drawText(ctx, `${nm.n - d.n} DAGAR KVAR TILL: ${nm.txt}`, VW / 2, y, { color: 0x9a94b0, align: 'c' });
+    drawText(ctx, `FRYSNINGAR: ${freeFrysLeft()} GRATIS DEN HÄR VECKAN + ${save.streak.frys || 0} KÖPTA`, VW / 2, y + 10, { color: 0x9a94b0, align: 'c' });
+  }
+  G.menu.draw(ctx, VW, VH, t, null, VH - 26 - G.menu.items.length * 15, null);
+}
+
+// ---------- butiken ----------
+let shopBack = backToMain;
+function openShop(back = backToMain, tab = null) {
+  shopBack = back;
+  const done = () => { sfx('back'); G.state = 'menu'; shopBack(); };
+  const sub = (title, items) => { G.menu = new Menu(title, [...items, { label: 'TILLBAKA', ok: () => { sfx('back'); G.menu = root; } }], { w: 250, back: () => { G.menu = root; }, rowH: 13 }); };
+  const iap = (k) => ({
+    label: PRODUCTS[k].name, shop: { kind: 'iap', k },
+    value: () => (PRODUCTS[k].once && save.kop[k] ? 'KÖPT' : PRODUCTS[k].pass && passState().agd ? 'AKTIVT' : canBuy() ? priceText(k) : 'I APPEN'),
+    vcol: () => (PRODUCTS[k].once && save.kop[k] ? 0x7ae06a : 0xffe080),
+    ok: () => buyIAP(k),
+  });
+  const offers = () => sub('ERBJUDANDEN', ['start', 'dubbla', 'allabilar', 'pass'].map(iap));
+  const gold = () => sub('GULD', ['guld120', 'guld650', 'guld1400', 'guld3000'].map(iap));
+  const legends = () => sub('LEGENDBILAR', SHOP_LEGENDS.map((id) => ({
+    label: CARS[id].name.toUpperCase(), shop: { kind: 'legend', id },
+    value: () => (save.garage[id] ? 'DIN' : LEGENDS[id].guld + ' GULD'), vcol: () => (save.garage[id] ? 0x7ae06a : 0xffcc33),
+    ok: () => { if (save.garage[id]) { sfx('deny'); return; } if (buyLegend(id)) { sfx('buy'); toast(CARS[id].name + ' STÅR I GARAGET!', GRAD.green); } else { sfx('deny'); toast(`${LEGENDS[id].guld - save.guld} GULD FATTAS`, GRAD.red); } },
+  })));
+  const swap = () => sub('VÄXLA GULD', [
+    ...EXCHANGE.map((e, i) => ({ label: `${fmtKr(e.kr)} KR`, shop: { kind: 'exchange', i }, value: () => e.guld + ' GULD', vcol: () => 0xffcc33, ok: () => { if (exchange(i)) { sfx('buy'); toast(`+${fmtKr(e.kr)} KR`, GRAD.gold); } else { sfx('deny'); toast('FÖR LITE GULD', GRAD.red); } } })),
+    { label: 'STREAKFRYSNING', shop: { kind: 'frys' }, value: () => FRYS_PRIS + ' GULD', vcol: () => 0xffcc33, ok: () => { if (buyFrys()) { sfx('buy'); toast(`FRYSNING KÖPT (${save.streak.frys} ST)`, GRAD.green); } else { sfx('deny'); toast('FÖR LITE GULD', GRAD.red); } } },
+  ]);
+  const root = new Menu('BUTIK', [
+    { label: 'ERBJUDANDEN  >', shop: { kind: 'cat', k: 'offers' }, ok: () => { sfx('ok'); offers(); } },
+    { label: 'GULD  >', shop: { kind: 'cat', k: 'gold' }, ok: () => { sfx('ok'); gold(); } },
+    { label: 'LEGENDBILAR  >', shop: { kind: 'cat', k: 'legends' }, ok: () => { sfx('ok'); legends(); } },
+    { label: 'VÄXLA GULD  >', shop: { kind: 'cat', k: 'swap' }, ok: () => { sfx('ok'); swap(); } },
+    { label: 'KUNGAPASSET  >', shop: { kind: 'iap', k: 'pass' }, ok: () => { sfx('ok'); openPass(() => openShop(shopBack)); } },
+    { label: 'ÅTERSTÄLL KÖP', shop: { kind: 'restore' }, ok: () => { sfx('ok'); doRestore(); } },
+    { label: 'KLAR', ok: done },
+  ], { w: 250, back: done, rowH: 13 });
+  G.menu = root; G.state = 'shop';
+  if (tab === 'guld') gold(); else if (tab === 'offers') offers();
+}
+let shopBusy = false;
+async function buyIAP(k) {
+  if (shopBusy) return;
+  if (!canBuy()) { sfx('deny'); toast('KÖPEN FINNS I IPHONE-APPEN', GRAD.gold); return; }
+  shopBusy = true;
+  const r = await buy(k);
+  shopBusy = false;
+  if (r === 'ok') { sfx('buy'); toast(PRODUCTS[k].guld ? `+${PRODUCTS[k].guld} GULD!` : PRODUCTS[k].name + ' ÄR DITT!', GRAD.green); }
+  else if (r === 'har') toast('DET HAR DU REDAN', GRAD.gold);
+  else if (r === 'vantar') toast('KÖPET VÄNTAR PÅ GODKÄNNANDE', GRAD.gold);
+  else if (r !== 'avbrutet') { sfx('deny'); toast('KÖPET GICK INTE IGENOM', GRAD.red); }
+}
+async function doRestore() {
+  const r = await restore(false);
+  if (r === 'webb') toast('KÖPEN FINNS I IPHONE-APPEN', GRAD.gold);
+  else if (r === 'fel') toast('KUNDE INTE NÅ APP STORE', GRAD.red);
+  else toast(r ? `${r} KÖP ÅTERSTÄLLDA` : 'INGA KÖP ATT ÅTERSTÄLLA', GRAD.green);
+}
+const SHOP_DESC = {
+  offers: 'STARTPAKETET, DUBBLA PENGAR, HELA GARAGET OCH KUNGAPASSET.',
+  gold: 'GULD KÖPER LEGENDBILAR, STREAKFRYSNINGAR OCH KAN VÄXLAS TILL KRONOR.',
+  legends: 'LEGENDBILAR HAR SAMMA VÄRDEN SOM SIN VANLIGA MODELL – BARA ETT EGET UTSEENDE.',
+  swap: 'VÄXLA GULD TILL KRONOR, ELLER KÖP EN FRYSNING SOM RÄDDAR STREAKEN.',
+};
+function drawShop(t) {
+  dimBg(0.55);
+  const m = G.menu, r = m.draw(ctx, VW, VH, t, VW - 258, 6, 250);
+  const { LW, LH, cx } = leftPanel(r, 170);
+  const it = m.items[m.sel] || {}, sh = it.shop || { kind: 'none' };
+  let title = 'BUTIK', desc = 'EN GUL KNAPP – ALLT PÅ ETT STÄLLE.', py = 8 + Math.round(LH * 0.42);
+  if (sh.kind === 'iap') {
+    const P2 = PRODUCTS[sh.k]; title = P2.name; desc = P2.desc;
+    if (sh.k === 'start') spinCar('komet', cx, py, t);
+    else if (sh.k === 'allabilar') spinCar('formeln', cx, py, t);
+    else if (sh.k === 'pass') spinCar(passCar(), cx, py, t);
+    else if (sh.k === 'dubbla') drawText(ctx, '×2', cx, py, { big: true, scale: 4, grad: GRAD.gold, align: 'c' });
+    else { drawCoin(cx, py + 8, 14); drawText(ctx, String(P2.guld), cx, py + 30, { big: true, grad: GRAD.gold, align: 'c' }); }
+  } else if (sh.kind === 'legend') { title = CARS[sh.id].name.toUpperCase(); desc = CARS[sh.id].desc.toUpperCase() + ' SAMMA VÄRDEN SOM ' + CARS[LEGENDS[sh.id].base].name.toUpperCase() + '.'; spinCar(sh.id, cx, py, t); }
+  else if (sh.kind === 'exchange') { const e = EXCHANGE[sh.i]; title = 'VÄXLA'; desc = `${e.guld} GULD BLIR ${fmtKr(e.kr)} KR.`; drawCoin(cx - 24, py + 8, 10); drawText(ctx, '>', cx, py + 4, { big: true, grad: GRAD.white, align: 'c' }); drawText(ctx, 'KR', cx + 26, py + 4, { big: true, grad: GRAD.gold, align: 'c' }); }
+  else if (sh.kind === 'frys') { title = 'STREAKFRYSNING'; desc = 'MISSAR DU EN DAG RÄDDAR FRYSNINGEN DIN STREAK. EN ÄR GRATIS VARJE VECKA.'; drawFlame(cx - 2, py); }
+  else if (sh.kind === 'restore') { title = 'ÅTERSTÄLL KÖP'; desc = 'HÄMTAR ENGÅNGSKÖP OCH PASS FRÅN DITT APPLE-KONTO, T.EX. PÅ EN NY TELEFON.'; }
+  else if (sh.kind === 'cat') { title = it.label.replace(/\s+>$/, ''); desc = SHOP_DESC[sh.k]; if (sh.k === 'legends') spinCar('neonsvavaren', cx, py, t); else if (sh.k === 'offers') spinCar('komet', cx, py, t); else drawCoin(cx, py + 8, 14); }
+  else drawCoin(cx, py + 8, 14);
+  drawText(ctx, title, cx, 14, { big: true, grad: GRAD.gold, align: 'c' });
+  wrap(desc, LW - 16).slice(0, 4).forEach((l, k) => drawText(ctx, l, cx, 8 + LH - 44 + k * 9, { color: 0xd8d4e8, align: 'c' }));
+  drawText(ctx, `${fmtKr(save.money)} KR · ${save.guld} GULD`, cx, 28, { color: 0xffe080, align: 'c' });
+  if (shopBusy) drawText(ctx, 'VÄNTAR PÅ APP STORE…', VW / 2, VH - 14, { color: 0xffffff, align: 'c' });
+}
+
+// ---------- Kungapasset ----------
+function openPass(back) {
+  const done = () => { sfx('back'); back(); };
+  G.menu = new Menu(null, [
+    { label: 'KÖP KUNGAPASSET', value: () => (passState().agd ? 'AKTIVT' : canBuy() ? priceText('pass') : 'I APPEN'), vcol: () => (passState().agd ? 0x7ae06a : 0xffe080), ok: () => { if (passState().agd) { sfx('deny'); return; } buyIAP('pass'); } },
+    { label: 'TILLBAKA', ok: done },
+  ], { w: 230, back: done });
+  G.state = 'pass';
+}
+function drawPass(t) {
+  dimBg(0.6);
+  const p = passState(), W = Math.min(VW - 12, 420), X = Math.round(VW / 2 - W / 2);
+  panel(ctx, X, 6, W, VH - 12);
+  drawText(ctx, `KUNGAPASSET · SÄSONG ${seasonIndex() + 1}`, VW / 2, 12, { big: true, grad: GRAD.gold, align: 'c' });
+  drawText(ctx, `SLUTAR ${dateText(seasonEnds())} · NIVÅ ${p.niva} AV ${PASS_LEVELS} · ${p.xp % XP_PER_LEVEL}/${XP_PER_LEVEL} XP TILL NÄSTA`, VW / 2, 26, { color: 0xd8d4e8, align: 'c' });
+  // trettio rutor
+  const bw = Math.floor((W - 20) / 15), x0 = Math.round(VW / 2 - bw * 7.5);
+  for (let l = 1; l <= PASS_LEVELS; l++) {
+    const row = l > 15 ? 1 : 0, x = x0 + ((l - 1) % 15) * bw, y = 38 + row * 22, got = l <= p.niva;
+    ctx.fillStyle = got ? '#2f6b38' : '#2a2640'; ctx.fillRect(x + 1, y, bw - 2, 18);
+    if (l === p.niva + 1) { ctx.fillStyle = '#ffcc33'; ctx.fillRect(x + 1, y + 17, Math.round((bw - 2) * (p.xp % XP_PER_LEVEL) / XP_PER_LEVEL), 1); }
+    const r = passReward(l).pass;
+    drawText(ctx, String(l), x + bw / 2, y + 2, { color: got ? 0xffffff : 0x9a94b0, align: 'c' });
+    drawText(ctx, r.car ? 'BIL' : r.guld ? r.guld + 'G' : '5K', x + bw / 2, y + 10, { color: r.car ? 0xff9a40 : r.guld ? 0xffcc33 : 0xffe080, align: 'c' });
+  }
+  const py = 98;
+  spinCar(passCar(), X + 60, py, t, false);
+  drawText(ctx, CARS[passCar()].name.toUpperCase(), X + 60, py + 38, { color: 0xff9a40, align: 'c' });
+  const tx = X + 120, lines = [
+    'ALLA FÅR 300 KR PER NIVÅ.',
+    'MED PASSET: 20 GULD PER NIVÅ (500 TOTALT),',
+    '5 000 KR PÅ NIVÅ 26–29 OCH SÄSONGENS BIL PÅ NIVÅ 30.',
+    'XP: LOPP 40–70, VUNNET GP +100, DAGBONUS +30, TIDSJAKT +30.',
+    'KÖPER DU SENT FÅR DU ALLT DU REDAN NÅTT.',
+  ];
+  lines.forEach((l, k) => drawText(ctx, l, tx, py - 8 + k * 10, { color: k === 0 ? 0xd8d4e8 : 0xffe080 }));
+  G.menu.draw(ctx, VW, VH, t, null, VH - 54, null);
+}
+
+// ---------- kompisar ----------
+let friendsRoot = null;
+function openFriends() {
+  const items = [
+    { label: 'DIN VÄNKOD', value: () => V.kod || (V.online ? '…' : 'OFFLINE'), vcol: () => 0xffcc33, info: () => 'GE KODEN TILL EN KOMPIS – ELLER DELA INBJUDAN' },
+    { label: 'DELA INBJUDAN', ok: () => { sfx('ok'); shareInvite(); }, info: () => 'LÄNKEN ÖPPNAR SPELET OCH GÖR ER TILL VÄNNER' },
+    { label: 'LÄGG TILL VÄN', ok: () => { sfx('ok'); openCode('van'); } },
+    { label: 'SKAPA RUM', ok: () => { sfx('ok'); hostRoom(); }, info: () => 'DU BLIR VÄRD OCH KAN BJUDA IN VÄNNER' },
+    { label: 'GÅ MED I RUM', ok: () => { sfx('ok'); openCode('rum'); }, info: () => 'SKRIV KODEN DU FÅTT AV VÄRDEN' },
+    { label: 'DITT NAMN', value: () => myName(), left: () => cycName(-1), right: () => cycName(1) },
+  ];
+  const vs = [...V.vanner].sort((a, b) => (b.rum ? 2 : b.inne ? 1 : 0) - (a.rum ? 2 : a.inne ? 1 : 0)).slice(0, 7);
+  for (const v of vs) items.push({
+    label: String(v.namn || '?').toUpperCase().slice(0, 14), van: v,
+    value: () => (v.rum ? 'RUM ' + v.rum : v.inne ? 'INNE' : v.vanstreak ? v.vanstreak + ' D' : ''),
+    vcol: () => (v.rum ? 0xffcc33 : v.inne ? 0x7ae06a : 0xff9a40),
+    ok: () => { sfx('ok'); friendMenu(v); },
+  });
+  items.push({ label: 'TILLBAKA', ok: () => { sfx('back'); backToMain(); } });
+  const keep = friendsRoot && G.menu === friendsRoot ? friendsRoot.sel : 0;
+  friendsRoot = new Menu('KOMPISAR', items, { w: 230, back: backToMain, rowH: 12 });
+  friendsRoot.sel = Math.min(keep, items.length - 1);
+  G.menu = friendsRoot; G.state = 'vanner';
+  layoutTouch();
+}
+function cycName(d) { const i = NAMES.indexOf(myName()); save.settings.name = NAMES[(i + d + NAMES.length) % NAMES.length]; persist(); bytNamn(); }
+function friendMenu(v) {
+  let confirm = false;
+  const back = () => openFriends();
+  G.menu = new Menu(String(v.namn).toUpperCase(), [
+    ...(v.rum ? [{ label: 'GÅ MED I RUMMET', value: () => v.rum, ok: () => { sfx('ok'); joinRoom(v.rum); } }] : []),
+    { label: 'BJUD IN TILL LOPP', ok: async () => { sfx('ok'); if (NET.role !== 'host' && !(await hostRoom())) return; if (NET.role === 'host') { const j = await bjud([v.kod], NET.code, trackName(lobbyTrack())); toast(j ? `INBJUDAN SKICKAD TILL ${v.namn}` : 'INBJUDAN GICK INTE FRAM', j ? GRAD.green : GRAD.red); } }, info: () => 'SKAPAR ETT RUM OCH SKICKAR EN NOTIS' },
+    { label: 'SKICKA 300 KR', ok: async () => { const j = await present(v.kod); if (j) { sfx('buy'); toast(`300 KR SKICKADE TILL ${v.namn}`, GRAD.green); } else { sfx('deny'); toast(V.status === 429 ? 'DU HAR REDAN SKICKAT I DAG' : 'GICK INTE ATT SKICKA', GRAD.red); } }, info: () => 'EN PRESENT PER VÄN OCH DAG · DET KOSTAR DIG INGET' },
+    { label: 'TA BORT VÄN', value: () => (confirm ? 'SÄKER?' : ''), ok: async () => { if (!confirm) { confirm = true; sfx('deny'); return; } await taBort(v.kod); toast(`${v.namn} ÄR BORTTAGEN`, GRAD.gold); back(); } },
+    { label: 'TILLBAKA', ok: () => { sfx('back'); back(); } },
+  ], { w: 230, back });
+  G.menu.van = v;
+}
+async function shareInvite() {
+  const url = inbjudanLank(NET.role === 'host' ? NET.code : null);
+  const text = NET.role === 'host' ? `Kör mot mig i Kurvkungen! Rum ${NET.code}` : `Bli min vän i Kurvkungen! Min kod: ${V.kod}`;
+  try { if (navigator.share) { await navigator.share({ title: 'Kurvkungen', text, url }); return; } } catch (e) { if (String(e && e.name) === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('LÄNKEN ÄR KOPIERAD', GRAD.green); } catch { toast(url, GRAD.white, 6); }
+}
+// rummets inbjudningsrader (värden)
+function inviteItems() {
+  return [
+    { label: 'BJUD IN VÄNNER', value: () => (V.vanner.length ? V.vanner.length + ' ST' : 'INGA ÄN'), ok: async () => { if (!V.vanner.length) { sfx('deny'); toast('LÄGG TILL VÄNNER UNDER SPELA MED KOMPISAR', GRAD.gold); return; } sfx('ok'); const j = await bjud(V.vanner.map((v) => v.kod), NET.code, trackName(lobbyTrack())); toast(j ? `INBJUDAN SKICKAD TILL ${j.skickade ?? V.vanner.length} VÄNNER` : 'INBJUDAN GICK INTE FRAM', j ? GRAD.green : GRAD.red); }, info: () => 'ALLA DINA VÄNNER FÅR EN NOTIS' },
+    { label: 'DELA LÄNK', ok: () => { sfx('ok'); shareInvite(); }, info: () => 'KOMPISAR UTAN APPEN KÖR I WEBBLÄSAREN' },
+  ];
+}
+function drawFriends(t) {
+  dimBg(0.55);
+  const m = G.menu, r = m.draw(ctx, VW, VH, t, VW - 238, 6, 230);
+  const { LW, LH, cx } = leftPanel(r, 170);
+  const v = m.van || (m.items[m.sel] && m.items[m.sel].van);
+  if (v) {
+    drawText(ctx, String(v.namn).toUpperCase(), cx, 14, { big: true, grad: GRAD.gold, align: 'c' });
+    drawText(ctx, v.rum ? `ÄR I RUM ${v.rum}` : v.inne ? 'SPELAR JUST NU' : 'INTE INNE', cx, 30, { color: v.inne ? 0x7ae06a : 0x9a94b0, align: 'c' });
+    if (v.titel) drawText(ctx, v.titel, cx, 40, { color: 0xffd040, align: 'c' });
+    drawFlame(cx - 2, 56);
+    drawText(ctx, `VÄNSTREAK ${v.vanstreak || 0} DAGAR`, cx, 66, { big: true, grad: GRAD.fire, align: 'c' });
+    wrap('KÖR ETT LOPP IHOP VARJE DAG. FRÅN DAG 3 FÅR NI BÅDA +10 % PENGAR PER DAG, UPP TILL +50 %.', LW - 16).forEach((l, k) => drawText(ctx, l, cx, 86 + k * 9, { color: 0xd8d4e8, align: 'c' }));
+    return;
+  }
+  drawText(ctx, 'DIN VÄNKOD', cx, 14, { color: 0xd8d4e8, align: 'c' });
+  drawText(ctx, V.kod || '------', cx, 24, { big: true, scale: 2, grad: GRAD.gold, align: 'c' });
+  const inne = V.vanner.filter((x) => x.inne).length;
+  drawText(ctx, V.online ? `${V.vanner.length} VÄNNER · ${inne} INNE NU` : 'INGEN KONTAKT MED SERVERN', cx, 50, { color: V.online ? 0x7ae06a : 0xff7060, align: 'c' });
+  const tips = ['+25 % PENGAR NÄR EN KOMPIS ÄR I RUMMET.', 'SKICKA 300 KR TILL VARJE VÄN VARJE DAG.', 'VÄRVA EN VÄN: NÄR HEN VINNER SITT FÖRSTA GP FÅR NI BÅDA 100 GULD.', 'VECKANS GP: BÄSTA TID BLAND VÄNNERNA (TIDSJAKT).'];
+  let y = 66;
+  for (const tip of tips) for (const l of wrap(tip, LW - 16)) { drawText(ctx, l, cx, y, { color: 0xd8d4e8, align: 'c' }); y += 9; }
+  if (!V.vanner.length) drawText(ctx, 'INGA VÄNNER ÄN – DELA INBJUDAN!', cx, 8 + LH - 14, { color: 0xffe080, align: 'c' });
+}
+// vänstreaken med vännerna i rummet (högst)
+function roomStreak() {
+  const codes = new Set((NET.role === 'host' ? NET.players.map((p) => p.cfg && p.cfg.kod) : NET.players.map((p) => p.kod)).filter(Boolean));
+  return Math.max(0, ...V.vanner.filter((v) => codes.has(v.kod)).map((v) => v.vanstreak || 0));
+}
+// efter ett onlinelopp: berätta för servern vilka vänner man körde med (vänstreak)
+function afterOnline() {
+  const codes = (NET.role === 'host' ? NET.players.map((p) => p.cfg && p.cfg.kod) : NET.players.map((p) => p.kod)).filter((k) => k && k !== V.kod && V.vanner.some((v) => v.kod === k));
+  if (codes.length) lopp(codes).then(() => lista());
+}
+
+// ---------- veckans GP ----------
+const WEEK = { bana: null, vecka: null, rader: null };
+function openWeekly() {
+  WEEK.bana = weeklyTrack(); WEEK.vecka = isoWeek(); WEEK.rader = null;
+  topplista(WEEK.bana, WEEK.vecka).then((r) => { WEEK.rader = r || []; });
+  const back = () => { sfx('back'); G.menu = timeMenu(); G.state = 'sub'; };
+  G.menu = new Menu('VECKANS GP', [
+    { label: 'KÖR!', value: () => trackName(WEEK.bana), ok: () => { sfx('ok'); startRace({ track: WEEK.bana, laps: 5, mode: 'time', opponents: [], prizeMul: 0, weekly: WEEK.vecka }); } },
+    { label: 'TILLBAKA', ok: back },
+  ], { w: 220, back });
+  G.state = 'weekly';
+}
+function drawWeekly(t) {
+  dimBg(0.55);
+  const r = G.menu.draw(ctx, VW, VH, t, VW - 228, 6, 220);
+  const { LW, cx } = leftPanel(r, 170);
+  drawText(ctx, trackName(WEEK.bana), cx, 14, { big: true, grad: GRAD.gold, align: 'c' });
+  drawText(ctx, `VECKA ${WEEK.vecka.split('W')[1]} · NOLLAS PÅ MÅNDAG · DITT REKORD ${fmtTime(save.records[WEEK.bana])}`, cx, 28, { color: 0xd8d4e8, align: 'c' });
+  if (!WEEK.rader) { drawText(ctx, 'HÄMTAR TOPPLISTAN…', cx, 60, { color: 0x9a94b0, align: 'c' }); return; }
+  if (!WEEK.rader.length) { drawText(ctx, 'INGEN HAR KÖRT ÄN – BLI FÖRST!', cx, 60, { color: 0xffe080, align: 'c' }); return; }
+  const best = WEEK.rader[0].tid;
+  WEEK.rader.slice(0, 10).forEach((x, k) => {
+    const y = 44 + k * 12, bw = Math.round((LW - 90) * Math.max(0.2, best / x.tid));
+    if (x.du) { ctx.fillStyle = 'rgba(200,38,46,0.6)'; ctx.fillRect(14, y - 2, LW - 12, 10); }
+    drawText(ctx, String(k + 1), 22, y, { color: k === 0 ? 0xffd040 : 0xffffff, align: 'r' });
+    ctx.fillStyle = x.du ? '#ffcc33' : '#4fb6e8'; ctx.fillRect(28, y, bw, 5);
+    drawText(ctx, (x.du ? 'DU' : String(x.namn)).toUpperCase().slice(0, 12), 30, y - 1, { color: 0xffffff });
+    drawText(ctx, fmtTime(x.tid / 1000), 8 + LW - 6, y, { color: 0xffe080, align: 'r' });
+  });
+}
+
+// ---------- ny bil ----------
+function drawNewCar(t) {
+  const id = G.results.newCar;
+  dimBg(0.7);
+  const W = Math.min(VW - 16, 360), X = Math.round(VW / 2 - W / 2);
+  panel(ctx, X, 10, W, VH - 20);
+  if (((t * 3) | 0) % 2) drawText(ctx, 'NY BIL!', VW / 2, 18, { big: true, scale: 3, grad: GRAD.fire, align: 'c' });
+  drawText(ctx, `DU VANN ${G.results.cup.name}`, VW / 2, 50, { color: 0xffffff, align: 'c' });
+  spinCar(id, VW / 2, Math.round(VH * 0.45), t);
+  drawText(ctx, CARS[id].name.toUpperCase(), VW / 2, Math.round(VH * 0.45) + 40, { big: true, scale: 2, grad: GRAD.gold, align: 'c' });
+  drawText(ctx, CARS[id].desc.toUpperCase(), VW / 2, Math.round(VH * 0.45) + 62, { color: 0xd8d4e8, align: 'c' });
+  const nx = GPS[gpIndex(G.results.cup.id) + 1];
+  if (nx) drawText(ctx, `NÄSTA: ${nx.name} – ${CARS[nx.car].name.toUpperCase()}`, VW / 2, VH - 34, { color: 0xffe080, align: 'c' });
+  if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT FORTSÄTTA' : 'TRYCK ENTER', VW / 2, VH - 20, { color: 0xffffff, align: 'c' });
+}
+
+// ---------- notiser i inställningarna ----------
+function notisMenu() {
+  const N = save.settings.notis;
+  const tog = (k, after) => ({ value: () => (N[k] ? 'PÅ' : 'AV'), ok: () => { N[k] = !N[k]; persist(); if (after) after(N[k]); }, left: () => { N[k] = !N[k]; persist(); if (after) after(N[k]); }, right: () => { N[k] = !N[k]; persist(); if (after) after(N[k]); } });
+  const back = () => { G.menu = settingsMenu(); };
+  return new Menu('NOTISER', [
+    { label: 'STREAK OCH DAGBONUS', ...tog('streak'), info: () => 'PÅMINNER INNAN STREAKEN BRINNER UT' },
+    { label: 'GRAND PRIX OCH GARAGE', ...tog('gp'), info: () => 'HALVKÖRDA GP, BILAR DU HAR RÅD MED, PASSET' },
+    { label: 'KOM TILLBAKA', ...tog('tillbaka'), info: () => 'EFTER 3, 7 OCH 14 DAGAR – SEN INTE MER' },
+    { label: 'VÄNNER', ...tog('vanner', setFriendPush), info: () => 'INBJUDNINGAR, PRESENTER OCH SLAGNA REKORD' },
+    { label: 'TILLBAKA', ok: back },
+  ], { w: 250, back, rowH: 14 });
+}
+
+// ---------- tjänster: vänner, butik, notiser och länkar ----------
+let pendingOpen = null;
+function startServices() {
+  const q = parseLink(location.href);
+  if (q.van && !save.vanKod) { save.vervadAv = q.van; persist(); }
+  startVanner({ namn: myName, rum: () => (NET.role === 'host' ? NET.code : null) }).then(() => { if (q.van && q.van !== V.kod) laggTill(q.van).then((v) => v && toast(`${v.namn} ÄR NU DIN VÄN!`, GRAD.green)); }).catch(() => {});
+  startShop((k) => { toast(k ? PRODUCTS[k].name + ' ÄR KLART!' : 'KÖPEN ÄR ÅTERSTÄLLDA', GRAD.green); });
+  startNotiser(openFromNotis);
+  try { window.Capacitor?.Plugins?.App?.addListener?.('appUrlOpen', (e) => { const l = parseLink(e && e.url); if (l.van && l.van !== V.kod) laggTill(l.van); if (l.rum) openFromNotis({ typ: 'bjud', rum: l.rum }); }); } catch { /* webben */ }
+  if (q.rum) openFromNotis({ typ: 'bjud', rum: q.rum });
+  try { window.Capacitor?.Plugins?.App?.getLaunchUrl?.().then((r) => { const l = parseLink(r && r.url); if (l.van && l.van !== V.kod) laggTill(l.van); if (l.rum) openFromNotis({ typ: 'bjud', rum: l.rum }); }).catch(() => {}); } catch { /* webben */ }
+  if (pendingOpen) { const p = pendingOpen; pendingOpen = null; openFromNotis(p); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (G.state === 'menu' || G.state === 'title')) { if (openDaily()) G.state = 'daily'; } });
+}
+function parseLink(url) {
+  const s = String(url || '');
+  const rum = (s.match(/[?&/]rum[=/]([A-Za-z]{4})\b/) || [])[1], van = (s.match(/[?&]van=([A-Za-z0-9]{6})\b/) || [])[1];
+  return { rum: rum && rum.toUpperCase(), van: van && van.toUpperCase() };
+}
+// ett tryck på en notis eller en länk
+function openFromNotis(d) {
+  if (!d) return;
+  if (G.state === 'boot' || G.state === 'loading' || !G.world) { pendingOpen = d; return; }
+  if (G.state === 'race' || NET.inRace) return;
+  if (d.typ === 'bjud' && d.rum) { if (NET.role) leaveOnline(); joinRoom(String(d.rum).toUpperCase()); return; }
+  if (d.typ === 'rekord' && d.bana) { const base = String(d.bana).replace(/_r|_n/g, ''); qTrack = Math.max(0, BASE_TRACKS.indexOf(base)); qRev = /_r/.test(d.bana); qNight = /_n/.test(d.bana); G.menu = timeMenu(); G.state = 'sub'; toast('SLÅ TIDEN PÅ ' + trackName(d.bana), GRAD.gold); return; }
+  if (d.typ === 'vecka') { openWeekly(); return; }
+  if (d.typ) { openFriends(); return; }
+  const o = d.open;
+  if (o === 'snabb') { G.menu = quickMenu(); G.state = 'sub'; }
+  else if (o === 'gp') openLadder();
+  else if (o === 'garage') openGarage(() => go('menu'));
+  else if (o === 'pass') openPass(backToMain);
+  else if (o === 'bonus' || o === 'meny') { if (!openDaily()) backToMain(); }
+}
+// presenter och värvningsguld från brevlådan
+let mailT = 0;
+function pumpMail() {
+  if (G.state === 'race' || (mailT += 1) % 30) return;
+  for (const b of taBrev()) {
+    if (b.typ === 'guld') { addGuld(b.belopp); toast(b.varfor === 'vervning' ? `VÄRVNINGSBONUS +${b.belopp} GULD!` : `${b.namn || 'EN VÄN'} GAV DIG ${b.belopp} GULD`, GRAD.gold); }
+    else { save.money += b.belopp; persist(); toast(`${b.namn || 'EN VÄN'} SKICKADE ${b.belopp} KR`, GRAD.green); }
+  }
 }
 
 // ---------- paus ----------
@@ -1287,7 +1841,13 @@ function frameBody(now) {
       if (best) engineSet(1, best.speed / best.st.vmax, best.inp.gas > 0, best.slip, best.nitroT > 0, Math.max(0, 1 - bd / 260), !!R.f1);
     }
     if (G.state === 'title') drawTitle(t);
-    else if (G.state === 'menu' || G.state === 'sub') { dimBg(0.45); drawText(ctx, 'KURVKUNGEN', VW / 2, 10, { big: true, scale: 2, grad: GRAD.fire, align: 'c' }); G.menu.draw(ctx, VW, VH, t, null, null, null); drawText(ctx, save.money + ' KR', VW - 6, VH - 12, { color: 0xffe080, align: 'r' }); }
+    else if (G.state === 'menu' || G.state === 'sub') { dimBg(0.45); drawText(ctx, 'KURVKUNGEN', VW / 2, 6, { big: true, scale: 2, grad: GRAD.fire, align: 'c' }); G.menu.draw(ctx, VW, VH, t, null, null, null); drawWallet(); }
+    else if (G.state === 'ladder') drawLadder(t);
+    else if (G.state === 'daily') drawDaily(t);
+    else if (G.state === 'shop') drawShop(t);
+    else if (G.state === 'pass') drawPass(t);
+    else if (G.state === 'vanner') drawFriends(t);
+    else if (G.state === 'weekly') drawWeekly(t);
     else if (G.state === 'garage') drawGarage(t);
     else if (G.state === 'gp') drawGP(t);
     else if (G.state === 'pause') { dimBg(0.5); G.menu.draw(ctx, VW, VH, t); }
@@ -1295,6 +1855,8 @@ function frameBody(now) {
     else if (G.state === 'lobby') drawLobby(t);
     else if (G.state === 'code') drawCode(t);
     drawTouch();
+    if (G.state !== 'race') drawToasts(dt);
+    pumpMail();
   }
   sctx.imageSmoothingEnabled = false;
   sctx.fillStyle = '#000'; if (OXs || OYs) sctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1306,10 +1868,10 @@ function handle(a) {
   if (G.state === 'code') { codeAction(a); return; }
   if (a === 'music') { toggleMusic(); return; }
   const st = G.state;
-  if (st === 'title') { if (a === 'ok' || (a && a.tap)) { sfx('ok'); G.menu = mainMenu(); G.state = 'menu'; } return; }
+  if (st === 'title') { if (a === 'ok' || (a && a.tap)) { sfx('ok'); if (!openDaily()) { G.menu = mainMenu(); G.state = 'menu'; } } return; }
   if (st === 'code') { codeAction(a); return; }
   if (st === 'lobby') { if (a !== 'pause') G.menu.action(a); return; }
-  if (st === 'menu' || st === 'sub' || st === 'garage' || st === 'pause' || st === 'gp') { if (a === 'pause' && st === 'pause') { G.state = 'race'; layoutTouch(); return; } if (a !== 'pause') G.menu.action(a); return; }
+  if (MENU_STATES.has(st)) { if (a === 'pause' && st === 'pause') { G.state = 'race'; layoutTouch(); return; } if (a !== 'pause') G.menu.action(a); return; }
   if (st === 'race' && G.race.f1) {
     const P = G.race.player;
     if (P && !P.ai && G.race.mode === 'time' && (a === 'box' || a === 'tyre' || /^tyre[123]$/.test(a))) { sfx('deny'); G.hud.say('KVAL – DEPÅN ÖPPNAR FÖRST I LOPPET', 2, GRAD.gold, false); return; }
@@ -1340,5 +1902,6 @@ boot().catch((e) => { console.error(e); G.msg = 'FEL: ' + e.message; });
 requestAnimationFrame(frame);
 
 // testkrokar
-window.KK = { G, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById };
+window.KK = { G, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu };
+void onlineMenu; void SHOP_LEGENDS; void dayKey; void payGuld; void carGP; void notisApp; void CAR_ORDER;
 void THEMES; void TRACKS; void carSprite; void tw; void stopMusic; void REAR;

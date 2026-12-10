@@ -5,12 +5,12 @@
 //  - vägkorridoren planas ut; utanför blir det slänter (fyllning/skärning)
 //  - vägen ska ALLTID synas: inget får sticka upp framför den i iso-vyn (taket C)
 //  - skog = kronor i höjdkartan (renderas som terräng), enstaka träd längs vägen = sprites
-import { buildTrack, nearest, relS } from './trackgeo.js?v=1';
-import { fbm, vnoise } from './noise.js?v=1';
-import { hash, sm } from './pix.js?v=1';
-import { THEMES } from './tracks.js?v=1';
-import { fieldAt } from './fields.js?v=1';
-import { SHX, SHY } from './iso.js?v=1';
+import { buildTrack, nearest, relS } from './trackgeo.js?v=2';
+import { fbm, vnoise } from './noise.js?v=2';
+import { hash, sm } from './pix.js?v=2';
+import { THEMES } from './tracks.js?v=2';
+import { fieldAt } from './fields.js?v=2';
+import { SHX, SHY } from './iso.js?v=2';
 
 export const MAT = { LAND: 0, WATER: 1, LEAF: 2, ROCK: 3, SAND: 4, PILLAR: 5, BUILD: 6 };
 export const DECK = 0x80;

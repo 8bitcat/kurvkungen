@@ -1,7 +1,7 @@
 // Partiklar: rök, eld, gnistor, damm, vattenstänk, skrotbitar och nitrolåga.
 // Färgerna stegar genom en palett i stället för att tona ut med alfa (Snabbfilens recept).
-import { isoX, isoY } from './iso.js?v=1';
-import { css, mul, mix } from './pix.js?v=1';
+import { isoX, isoY } from './iso.js?v=2';
+import { css, mul, mix } from './pix.js?v=2';
 
 const PAL = {
   smoke: [0xe8e4ec, 0xc4c0cc, 0x9c98a8, 0x76728a, 0x5a566c],
@@ -11,7 +11,7 @@ const PAL = {
   splash: [0xffffff, 0xd8e8ff, 0xa8c4ff, 0x6a8ae8],
   flame: [0xffffff, 0xa8e0ff, 0x60a0ff, 0x8a60ff],
   oil: [0x3a3448, 0x26222e, 0x18161e],
-  blood: [0xd8202c, 0xb81a24, 0x8a121a, 0x6a0e14],
+  blood: [0x7ae04a, 0x4cc23a, 0x2e9a2c, 0x1e6e22], // grönt (Carl 2026-12-10: «grönt blod är ingen fara»),
   leaf: [0x6ab83a, 0x4a9a2e, 0x3a7a26, 0x2a5a1e],
 };
 const CSS = {};

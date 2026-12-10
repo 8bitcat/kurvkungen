@@ -1,16 +1,31 @@
 // Nätverk med PeerJS (laddas först när man går in i "Spela online").
 // Värden kör hela loppet; gästerna skickar sina kommandon och får tillståndet ~20 ggr/s.
 let PeerCls = null;
+// PeerJS ligger lokalt i js/vendor (appen ska inte bero på ett CDN); CDN:et är reserv
 export async function loadPeer() {
   if (PeerCls) return PeerCls;
-  await new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
-    s.onload = res; s.onerror = () => rej(new Error('kunde inte ladda PeerJS'));
-    document.head.appendChild(s);
-  });
+  for (const src of [new URL('./vendor/peerjs.min.js', import.meta.url).href, 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js']) {
+    try {
+      await new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      if (window.Peer) break;
+    } catch { /* nästa */ }
+  }
+  if (!window.Peer) throw new Error('kunde inte ladda PeerJS');
   PeerCls = window.Peer;
   return PeerCls;
+}
+// Relä via kurvkungen.8bitcat.io (server/API.md) när direktanslutningen inte kommer fram, t.ex. på mobilnät
+const RELAY = 'wss://kurvkungen.8bitcat.io/rum/';
+const FORCE_RELAY = /[?&]relay=1/.test(location.search);   // test: gå direkt via reläet
+function openWS(code, roll) {
+  return new Promise((res, rej) => {
+    let ws;
+    try { ws = new WebSocket(RELAY + code + '?roll=' + roll); } catch (e) { rej(e); return; }
+    const to = setTimeout(() => { try { ws.close(); } catch { /* */ } rej(new Error('reläet svarar inte')); }, 8000);
+    ws.onopen = () => { clearTimeout(to); res(ws); };
+    ws.onclose = (e) => { clearTimeout(to); rej(new Error(e.code === 4004 ? 'hittade inget rum med koden ' + code : e.code === 4009 ? 'upptagen' : 'reläet stängde')); };
+    ws.onerror = () => {};
+  });
 }
 const PREFIX = 'kurvkungen-v2-';
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -20,63 +35,103 @@ const peerOpts = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.
 export class Host {
   constructor() { this.conns = new Map(); this.onMsg = () => {}; this.onJoin = () => {}; this.onLeave = () => {}; this.peer = null; this.code = ''; this.nextId = 1; }
   async open() {
-    const Peer = await loadPeer();
-    for (let tries = 0; tries < 6; tries++) {
-      const code = randomCode();
-      try {
-        this.peer = await new Promise((res, rej) => {
-          const p = new Peer(PREFIX + code, peerOpts);
-          const to = setTimeout(() => { p.destroy(); rej(new Error('tidsgräns')); }, 9000);
-          p.on('open', () => { clearTimeout(to); res(p); });
-          p.on('error', (e) => { clearTimeout(to); p.destroy(); rej(e); });
+    let peerErr = null;
+    try {
+      const Peer = await loadPeer();
+      for (let tries = 0; tries < 6; tries++) {
+        const code = randomCode();
+        try {
+          this.peer = await new Promise((res, rej) => {
+            const p = new Peer(PREFIX + code, peerOpts);
+            const to = setTimeout(() => { p.destroy(); rej(new Error('tidsgräns')); }, 9000);
+            p.on('open', () => { clearTimeout(to); res(p); });
+            p.on('error', (e) => { clearTimeout(to); p.destroy(); rej(e); });
+          });
+          this.code = code;
+          break;
+        } catch (e) { if (!(e && e.type === 'unavailable-id') && tries > 1) throw e; }
+      }
+    } catch (e) { peerErr = e; this.peer = null; }
+    if (this.peer) {
+      this.peer.on('connection', (conn) => {
+        conn.on('open', () => {
+          const id = this.nextId++;
+          conn.pid = id;
+          this.conns.set(id, conn);
+          this.onJoin(id, conn);
         });
-        this.code = code;
-        break;
-      } catch (e) { if (!(e && e.type === 'unavailable-id') && tries > 1) throw e; }
+        conn.on('data', (d) => this.onMsg(conn.pid, d));
+        conn.on('close', () => { if (this.conns.has(conn.pid)) { this.conns.delete(conn.pid); this.onLeave(conn.pid); } });
+        conn.on('error', () => {});
+      });
+      this.peer.on('disconnected', () => { try { this.peer.reconnect(); } catch { /* */ } });
     }
-    if (!this.peer) throw new Error('kunde inte skapa rum');
-    this.peer.on('connection', (conn) => {
-      conn.on('open', () => {
-        const id = this.nextId++;
-        conn.pid = id;
+    // samma kod i reläet: gäster som inte når PeerJS kommer in den vägen
+    for (let tries = 0; tries < 4; tries++) {
+      if (!this.code) this.code = randomCode();
+      try { this.ws = await openWS(this.code, 'vard'); break; } catch (e) { this.ws = null; if (this.peer || !/upptagen/.test(e.message)) break; this.code = ''; }
+    }
+    if (!this.peer && !this.ws) throw peerErr || new Error('kunde inte skapa rum');
+    if (this.ws) this.listenRelay();
+    return this.code;
+  }
+  listenRelay() {
+    const relayPid = new Map();
+    this.ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.t === 'join') {
+        const id = this.nextId++, ws = this.ws;
+        relayPid.set(m.id, id);
+        const conn = { pid: id, relay: true, get open() { return ws.readyState === 1; }, send: (d) => ws.send(JSON.stringify({ to: m.id, d })) };
         this.conns.set(id, conn);
         this.onJoin(id, conn);
-      });
-      conn.on('data', (d) => this.onMsg(conn.pid, d));
-      conn.on('close', () => { if (this.conns.has(conn.pid)) { this.conns.delete(conn.pid); this.onLeave(conn.pid); } });
-      conn.on('error', () => {});
-    });
-    this.peer.on('disconnected', () => { try { this.peer.reconnect(); } catch { /* */ } });
-    return this.code;
+      } else if (m.t === 'leave') { const id = relayPid.get(m.id); relayPid.delete(m.id); if (id != null && this.conns.has(id)) { this.conns.delete(id); this.onLeave(id); } }
+      else if (m.t === 'm') { const id = relayPid.get(m.id); if (id != null) this.onMsg(id, m.d); }
+    };
+    this.ws.onclose = () => { for (const [id, c] of [...this.conns]) if (c.relay) { this.conns.delete(id); this.onLeave(id); } };
   }
   send(id, msg) { const c = this.conns.get(id); if (c && c.open) c.send(msg); }
   broadcast(msg) { for (const c of this.conns.values()) if (c.open) c.send(msg); }
-  close() { try { this.peer && this.peer.destroy(); } catch { /* */ } this.conns.clear(); }
+  close() { try { this.peer && this.peer.destroy(); } catch { /* */ } try { this.ws && this.ws.close(); } catch { /* */ } this.conns.clear(); }
 }
 
 export class Client {
   constructor() { this.onMsg = () => {}; this.onClose = () => {}; this.peer = null; this.conn = null; }
   async join(code) {
+    code = code.toUpperCase();
+    try { if (FORCE_RELAY) throw new Error('relä'); await this.joinPeer(code); this.via = 'p2p'; return true; } catch (e) {
+      try { this.peer && this.peer.destroy(); } catch { /* */ }
+      this.peer = null; this.conn = null;
+      try { await this.joinRelay(code); this.via = 'relay'; return true; } catch (e2) { throw /inget rum/.test(e2.message) || !/inget rum/.test(e.message) ? e2 : e; }
+    }
+  }
+  async joinPeer(code) {
     const Peer = await loadPeer();
     this.peer = await new Promise((res, rej) => {
       const p = new Peer(peerOpts);
-      const to = setTimeout(() => { p.destroy(); rej(new Error('tidsgräns')); }, 9000);
+      const to = setTimeout(() => { p.destroy(); rej(new Error('tidsgräns')); }, 7000);
       p.on('open', () => { clearTimeout(to); res(p); });
       p.on('error', (e) => { clearTimeout(to); rej(e); });
     });
     this.conn = await new Promise((res, rej) => {
-      const c = this.peer.connect(PREFIX + code.toUpperCase(), { reliable: true, serialization: 'json' });
-      const to = setTimeout(() => rej(new Error('hittade inget rum med koden ' + code)), 10000);
+      const c = this.peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
+      const to = setTimeout(() => rej(new Error('hittade inget rum med koden ' + code)), 7000);
       c.on('open', () => { clearTimeout(to); res(c); });
       c.on('error', (e) => { clearTimeout(to); rej(e); });
       this.peer.on('error', (e) => { clearTimeout(to); rej(new Error(e.type === 'peer-unavailable' ? 'hittade inget rum med koden ' + code : String(e.type || e))); });
     });
     this.conn.on('data', (d) => this.onMsg(d));
     this.conn.on('close', () => this.onClose());
-    return true;
+  }
+  async joinRelay(code) {
+    const ws = await openWS(code, 'gast');
+    this.ws = ws;
+    ws.onmessage = (ev) => { let d; try { d = JSON.parse(ev.data); } catch { return; } this.onMsg(d); };
+    ws.onclose = () => this.onClose();
+    this.conn = { get open() { return ws.readyState === 1; }, send: (d) => ws.send(JSON.stringify(d)) };
   }
   send(msg) { if (this.conn && this.conn.open) this.conn.send(msg); }
-  close() { try { this.peer && this.peer.destroy(); } catch { /* */ } }
+  close() { try { this.peer && this.peer.destroy(); } catch { /* */ } try { this.ws && this.ws.close(); } catch { /* */ } }
 }
 
 // ---------- tillståndsbilder ----------

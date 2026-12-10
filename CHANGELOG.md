@@ -1,5 +1,19 @@
 # Ändringar
 
+## 0.6.0 – 2026-12-10
+- Kurvkungen blir app (iPhone). Allt nedan fungerar också på webben, utom köp och notiser.
+- Grand Prix-stegen: tolv GP i rad, Traktorn-cupen till Kungens GP. Vinner du ett GP får du en ny bil, topp tre öppnar nästa.
+- Bilarna är låsta tills du vinner deras GP eller köper dem för KR. Sex legendbilar köps för guld, Kronan vinns bara i Kungens GP.
+- Pengar efter varje lopp med bonusar: första vinsten om dagen ×2, kör med vänner +25 %, vänstreak upp till +50 %.
+- Dagbonus i sju dagar och en streak med låga. En frysdag i veckan är gratis. Belöningar dag 7, 14, 30, 60 och 100.
+- Dagens utmaning med lånebil, veckans bana med topplista bland vännerna.
+- Butiken: startpaket, dubbla pengar, alla bilar, guld och Kungapasset (säsong på 28 dagar, 30 nivåer, en egen passbil). Byt guld mot KR.
+- Vänner: egen vänkod, lägg till med kod eller länk, se vem som är online, bjud in till ett rum, skicka presenter och få veta när någon slår ditt rekord.
+- Notiser i appen: streaken, dagbonusen, halvkörda GP, bilar du har råd med och en påminnelse efter 3, 7 och 14 dagar. Högst två om dagen och tyst mellan 21 och 08. Varje sort kan stängas av.
+- Online: om direktkopplingen inte går skickas trafiken via vår server. Vinstpengarna online är lika stora som offline. Valet LIKA BILAR.
+- F1-stallen öppnas ett i taget när du kommer topp fem i en säsong.
+- Blodet är grönt.
+
 ## 0.5.0 – 2026-10-10
 - Grand Prix online: värden väljer LÄGE = GRAND PRIX i rummet, alla väljer stall och startdäck, datorförare fyller ut till 22 bilar. Däck, depå, DRS, skador och startljus syns hos alla.
 - Depåmarkering: när du trycker B blinkar gula pilar in i depån, en DEPÅ-skylt står vid infarten och ditt stalls ruta blinkar. Avståndet till infarten står på skärmen och infarten blinkar på kartan.

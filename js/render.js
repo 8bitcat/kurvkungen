@@ -1,10 +1,10 @@
 // Ritar loppet: terräng → markdekaler och skuggor → djupsorterade sprites → partiklar → mörker/ljus.
-import { isoX, isoY, SHX, SHY } from './iso.js?v=1';
-import { renderCar, renderShadow, burnt, palette, lookKey, ANGLES } from './carsprites.js?v=1';
-import { PICKUPS, MINE, BARREL } from './props.js?v=1';
-import { css } from './pix.js?v=1';
-import { COMPOUNDS, TEAMS } from './f1.js?v=1';
-import { pitOff, idxAt, relS } from './trackgeo.js?v=1';
+import { isoX, isoY, SHX, SHY } from './iso.js?v=2';
+import { renderCar, renderShadow, burnt, palette, lookKey, ANGLES } from './carsprites.js?v=2';
+import { PICKUPS, MINE, BARREL } from './props.js?v=2';
+import { css } from './pix.js?v=2';
+import { COMPOUNDS, TEAMS } from './f1.js?v=2';
+import { pitOff, idxAt, relS } from './trackgeo.js?v=2';
 
 // ---------- spritebank för fordon (ritas vid behov, cachas) ----------
 const bank = new Map(), shadows = new Map();

@@ -1,5 +1,5 @@
 // Värdebrus och fbm på hash-gittret (deterministiskt per frö).
-import { hash } from './pix.js?v=1';
+import { hash } from './pix.js?v=2';
 
 export function vnoise(x, y, seed = 0) {
   const xi = Math.floor(x), yi = Math.floor(y);

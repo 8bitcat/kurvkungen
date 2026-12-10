@@ -47,6 +47,11 @@ Online: "Spela online" → skapa rum (värden kör simuleringen, PeerJS) eller g
 | `tools/cars.html` | alla bilar i alla vinklar |
 | `node tools/trackcheck.mjs` | banornas längd, kurvradier och avstånd |
 | `node tools/mp.mjs 15` | multiplayer med två webbläsare via PeerJS |
+| `RELAY=1 node tools/mp.mjs 15` | samma, men gästen går via reläservern |
+| `node tools/appui.mjs` (`DPR=3 … 844 390` = telefon) | hela appflödet: dagbonus, stegen, garaget, butiken med låtsasköp, passet, vänner mot servern, ny bil |
+| `node tools/slapp.mjs 0.6.1 "…"` | släpp: version, OTA-paket till appen, tagg och push |
+| `server/` | vän- och reläservern (Cloudflare Worker), se server/README.md och server/API.md |
+| `app/` | iPhone-appen (Capacitor), byggs i Codemagic med `codemagic.yaml` |
 | `node tools/djur.mjs sjoviken 5` | många djur framför bilen, skärmdumpar |
 | `tools/djur.html` | alla djur i alla poser |
 | `node tools/gprace.mjs kungsringen 8 4 3` | Grand Prix med autopilot: däck, depå, DRS, skador, resultat och kvalkalibrering |

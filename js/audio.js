@@ -102,6 +102,7 @@ class Engine {
   }
   set(speedFrac, throttle, slip, nitro, vol = 1, f1 = false) {
     const t = ac.currentTime;
+    speedFrac = Number.isFinite(speedFrac) ? Math.min(1.99, Math.max(0, speedFrac)) : 0; slip = Number.isFinite(slip) ? slip : 0; vol = Number.isFinite(vol) ? vol : 0;
     const gears = f1 ? [0, 0.16, 0.28, 0.4, 0.52, 0.64, 0.76, 0.88, 2] : [0, 0.2, 0.38, 0.56, 0.74, 0.92, 2];
     let gI = 0; while (speedFrac > gears[gI + 1]) gI++;
     const within = (speedFrac - gears[gI]) / (gears[gI + 1] - gears[gI]);
