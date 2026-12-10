@@ -1,6 +1,6 @@
 // Pixeltext: typsnitten i pix.js renderade till cachade dukar med kontur, skugga och färgtoning per rad.
-import { BIG, SMALL, textW, eachTextPixel, css, mix } from './pix.js?v=4';
-import { t } from './lang.js?v=4';
+import { BIG, SMALL, textW, eachTextPixel, css, mix } from './pix.js?v=5';
+import { t } from './lang.js?v=5';
 
 const cache = new Map();
 export const GRAD = {

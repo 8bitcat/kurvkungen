@@ -1,30 +1,30 @@
 // KURVKUNGEN – start, skalning, spelloop och alla skärmar (titel, menyer, garage, cuper, lopp, resultat).
-import { World } from './world.js?v=4';
-import { Race } from './race.js?v=4';
-import { Hud, ordinal, fmtTime } from './hud.js?v=4';
-import { drawRace, prewarm, carSprite } from './render.js?v=4';
-import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=4';
-import { drawText, GRAD, panel, tw } from './text.js?v=4';
-import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=4';
-import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=4';
-import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=4';
-import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=4';
-import { save, persist, resetSave } from './save.js?v=4';
-import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=4';
-import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=4';
-import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=4';
-import { lapEstimate } from './gp.js?v=4';
-import { VERSION } from './version.js?v=4';
-import { css } from './pix.js?v=4';
-import { Host, Client, snapshot } from './net.js?v=4';
-import { Mirror } from './mirror.js?v=4';
-import { makeAI } from './ai.js?v=4';
-import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=4';
-import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=4';
-import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=4';
-import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=4';
-import { startaAppuppdatering } from './appuppdatering.js?v=4';
-import { t as tr, LANG, setLang } from './lang.js?v=4';
+import { World } from './world.js?v=5';
+import { Race } from './race.js?v=5';
+import { Hud, ordinal, fmtTime } from './hud.js?v=5';
+import { drawRace, prewarm, carSprite } from './render.js?v=5';
+import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=5';
+import { drawText, GRAD, panel, tw } from './text.js?v=5';
+import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=5';
+import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=5';
+import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=5';
+import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=5';
+import { save, persist, resetSave } from './save.js?v=5';
+import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=5';
+import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=5';
+import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=5';
+import { lapEstimate } from './gp.js?v=5';
+import { VERSION } from './version.js?v=5';
+import { css } from './pix.js?v=5';
+import { Host, Client, snapshot } from './net.js?v=5';
+import { Mirror } from './mirror.js?v=5';
+import { makeAI } from './ai.js?v=5';
+import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=5';
+import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=5';
+import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=5';
+import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=5';
+import { startaAppuppdatering } from './appuppdatering.js?v=5';
+import { t as tr, LANG, setLang } from './lang.js?v=5';
 startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på webben gör den ingenting
 
 const Q = new URLSearchParams(location.search);
@@ -77,6 +77,32 @@ function layoutTouch() {
     else touchButtons.push({ id: 'fire', x: VW - 30, y: VH - 82, r: 17, label: 'SKJUT' }, { id: 'rear', x: VW - 72, y: VH - 78, r: 14, label: 'BAK' }, { id: 'nitro', x: VW - (input.autoGas ? 76 : 122), y: VH - 30, r: 14, label: 'NOS' });
     touchButtons.push({ id: 'pause', x: VW - 16, y: 80, r: 10, label: 'II' });
   }
+}
+// introduktion i de första loppen: pulserande ringar och etiketter vid knapparna
+const COACH = { left: 'STYR' }, RING = new Set(['left', 'right', 'fire', 'nitro', 'gas']);
+function drawCoach(t, rt) {
+  const a = rt > 8 ? 9 - rt : Math.min(1, rt * 2);
+  ctx.globalAlpha = Math.max(0, a);
+  const head = input.touch ? (input.autoGas ? 'BILEN GASAR SJÄLV – DU STYR' : 'HÅLL GAS FÖR ATT KÖRA') : 'PILAR = KÖR · MELLANSLAG = SKJUT · SHIFT = NITRO · Z = BAKVAPEN';
+  const sub = 'KÖR ÖVER PAKETEN: AMMO, NITRO, PENGAR OCH REPARATION';
+  const w = Math.max(tw(head, { big: true }), tw(sub)) + 20;
+  card(ctx, Math.round(VW / 2 - w / 2), 30, w, 28, { fill: 'rgba(14,10,30,0.88)', border: '#f2c21c' });
+  drawText(ctx, head, VW / 2, 35, { big: true, grad: GRAD.gold, align: 'c' });
+  drawText(ctx, sub, VW / 2, 47, { color: 0xd8d4e8, align: 'c' });
+  if (input.touch) {
+    const pulse = 3 + Math.round((Math.sin(t * 6) + 1) * 1.5);
+    for (const b of touchButtons) {
+      const lbl = COACH[b.id]; if (!RING.has(b.id)) continue;
+      ctx.fillStyle = '#fff2a0';
+      for (let k = 0; k < 64; k++) { const an = k / 64 * 6.283; ctx.fillRect(Math.round(b.x + Math.cos(an) * (b.r + pulse)), Math.round(b.y + Math.sin(an) * (b.r + pulse)), 1, 1); }
+      if (!lbl) continue;
+      const bx = b.id === 'left' ? b.x + 26 : b.x, by = b.y - b.r - pulse - 12;
+      const lw = tw(lbl) + 8;
+      rrect(ctx, bx - lw / 2, by - 2, lw, 10, '#f2c21c', 2);
+      drawText(ctx, lbl, bx, by, { color: 0x1a1426, align: 'c', outline: null, shadow: false });
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 function drawTouch() {
   if (!input.touch || G.state !== 'race') return;
@@ -242,6 +268,9 @@ function playerCarCfg(lana = null) {
 
 async function startRace(cfg) {
   G.cfg = cfg;
+  // de tre första loppen visar vilka knappar som gör vad
+  G.coach = !cfg.f1 && (save.coach || 0) < 3;
+  if (G.coach) { save.coach = (save.coach || 0) + 1; persist(); }
   if (!!G.wide !== !!cfg.f1) { G.wide = !!cfg.f1; resize(); }
   G.state = 'loading'; G.loadP = 0; G.msg = trackName(cfg.track);
   stopEngines();
@@ -299,6 +328,7 @@ function mainMenu() {
   const online = () => V.vanner.filter((v) => v.inne).length;
   const items = [
     { id: 'gp', ok: () => { sfx('ok'); openLadder(); }, draw: drawHeroGP },
+    { id: 'play', ok: () => { sfx('ok'); playNext(); }, draw: drawPlayBtn },
     { id: 'daily', ok: () => { sfx('ok'); startChallenge(); }, draw: tile('star', 'DAGENS UTMANING', () => (challengeDone() ? 'KLAR' : '+1 000 KR'), () => (challengeDone() ? 0x7ae06a : 0xffe080), () => (challengeDone() ? null : 'dot')) },
     { id: 'friends', ok: () => { sfx('ok'); openFriends(); }, draw: tile('friends', 'SPELA MED KOMPISAR', () => (online() ? online() + ' INNE' : '+25 % IHOP'), () => (online() ? 0x7ae06a : 0x9a94b0), () => (online() ? ['' + online(), '#2f9a44'] : null)) },
     { id: 'quick', ok: () => { sfx('ok'); G.menu = quickMenu(); G.state = 'sub'; }, draw: tile('flag', 'SNABBT LOPP', () => 'VÄLJ BANA', () => 0x9a94b0) },
@@ -310,14 +340,15 @@ function mainMenu() {
     { id: 'gear', ok: () => { sfx('ok'); G.menu = settingsMenu(); G.state = 'sub'; }, draw: (c, r, st) => { btn(c, r, 'dark', st); icon(c, 'gear', r.x + Math.round((r.w - 9) / 2), r.y + 4 + (st.pressed ? 1 : 0)); } },
     { id: 'guld', noFocus: true, ok: () => { sfx('ok'); openShop(backToMain, 'guld'); } },
   ];
-  return new Grid(items, { layout: hubLayout, back: () => { G.state = 'title'; } });
+  return new Grid(items, { layout: hubLayout, back: () => { G.state = 'title'; }, sel: 1 });
 }
 function hubLayout(items, vw, vh) {
   const M = 6, y0 = 26, bot = vh - 5 - SAFE.b, tabH = 24, y1 = bot - tabH - 6;
   const R = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
   const by = Object.fromEntries(items.map((it) => [it.id, it]));
   const heroW = Math.round((vw - M * 2) * 0.42), gx = M + heroW + 6, gw = vw - M - gx, cw = (gw - 5) / 2, rh = (y1 - y0 - 10) / 3;
-  by.gp.r = R(M, y0, heroW, y1 - y0);
+  by.gp.r = R(M, y0, heroW, y1 - y0 - 32); by.gp.card = R(M, y0, heroW, y1 - y0);
+  by.play.r = R(M + 8, y1 - 29, heroW - 16, 22);
   by.daily.r = R(gx, y0, cw, rh); by.friends.r = R(gx + cw + 5, y0, cw, rh);
   by.quick.r = R(gx, y0 + rh + 5, cw, rh); by.time.r = R(gx + cw + 5, y0 + rh + 5, cw, rh);
   by.f1.r = R(gx, y0 + (rh + 5) * 2, gw, rh);
@@ -345,7 +376,20 @@ function drawHub(t) {
   drawTopBar(VW - 32);
   G.menu.draw(ctx, VW, VH, t);
 }
-function drawHeroGP(c, r, st) {
+// SPELA: fortsätter GP:t som pågår eller startar nästa – rakt in i loppet
+function playNext() {
+  if (!save.champ) startChamp(GPS[nextGP()], true);
+  runChampRace();
+}
+function drawPlayBtn(c, b, st) {
+  const cur = save.champ && gpById(save.champ.cup), d = st.pressed ? 1 : 0;
+  btn(c, b, 'primary', st);
+  const lbl = cur ? 'FORTSÄTT' : 'SPELA', lw = tw(lbl, { big: true }) + 12;
+  icon(c, 'play', b.x + Math.round((b.w - lw) / 2), b.y + 7 + d);
+  drawText(c, lbl, b.x + Math.round((b.w - lw) / 2) + 12, b.y + 7 + d, { big: true, grad: GRAD.white });
+}
+function drawHeroGP(c, r0, st) {
+  const r = G.menu.items[0].card || r0;
   btn(c, r, 'tile', st);
   const d = st.pressed ? 1 : 0, cx = r.x + Math.round(r.w / 2), t = G.t;
   const cur = save.champ && gpById(save.champ.cup);
@@ -354,18 +398,16 @@ function drawHeroGP(c, r, st) {
   const gy = r.y + Math.round(r.h * 0.5) + 2 + d;
   for (let k = 0; k < 5; k++) { c.fillStyle = `rgba(242,194,28,${0.035 + k * 0.012})`; c.beginPath(); c.ellipse(cx, gy, r.w * 0.42 - k * 9, 30 - k * 5, 0, 0, 7); c.fill(); }
   drawText(c, 'GRAND PRIX', r.x + 8, r.y + 7 + d, { big: true, grad: GRAD.gold });
-  drawText(c, `${won}/${GPS.length}`, r.x + r.w - 8, r.y + 8 + d, { color: 0xd8d4e8, align: 'r' });
+  const aw = tw('ALLA GP');
+  drawText(c, 'ALLA GP', r.x + r.w - 14 - aw, r.y + 8 + d, { color: 0xd8d4e8 });
+  icon(c, 'chev', r.x + r.w - 10, r.y + 8 + d, 1, '#d8d4e8');
   drawText(c, cur ? `LOPP ${save.champ.race + 1} AV ${cur.tracks.length} · ${g.name}` : g.name, r.x + 8, r.y + 20 + d, { color: 0xffe080 });
   const car = g.car, own = !!save.garage[car];
   const py = r.y + Math.round(r.h * 0.5) - 18 + d;
   spinCar(car, cx, py, t, !own && !gpOpen(i));
   drawText(c, (own ? 'DIN: ' : 'VINN: ') + CARS[car].name.toUpperCase(), cx, py + 36, { color: own ? 0x7ae06a : 0xffffff, align: 'c' });
   bar(c, r.x + 10, r.y + r.h - 39 + d, r.w - 20, 5, won / GPS.length);
-  const b = { x: r.x + 8, y: r.y + r.h - 29, w: r.w - 16, h: 22 };
-  btn(c, { ...b, y: b.y + d }, 'primary', {});
-  const lbl = cur ? 'FORTSÄTT' : 'SPELA', lw = tw(lbl, { big: true }) + 12;
-  icon(c, 'play', b.x + Math.round((b.w - lw) / 2), b.y + 7 + d);
-  drawText(c, lbl, b.x + Math.round((b.w - lw) / 2) + 12, b.y + 7 + d, { big: true, grad: GRAD.white });
+  drawText(c, `${won}/${GPS.length} VUNNA`, cx, r.y + r.h - 47 + d, { color: 0x9a94b0, align: 'c' });
 }
 // lägesbricka: ikon till vänster, namn (en eller två rader) och en rad under
 function tile(ic, label, val, vcol, bdg = () => null) {
@@ -402,17 +444,21 @@ function tab(ic, label, extra) {
   };
 }
 const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; };
-function startChamp(cup) {
+function startChamp(cup, quiet = false) {
   const opp = makeOpponents(cup, cup.cars || 5);
   save.champ = { cup: cup.id, race: 0, opp, pts: Object.fromEntries([...opp.map((o) => [o.name, 0]), ['Du', 0]]), grid: [...opp.map((o) => o.name), 'Du'] };
   persist();
-  preRace();
+  if (!quiet) preRace();
+}
+function runChampRace() {
+  const ch = save.champ, cup = gpById(ch.cup), tr = cup.tracks[ch.race];
+  startRace({ track: tr, laps: cup.laps, mode: 'race', opponents: ch.opp, grid: ch.grid, prizeMul: cup.prize, champ: true });
 }
 function preRace() {
   const ch = save.champ, cup = gpById(ch.cup);
   const tr = cup.tracks[ch.race];
   G.menu = new Menu(`${cup.name} – LOPP ${ch.race + 1}/${cup.tracks.length}`, [
-    { label: 'KÖR!', value: () => trackName(tr), ok: () => { sfx('ok'); startRace({ track: tr, laps: cup.laps, mode: 'race', opponents: ch.opp, grid: ch.grid, prizeMul: cup.prize, champ: true }); } },
+    { label: 'KÖR!', value: () => trackName(tr), ok: () => { sfx('ok'); runChampRace(); } },
     { label: 'GARAGET', value: () => save.money + ' KR', ok: () => { sfx('ok'); openGarage(preRace); } },
     { label: 'STÄLLNING', ok: () => { sfx('ok'); G.results = { standings: true, back: preRace }; G.state = 'standings'; } },
     { label: 'AVBRYT GP:T', ok: () => { sfx('back'); save.champ = null; persist(); backToMain(); } },
@@ -1373,7 +1419,7 @@ const MENU_STATES = new Set(['menu', 'sub', 'garage', 'pause', 'gp', 'ladder', '
 const toasts = [];
 function toast(text, grad = GRAD.gold, dur = 2.8) { toasts.push({ text: String(text).toUpperCase(), grad, t: dur }); if (toasts.length > 3) toasts.shift(); }
 function drawToasts(dt) {
-  let y = VH - 34;
+  let y = 30 + (toasts.length - 1) * 18;
   for (let k = toasts.length - 1; k >= 0; k--) {
     const m = toasts[k]; m.t -= dt;
     if (m.t <= 0) { toasts.splice(k, 1); continue; }
@@ -1949,13 +1995,23 @@ function frameBody(now) {
     // menyerna ritas innanför den säkra zonen (notch/hemindikator); loppet och pekknapparna utanför
     const fullVW = VW, inset = G.state !== 'race';
     if (inset) { ctx.save(); ctx.translate(SAFE.l, 0); SAFE.ox = SAFE.l; VW = fullVW - SAFE.l - SAFE.r; }
-    try { drawUI(t, dt); } finally { if (inset) { VW = fullVW; ctx.restore(); SAFE.ox = 0; } }
+    try { drawUI(t, dt); drawFade(dt); } finally { if (inset) { VW = fullVW; ctx.restore(); SAFE.ox = 0; } }
     drawTouch();
+    if (G.state === 'race' && G.coach && R.time < 9 && R.mode !== 'attract') drawCoach(t, R.time);
     pumpMail();
   }
   sctx.imageSmoothingEnabled = false;
   sctx.fillStyle = '#000'; if (OXs || OYs) sctx.fillRect(0, 0, canvas.width, canvas.height);
   sctx.drawImage(view, OXs, OYs, VW * S, VH * S);
+}
+// kort toning när man byter skärm eller meny (inte i loppet)
+const fade = { key: null, a: 0 };
+function drawFade(dt) {
+  const key = G.state === 'race' ? null : G.state + '|' + (G.menu ? G.menu.title || G.menu.hub || '' : '') + '|' + (G.menu && G.menu.items ? G.menu.items.length : 0);
+  if (key !== fade.key) { if (fade.key && key) fade.a = 1; fade.key = key; }
+  if (fade.a <= 0) return;
+  ctx.fillStyle = `rgba(14,10,30,${(fade.a * 0.55).toFixed(3)})`; ctx.fillRect(-SAFE.l, 0, VW + SAFE.l + SAFE.r, VH);
+  fade.a -= dt * 8;
 }
 function drawUI(t, dt) {
   {

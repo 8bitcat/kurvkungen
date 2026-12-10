@@ -1,7 +1,7 @@
 // Partiklar: rök, eld, gnistor, damm, vattenstänk, skrotbitar och nitrolåga.
 // Färgerna stegar genom en palett i stället för att tona ut med alfa (Snabbfilens recept).
-import { isoX, isoY } from './iso.js?v=4';
-import { css, mul, mix } from './pix.js?v=4';
+import { isoX, isoY } from './iso.js?v=5';
+import { css, mul, mix } from './pix.js?v=5';
 
 const PAL = {
   smoke: [0xe8e4ec, 0xc4c0cc, 0x9c98a8, 0x76728a, 0x5a566c],

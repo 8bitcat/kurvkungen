@@ -1,7 +1,7 @@
 // Vänner, inbjudningar, presenter, rekord och veckans topplista mot kurvkungen.8bitcat.io (kontraktet: server/API.md).
 // Spelaren identifieras av en hemlig nyckel som bara finns i telefonen/webbläsaren; servern ger en vänkod på 6 tecken.
 // Allt här tål att servern inte svarar: spelet fungerar som vanligt offline.
-import { save, persist } from './save.js?v=4';
+import { save, persist } from './save.js?v=5';
 
 export const SERVER = 'https://kurvkungen.8bitcat.io';
 export const V = { kod: null, vanner: [], online: false, fel: '', status: 0, brev: [], hamtad: 0 };

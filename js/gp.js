@@ -1,8 +1,8 @@
 // Grand Prix-loppets regler: startljus, slipstream och smutsig luft, DRS-zoner, depåstopp med
 // däckbyte (autopilot genom depåfilen), datorförarnas däckstrategi och regeln om två blandningar.
-import { relS, pitOff, idxAt, wrapA } from './trackgeo.js?v=4';
-import { PIT_LIMIT, TEAMS, tyreGrip } from './f1.js?v=4';
-import { speedProfile, prepareAI } from './ai.js?v=4';
+import { relS, pitOff, idxAt, wrapA } from './trackgeo.js?v=5';
+import { PIT_LIMIT, TEAMS, tyreGrip } from './f1.js?v=5';
+import { speedProfile, prepareAI } from './ai.js?v=5';
 
 // Däckens livslängd i andel av loppet (wearScale = 10 / varv gör att det gäller alla längder)
 const LIFE = { soft: 0.43, medium: 0.7, hard: 1.05 };

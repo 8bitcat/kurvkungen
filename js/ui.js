@@ -1,10 +1,10 @@
 // Menyer ritade i spelpixlar: lista med val, vänster/höger-värden, klick/tryck och tangentbord.
 // Rader som stora knappar (pekvänliga), tillbaka-knapp i rubriken, reglage för PÅ/AV,
 // pilknappar för val, pil för undermenyer och rullning när listan inte får plats.
-import { drawText, GRAD, tw } from './text.js?v=4';
-import { sfx } from './audio.js?v=4';
-import { input } from './input.js?v=4';
-import { card, rrect, btn, icon, toggle, ptr, inR, focusRing } from './gui.js?v=4';
+import { drawText, GRAD, tw } from './text.js?v=5';
+import { sfx } from './audio.js?v=5';
+import { input } from './input.js?v=5';
+import { card, rrect, btn, icon, toggle, ptr, inR, focusRing } from './gui.js?v=5';
 
 const BACK_LABELS = new Set(['TILLBAKA', 'KLAR']);
 // huvudknappar (grön, centrerad text) och farliga val (röd text)
@@ -37,6 +37,12 @@ export class Menu {
       if (!this.skip(this.items[j])) { this.sel = j; sfx('menu'); return; }
     }
   }
+  // farliga val (avbryt, lämna, ta bort) kräver ett andra tryck inom tre sekunder
+  armed(it) { return it.danger && !it.value && it._armT && performance.now() - it._armT < 3000; }
+  run(it) {
+    if (it.danger && !it.value && !this.armed(it)) { it._armT = performance.now(); sfx('deny'); return; }
+    it._armT = 0; it.ok();
+  }
   goBack() { const f = this.backFn; if (!f) return; if (this.backItem) this.backItem.ok(); else { sfx('back'); f(); } }
   action(a) {
     const it = this.items[this.sel];
@@ -44,7 +50,7 @@ export class Menu {
     else if (a === 'down') this.move(1);
     else if (a === 'left' && it && it.left) { it.left(); sfx('menu'); }
     else if (a === 'right' && it && it.right) { it.right(); sfx('menu'); }
-    else if (a === 'ok' && it && it.ok) { if (it.dis && it.dis()) { sfx('deny'); return; } it.ok(); }
+    else if (a === 'ok' && it && it.ok) { if (it.dis && it.dis()) { sfx('deny'); return; } this.run(it); }
     else if (a === 'back') this.goBack();
     else if (a && a.drag != null) { this.dragAcc += a.drag; }
     else if (a && a.tap) {
@@ -59,7 +65,7 @@ export class Menu {
           if (h.kind === 'l' && it2.left) { this.sel = h.i; it2.left(); sfx('menu'); return; }
           if (h.kind === 'r' && it2.right) { this.sel = h.i; it2.right(); sfx('menu'); return; }
           this.sel = h.i; this.lastSel = h.i;
-          if (it2.ok) it2.ok(); else if (it2.right) { it2.right(); sfx('menu'); }
+          if (it2.ok) this.run(it2); else if (it2.right) { it2.right(); sfx('menu'); }
           return;
         }
       }
@@ -139,6 +145,7 @@ export class Menu {
       const col = dis ? 0x6a6478 : on ? 0xffffff : it.danger ? 0xff8a78 : 0xd8d4e8;
       drawText(ctx, it.label, X + 11, ty, { color: col });
       let rx = X + W - 10;
+      if (this.armed(it)) drawText(ctx, 'TRYCK IGEN', rx, ty, { color: on ? 0xffffff : 0xff8a78, align: 'r' });
       if (it.chev) { icon(ctx, 'chev', rx - 3, ty, 1, on ? '#ffffff' : '#8a84a0'); rx -= 10; }
       if (it.value) {
         const raw = it.value(), v = String(raw);

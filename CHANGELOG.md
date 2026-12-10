@@ -1,5 +1,11 @@
 # Ändringar
 
+## 0.8.1 – 2026-12-10
+- SPELA startar nästa Grand Prix-lopp direkt (eller fortsätter det som pågår). Resten av GP-kortet och «ALLA GP» öppnar listan med alla GP.
+- De tre första loppen visar hur man kör: en skylt överst, pulserande ringar runt knapparna och STYR vid pilarna (tangenterna på datorn).
+- Avbryta ett GP, lämna ett lopp eller ta bort en vän kräver ett andra tryck («TRYCK IGEN»).
+- Mjuk toning när man byter skärm. Meddelanden visas överst i stället för över flikarna.
+
 ## 0.8.0 – 2026-12-10
 - Ny startskärm: ett stort Grand Prix-kort med bilen du kan vinna och en SPELA-knapp, brickor för lägena (dagens utmaning, kompisar, snabbt lopp, tidsjakt, Formel 1) och flikar för garage, butik och Kungapasset. Pengar, guld och streak står i en list överst, och inställningarna ligger bakom kugghjulet.
 - Alla menyer har större knappar på mobilen, en tillbaka-pil i rubriken, reglage för på/av, pilknappar för val, gröna huvudknappar (KÖR!, HÄMTA) och rött för det som raderar eller avbryter. Långa listor går att rulla med fingret.

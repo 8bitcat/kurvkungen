@@ -1,6 +1,14 @@
 // Engelska – genererad ur tools/out/en-merged.json (svenska i koden → engelska på skärmen). Se js/lang.js.
 export const EN = {
 "SPELA": "PLAY",
+"PAUS": "PAUSED",
+"ALLA GP": "ALL GPS",
+"STYR": "STEER",
+"TRYCK IGEN": "TAP AGAIN",
+"BILEN GASAR SJÄLV – DU STYR": "THE CAR ACCELERATES BY ITSELF – YOU STEER",
+"HÅLL GAS FÖR ATT KÖRA": "HOLD GAS TO DRIVE",
+"PILAR = KÖR · MELLANSLAG = SKJUT · SHIFT = NITRO · Z = BAKVAPEN": "ARROWS = DRIVE · SPACE = FIRE · SHIFT = NITRO · Z = REAR WEAPON",
+"KÖR ÖVER PAKETEN: AMMO, NITRO, PENGAR OCH REPARATION": "DRIVE OVER PICKUPS: AMMO, NITRO, CASH AND REPAIRS",
 "GULD": "GOLD",
 "BANA": "TRACK",
 "VÄLJ BANA": "PICK A TRACK",
@@ -1086,6 +1094,10 @@ export const PAT = [
 [
 "DIN: (.+)",
 "YOURS: $1"
+],
+[
+"(\\d+)/(\\d+) VUNNA",
+"$1/$2 WON"
 ],
 [
 "BÄSTA ([\\d:.-]+)",

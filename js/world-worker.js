@@ -1,7 +1,7 @@
 // Terrängarbetaren: genererar världen och målar rutor i den ordning huvudtråden ber om.
-import { generateWorld } from './world-gen.js?v=4';
-import { paintTile } from './world-paint.js?v=4';
-import { TRACKS } from './tracks.js?v=4';
+import { generateWorld } from './world-gen.js?v=5';
+import { paintTile } from './world-paint.js?v=5';
+import { TRACKS } from './tracks.js?v=5';
 
 let Wd = null, gen = 0, queue = [], timer = 0;
 self.onmessage = (e) => {

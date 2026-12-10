@@ -1,11 +1,11 @@
 // En bil: arkadfysik (styrning, motor, sidogrepp, luftfärd), markkontakt mot höjdkartan,
 // räcken och banföljning (progress, varv, senaste säkra punkt). Egenskaper per fordon:
 // svävare (lågt grepp, flyter över vatten/lava), pansarvagn (svänger på stället), terrängbilar.
-import { nearest, nearestGlobal, wrapA, pitOff, pitStraight } from './trackgeo.js?v=4';
-import { MAT } from './world-gen.js?v=4';
-import { carStats, FRONT, REAR, CARS } from './cars.js?v=4';
-import { MODELS } from './carsprites.js?v=4';
-import { f1Stats, tyreGrip, COMPOUNDS, teamById, KMH_F1 } from './f1.js?v=4';
+import { nearest, nearestGlobal, wrapA, pitOff, pitStraight } from './trackgeo.js?v=5';
+import { MAT } from './world-gen.js?v=5';
+import { carStats, FRONT, REAR, CARS } from './cars.js?v=5';
+import { MODELS } from './carsprites.js?v=5';
+import { f1Stats, tyreGrip, COMPOUNDS, teamById, KMH_F1 } from './f1.js?v=5';
 
 const GRAV = 560;
 const SURF = {

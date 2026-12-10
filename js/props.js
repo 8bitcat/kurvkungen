@@ -1,8 +1,8 @@
 // Rekvisita som sprites: träd, buskar, stenar, koner, däckväggar, räcken, startportal, läktare,
 // upplockningsbara saker, minor och oljefläckar. Allt målas i kod, ljus från vänster uppe.
-import { Pix, mix, mul, hash, shade, bayer, ramp, eachTextPixel, BIG, SMALL, textW } from './pix.js?v=4';
-import { LX, LY, LZ, isoX, isoY } from './iso.js?v=4';
-import { renderParts, box } from './carsprites.js?v=4';
+import { Pix, mix, mul, hash, shade, bayer, ramp, eachTextPixel, BIG, SMALL, textW } from './pix.js?v=5';
+import { LX, LY, LZ, isoX, isoY } from './iso.js?v=5';
+import { renderParts, box } from './carsprites.js?v=5';
 
 const SQ3 = Math.sqrt(3);
 // Klumpar (sfärer, z-skala) strålföljda med samma ljus som allt annat.
