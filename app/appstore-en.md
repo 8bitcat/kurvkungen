@@ -14,29 +14,31 @@ Pixel racing with weapons
 
 **Promotional Text**
 ```
-Isometric pixel racing with rockets, mines and oil slicks. Win cups, buy and tune 13 cars, race friends online or drive a full Grand Prix season.
+Win a Grand Prix, win a new car. Twelve Grand Prix from Sjöviken to the King's GP, more than 20 cars to collect, daily streaks and races with your friends online.
 ```
 
 **Description**
 ```
-Kurvkungen – the King of the Curves – is a fast isometric pixel racer in the spirit of the handheld classics.
+Kurvkungen – the King of the Curves – is a fast isometric pixel racer in the spirit of the handheld classics. The game is in Swedish.
+
+WIN A GRAND PRIX, WIN A NEW CAR
+Twelve Grand Prix in a row, from Sjöviken to the King's GP. Win one and its car is yours: the tractor, the police car, the school bus, the monster truck, the hovercraft, the tank – and the Crown, which can only be won. A top-three finish opens the next Grand Prix.
 
 RACE WITH WEAPONS
 Rockets, mines, oil slicks, nitro and rear weapons. Ram your rivals off the road, dodge the animals crossing the track and fight your way to the podium.
 
-13 CARS TO COLLECT
-From the tiny Bubble to the tractor, the police car, the school bus, the monster truck and the tank. Upgrade engine, tyres, armour and nitro, and paint your car with your own colours and patterns.
+MONEY, GARAGE AND STREAKS
+Every race pays out. Spend it on cars, engine, tyres, armour and nitro, and paint your car in your own colours. Come back every day for the daily bonus and keep your streak alive, try the daily challenge and set the best time on the track of the week.
 
-CUPS AND TRACKS
-Lakes, canyons, forests, farmland, night tracks and more – every track is drawn pixel by pixel. Win the cups to unlock new tracks and earn money for the garage.
-
-GRAND PRIX
-A full formula season without weapons: tyre wear, pit stops, DRS, slipstream, damaged front wings and punctures. Choose your team, qualify and fight for the drivers' and constructors' championships.
+FORMULA SEASON
+A full season without weapons: tyre wear, pit stops, DRS, slipstream, damaged front wings and punctures. Finish in the top five to unlock the next team.
 
 PLAY WITH FRIENDS
-Create a room and share the four-letter code – or send an invitation straight to your friends. Race them in the same race, or drive a Grand Prix together online.
+Add friends with your friend code, see who is online and invite them to your room. Race them in the same race or drive a Grand Prix together. Racing with friends pays extra.
 
-Made by 8bitcat Productions. No ads.
+The shop has optional purchases: a starter pack, double money, the whole garage, gold and the King's Pass season. Everything in the game can also be won by racing. No ads, no lootboxes, no energy.
+
+Made by 8bitcat Productions.
 ```
 
 **Keywords**
@@ -61,5 +63,11 @@ https://8bitcat.github.io/kurvkungen/
 
 **Notes**
 ```
-Kurvkungen is an isometric pixel racing game. Play in landscape; the car accelerates by itself and the on-screen buttons steer, fire and use nitro. Online play: PLAY ONLINE → create a room and share the four-letter room code, or join with a code. No login or account is needed. The friend list uses a random friend code created on the device; push notifications are only used for friend invitations and are requested when the player adds a friend.
+1) Video: not attached. The game starts directly in the main menu; no login is needed.
+2) Purpose and audience: an isometric pixel racing game for players 12+ (cartoon vehicle combat). The in-game text is Swedish.
+3) How to use: tap the screen at the title, collect the daily bonus, then GRAND PRIX starts the first cup. In the race, the left buttons steer, GAS/BROMS = accelerate/brake, SKJUT = fire, NOS = nitro. Winning a Grand Prix gives its car (GARAGET). The shop: main menu → BUTIK (also GARAGET → BUTIKEN). ÅTERSTÄLL KÖP restores purchases. Online: SPELA MED KOMPISAR → create a room and share the four-letter code, or join with a code; a second device is needed to race another person.
+4) External services: our own server kurvkungen.8bitcat.io (friend list with a random friend code, room relay when a direct connection fails, push for friend invitations) and PeerJS for direct connections. No accounts, no personal data, no third-party analytics or ads.
+5) Regional differences: none.
+6) Regulated industry / third-party material: none. All art, music, cars, teams and drivers are original.
+Notifications: permission is requested after the player's first win, never at launch.
 ```

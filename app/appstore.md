@@ -14,34 +14,36 @@ Pixelracing med vapen
 
 **Promotional Text**
 ```
-Isometrisk pixelracing med raketer, minor och oljefläckar. Vinn cuper, köp och trimma 13 bilar, kör mot kompisar online eller en hel Grand Prix-säsong.
+Vinn ett Grand Prix, vinn en ny bil. Tolv Grand Prix från Sjöviken till Kungens GP, över 20 bilar att samla, dagliga streaks och lopp mot kompisarna online.
 ```
 
 **Description**
 ```
 Kurvkungen är snabb isometrisk pixelracing i samma anda som de gamla handhållna klassikerna.
 
+VINN ETT GRAND PRIX, VINN EN NY BIL
+Tolv Grand Prix i rad, från Sjöviken till Kungens GP. Vinner du ett är dess bil din: traktorn, polisbilen, skolbussen, monstertrucken, svävaren, pansarvagnen – och Kronan, som bara kan vinnas. Topp tre öppnar nästa Grand Prix.
+
 RACING MED VAPEN
 Raketer, minor, oljefläckar, nitro och bakvapen. Knuffa av motståndarna från vägen, väj för djuren som går över banan och slåss dig upp på pallen.
 
-13 BILAR ATT SAMLA
-Från lilla Bubblan till traktorn, polisbilen, skolbussen, monstertrucken och pansarvagnen. Trimma motor, däck, pansar och nitro och lacka bilen i egna färger och mönster.
+PENGAR, GARAGE OCH STREAKS
+Varje lopp ger pengar. Lägg dem på bilar, motor, däck, pansar och nitro och lacka bilen i egna färger. Kom tillbaka varje dag för dagbonusen och håll streaken vid liv, kör dagens utmaning och sätt bästa tiden på veckans bana.
 
-CUPER OCH BANOR
-Sjöar, kanjoner, skogar, bondland, mörkerbanor och mer – varje bana är ritad pixel för pixel. Vinn cuperna för att låsa upp nya banor och tjäna pengar till garaget.
-
-GRAND PRIX
-En hel formelsäsong utan vapen: däckslitage, depåstopp, DRS, slipstream, skadade framvingar och punktering. Välj stall, kvala och kämpa om förar- och konstruktörsmästerskapet.
+FORMELSÄSONG
+En hel säsong utan vapen: däckslitage, depåstopp, DRS, slipstream, skadade framvingar och punktering. Kom topp fem för att låsa upp nästa stall.
 
 SPELA MED KOMPISAR
-Skapa ett rum och dela koden på fyra bokstäver – eller skicka en inbjudan direkt till dina vänner. Kör mot dem i samma lopp, eller ett Grand Prix tillsammans online.
+Lägg till vänner med din vänkod, se vem som är online och bjud in dem till ditt rum. Kör mot dem i samma lopp eller ett Grand Prix tillsammans. Att köra med vänner ger extra pengar.
 
-Gjort av 8bitcat Productions. Ingen reklam.
+I butiken finns frivilliga köp: startpaket, dubbla pengar, hela garaget, guld och Kungapasset. Allt i spelet kan också vinnas genom att köra. Ingen reklam, inga lootboxar, ingen energi.
+
+Gjort av 8bitcat Productions.
 ```
 
 **Keywords**
 ```
-racing,bilspel,pixel,retro,bilar,arkad,vapen,grand prix,formel 1,flerspelare,rally,kurvkungen
+racing,bilspel,pixel,retro,bilar,arkad,vapen,grand prix,formel,flerspelare,rally,kurvkungen
 ```
 
 **Copyright**
