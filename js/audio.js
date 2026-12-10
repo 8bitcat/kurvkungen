@@ -2,8 +2,27 @@
 let ac = null, master, sfxBus, musicBus, noiseBuf = null;
 export const audio = { music: true, sfx: true, ready: false };
 
+// iPhone: Web Audio följer annars ljudlöst-knappen, och då hörs ingenting alls (samma lösning som Jupiter Incident).
+// 'playback' = som en video- eller musikapp. Äldre iOS utan audioSession: ett tyst <audio>-element i loop.
+let tystEl = null;
+function ljudlage() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch { /* ok */ }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  if (!ios || tystEl) return;
+  try {
+    const n = 2000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, str) => [...str].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+    tystEl = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); tystEl.loop = true; tystEl.setAttribute('playsinline', '');
+    tystEl.play().catch(() => { tystEl = null; });
+  } catch { tystEl = null; }
+}
+// iOS vill att ljudet startas inne i själva trycket, inte senare i spelloopen – första trycket var som helst räcker
+for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, () => initAudio(), true);
+
 export function initAudio() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  ljudlage();
+  if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
   master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
   sfxBus = ac.createGain(); sfxBus.gain.value = audio.sfx ? 0.55 : 0; sfxBus.connect(master);
@@ -13,7 +32,7 @@ export function initAudio() {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   audio.ready = true;
   if (pendingSong) startMusic(pendingSong);
-  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume().catch(() => {}); });
 }
 export function setMusic(on) { audio.music = on; if (musicBus) musicBus.gain.setTargetAtTime(on ? 0.2 : 0, ac.currentTime, 0.05); }
 export function setSfx(on) { audio.sfx = on; if (sfxBus) sfxBus.gain.setTargetAtTime(on ? 0.55 : 0, ac.currentTime, 0.05); }
