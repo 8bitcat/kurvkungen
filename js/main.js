@@ -1,29 +1,30 @@
 // KURVKUNGEN – start, skalning, spelloop och alla skärmar (titel, menyer, garage, cuper, lopp, resultat).
-import { World } from './world.js?v=3';
-import { Race } from './race.js?v=3';
-import { Hud, ordinal, fmtTime } from './hud.js?v=3';
-import { drawRace, prewarm, carSprite } from './render.js?v=3';
-import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=3';
-import { drawText, GRAD, panel, tw } from './text.js?v=3';
-import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=3';
-import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=3';
-import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=3';
-import { save, persist, resetSave } from './save.js?v=3';
-import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=3';
-import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=3';
-import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=3';
-import { lapEstimate } from './gp.js?v=3';
-import { VERSION } from './version.js?v=3';
-import { css } from './pix.js?v=3';
-import { Host, Client, snapshot } from './net.js?v=3';
-import { Mirror } from './mirror.js?v=3';
-import { makeAI } from './ai.js?v=3';
-import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=3';
-import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=3';
-import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=3';
-import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=3';
-import { startaAppuppdatering } from './appuppdatering.js?v=3';
-import { t as tr, LANG, setLang } from './lang.js?v=3';
+import { World } from './world.js?v=4';
+import { Race } from './race.js?v=4';
+import { Hud, ordinal, fmtTime } from './hud.js?v=4';
+import { drawRace, prewarm, carSprite } from './render.js?v=4';
+import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=4';
+import { drawText, GRAD, panel, tw } from './text.js?v=4';
+import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=4';
+import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=4';
+import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=4';
+import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=4';
+import { save, persist, resetSave } from './save.js?v=4';
+import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=4';
+import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=4';
+import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=4';
+import { lapEstimate } from './gp.js?v=4';
+import { VERSION } from './version.js?v=4';
+import { css } from './pix.js?v=4';
+import { Host, Client, snapshot } from './net.js?v=4';
+import { Mirror } from './mirror.js?v=4';
+import { makeAI } from './ai.js?v=4';
+import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=4';
+import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=4';
+import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=4';
+import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=4';
+import { startaAppuppdatering } from './appuppdatering.js?v=4';
+import { t as tr, LANG, setLang } from './lang.js?v=4';
 startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på webben gör den ingenting
 
 const Q = new URLSearchParams(location.search);
@@ -44,8 +45,18 @@ function resize() {
   VW = Math.floor(w / S); VH = Math.floor(h / S);
   OXs = Math.floor((w - VW * S) / 2); OYs = Math.floor((h - VH * S) / 2);
   view.width = VW; view.height = VH;
+  // säker zon (notch och hemindikator) i logiska pixlar – menyerna ritas innanför den
+  const cs = getComputedStyle(safeEl), px = (v) => parseFloat(v) || 0;
+  SAFE.l = Math.max(0, Math.ceil((px(cs.paddingLeft) * DPR - OXs) / S));
+  SAFE.r = Math.max(0, Math.ceil((px(cs.paddingRight) * DPR - (w - OXs - VW * S)) / S));
+  SAFE.t = Math.max(0, Math.ceil((px(cs.paddingTop) * DPR - OYs) / S));
+  SAFE.b = Math.max(0, Math.ceil((px(cs.paddingBottom) * DPR - (h - OYs - VH * S)) / S));
+  if (Q.has('safe')) { const v = +Q.get('safe') || 28; SAFE.l = SAFE.r = v; SAFE.b = Math.round(v / 2); }
   layoutTouch();
 }
+const safeEl = document.createElement('div');
+safeEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+document.body.appendChild(safeEl);
 setPointerMap((cx, cy) => [Math.floor((cx * DPR - OXs) / S), Math.floor((cy * DPR - OYs) / S)]);
 addEventListener('resize', resize);
 
@@ -283,20 +294,112 @@ function go(state) {
   if (state === 'menu') G.menu = mainMenu();
   layoutTouch();
 }
+// ---------- startskärmen (hub): stort GP-kort, lägesbrickor, flikar och topplist ----------
 function mainMenu() {
-  const ch = dailyChallenge();
-  return new Menu('HUVUDMENY', [
-    { label: 'GRAND PRIX', value: () => `${GPS.filter((g, i) => gpWon(i)).length}/${GPS.length}`, ok: () => { sfx('ok'); openLadder(); }, info: () => ['VINN ETT GRAND PRIX – FÅ EN NY BIL', 'NÄSTA: ' + GPS[nextGP()].name + ' – ' + CARS[GPS[nextGP()].car].name.toUpperCase()] },
-    { label: 'DAGENS UTMANING', value: () => (challengeDone() ? 'KLAR' : '+1 000 KR'), vcol: () => (challengeDone() ? 0x7ae06a : 0xffe080), ok: () => { sfx('ok'); startChallenge(); }, info: () => [ch.text + ' PÅ ' + ch.trackName, challengeDone() ? 'KLAR FÖR I DAG – NY I MORGON' : 'SAMMA FÖR ALLA I DAG · 1 000 KR + 5 GULD'] },
-    { label: 'SPELA MED KOMPISAR', value: () => { const n = V.vanner.filter((v) => v.inne).length; return n ? n + ' INNE' : ''; }, vcol: () => 0x7ae06a, ok: () => { sfx('ok'); openFriends(); }, info: () => 'VÄNNER, RUM OCH INBJUDNINGAR · +25 % PENGAR IHOP' },
-    { label: 'SNABBT LOPP', ok: () => { sfx('ok'); G.menu = quickMenu(); G.state = 'sub'; }, info: () => 'VÄLJ BANA OCH MOTSTÅNDARE.' },
-    { label: 'TIDSJAKT', ok: () => { sfx('ok'); G.menu = timeMenu(); G.state = 'sub'; }, info: () => 'ENSAM PÅ BANAN · VECKANS GP MOT VÄNNERNA' },
-    { label: 'FORMEL 1', ok: () => { sfx('ok'); G.menu = gpMenu(); G.state = 'gp'; }, info: () => ['INGA VAPEN, BARA RACING.', 'DÄCK, DEPÅ, SLIPSTREAM OCH DRS.'] },
-    { label: 'GARAGET', value: () => fmtKr(save.money) + ' KR', ok: () => { sfx('ok'); openGarage(() => go('menu')); }, info: () => `${Object.keys(save.garage).length} AV ${ALL_CARS.length} BILAR` },
-    { label: 'BUTIK', value: () => save.guld + ' GULD', vcol: () => 0xffcc33, ok: () => { sfx('ok'); openShop(backToMain); }, info: () => 'GULD, LEGENDBILAR, DUBBLA PENGAR, STARTPAKETET' },
-    { label: 'KUNGAPASSET', value: () => 'NIVÅ ' + passState().niva, ok: () => { sfx('ok'); openPass(backToMain); }, info: () => `SÄSONG ${seasonIndex() + 1} · SLUTAR ${dateText(seasonEnds())}` },
-    { label: 'INSTÄLLNINGAR', ok: () => { sfx('ok'); G.menu = settingsMenu(); G.state = 'sub'; } },
-  ], { w: 210, back: () => { G.state = 'title'; }, rowH: 13, dy: 8 });
+  const online = () => V.vanner.filter((v) => v.inne).length;
+  const items = [
+    { id: 'gp', ok: () => { sfx('ok'); openLadder(); }, draw: drawHeroGP },
+    { id: 'daily', ok: () => { sfx('ok'); startChallenge(); }, draw: tile('star', 'DAGENS UTMANING', () => (challengeDone() ? 'KLAR' : '+1 000 KR'), () => (challengeDone() ? 0x7ae06a : 0xffe080), () => (challengeDone() ? null : 'dot')) },
+    { id: 'friends', ok: () => { sfx('ok'); openFriends(); }, draw: tile('friends', 'SPELA MED KOMPISAR', () => (online() ? online() + ' INNE' : '+25 % IHOP'), () => (online() ? 0x7ae06a : 0x9a94b0), () => (online() ? ['' + online(), '#2f9a44'] : null)) },
+    { id: 'quick', ok: () => { sfx('ok'); G.menu = quickMenu(); G.state = 'sub'; }, draw: tile('flag', 'SNABBT LOPP', () => 'VÄLJ BANA', () => 0x9a94b0) },
+    { id: 'time', ok: () => { sfx('ok'); G.menu = timeMenu(); G.state = 'sub'; }, draw: tile('watch', 'TIDSJAKT', () => 'ENSAM PÅ BANAN', () => 0x9a94b0) },
+    { id: 'f1', ok: () => { sfx('ok'); G.menu = gpMenu(); G.state = 'gp'; }, draw: tile('f1', 'FORMEL 1', () => 'INGA VAPEN – DÄCK, DEPÅ OCH DRS', () => 0x9a94b0) },
+    { id: 'garage', ok: () => { sfx('ok'); openGarage(() => go('menu')); }, draw: tab('car', 'GARAGET', () => `${Object.keys(save.garage).length}/${ALL_CARS.length}`) },
+    { id: 'shop', ok: () => { sfx('ok'); openShop(backToMain); }, draw: tab('bag', 'BUTIK', () => null) },
+    { id: 'pass', ok: () => { sfx('ok'); openPass(backToMain); }, draw: tab('crown', 'KUNGAPASSET', () => 'NIVÅ ' + passState().niva) },
+    { id: 'gear', ok: () => { sfx('ok'); G.menu = settingsMenu(); G.state = 'sub'; }, draw: (c, r, st) => { btn(c, r, 'dark', st); icon(c, 'gear', r.x + Math.round((r.w - 9) / 2), r.y + 4 + (st.pressed ? 1 : 0)); } },
+    { id: 'guld', noFocus: true, ok: () => { sfx('ok'); openShop(backToMain, 'guld'); } },
+  ];
+  return new Grid(items, { layout: hubLayout, back: () => { G.state = 'title'; } });
+}
+function hubLayout(items, vw, vh) {
+  const M = 6, y0 = 26, bot = vh - 5 - SAFE.b, tabH = 24, y1 = bot - tabH - 6;
+  const R = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
+  const by = Object.fromEntries(items.map((it) => [it.id, it]));
+  const heroW = Math.round((vw - M * 2) * 0.42), gx = M + heroW + 6, gw = vw - M - gx, cw = (gw - 5) / 2, rh = (y1 - y0 - 10) / 3;
+  by.gp.r = R(M, y0, heroW, y1 - y0);
+  by.daily.r = R(gx, y0, cw, rh); by.friends.r = R(gx + cw + 5, y0, cw, rh);
+  by.quick.r = R(gx, y0 + rh + 5, cw, rh); by.time.r = R(gx + cw + 5, y0 + rh + 5, cw, rh);
+  by.f1.r = R(gx, y0 + (rh + 5) * 2, gw, rh);
+  const tw3 = (vw - M * 2 - 10) / 3;
+  by.garage.r = R(M, bot - tabH, tw3, tabH); by.shop.r = R(M + tw3 + 5, bot - tabH, tw3, tabH); by.pass.r = R(M + (tw3 + 5) * 2, bot - tabH, tw3, tabH);
+  by.gear.r = R(vw - M - 20, 5, 20, 16);
+  by.guld.hit = hub.guld;
+}
+// topplisten: logga + streak till vänster, pengar och guld till höger
+const hub = { guld: null };
+function drawTopBar(right) {
+  drawText(ctx, 'KURVKUNGEN', 7, 9, { big: true, grad: GRAD.fire });
+  let x = 7 + tw('KURVKUNGEN', { big: true }) + 8;
+  const st = save.streak;
+  if (st && st.n > 0) { const s = String(st.n); rrect(ctx, x, 5, tw(s) + 18, 14, 'rgba(14,10,30,0.82)', 4); drawFlame(x + 4, 9); drawText(ctx, s, x + 12, 10, { color: 0xffb030 }); x += tw(s) + 22; }
+  if (save.titel) drawText(ctx, save.titel, x, 10, { color: 0xffd040 });
+  const g = pill(ctx, right, 6, 'gem', fmtKr(save.guld), 0xffcc33);
+  pill(ctx, g.x - 4, 6, 'coin', fmtKr(save.money) + ' KR', 0xe8e4f0);
+  hub.guld = { x: g.x - 2, y: 0, w: g.w + 4, h: 24 };
+}
+function drawHub(t) {
+  dimBg(0.4);
+  // mörkare toning upptill och nedtill så topplist och flikar syns mot banan
+  ctx.fillStyle = 'rgba(14,10,30,0.45)'; ctx.fillRect(-60, 0, VW + 120, 24); ctx.fillRect(-60, VH - 34 - SAFE.b, VW + 120, 34 + SAFE.b);
+  drawTopBar(VW - 32);
+  G.menu.draw(ctx, VW, VH, t);
+}
+function drawHeroGP(c, r, st) {
+  btn(c, r, 'tile', st);
+  const d = st.pressed ? 1 : 0, cx = r.x + Math.round(r.w / 2), t = G.t;
+  const cur = save.champ && gpById(save.champ.cup);
+  const g = cur || GPS[nextGP()], i = gpIndex(g.id), won = GPS.filter((x, k) => gpWon(k)).length;
+  // gyllene glöd bakom bilen
+  const gy = r.y + Math.round(r.h * 0.5) + 2 + d;
+  for (let k = 0; k < 5; k++) { c.fillStyle = `rgba(242,194,28,${0.035 + k * 0.012})`; c.beginPath(); c.ellipse(cx, gy, r.w * 0.42 - k * 9, 30 - k * 5, 0, 0, 7); c.fill(); }
+  drawText(c, 'GRAND PRIX', r.x + 8, r.y + 7 + d, { big: true, grad: GRAD.gold });
+  drawText(c, `${won}/${GPS.length}`, r.x + r.w - 8, r.y + 8 + d, { color: 0xd8d4e8, align: 'r' });
+  drawText(c, cur ? `LOPP ${save.champ.race + 1} AV ${cur.tracks.length} · ${g.name}` : g.name, r.x + 8, r.y + 20 + d, { color: 0xffe080 });
+  const car = g.car, own = !!save.garage[car];
+  const py = r.y + Math.round(r.h * 0.5) - 18 + d;
+  spinCar(car, cx, py, t, !own && !gpOpen(i));
+  drawText(c, (own ? 'DIN: ' : 'VINN: ') + CARS[car].name.toUpperCase(), cx, py + 36, { color: own ? 0x7ae06a : 0xffffff, align: 'c' });
+  bar(c, r.x + 10, r.y + r.h - 39 + d, r.w - 20, 5, won / GPS.length);
+  const b = { x: r.x + 8, y: r.y + r.h - 29, w: r.w - 16, h: 22 };
+  btn(c, { ...b, y: b.y + d }, 'primary', {});
+  const lbl = cur ? 'FORTSÄTT' : 'SPELA', lw = tw(lbl, { big: true }) + 12;
+  icon(c, 'play', b.x + Math.round((b.w - lw) / 2), b.y + 7 + d);
+  drawText(c, lbl, b.x + Math.round((b.w - lw) / 2) + 12, b.y + 7 + d, { big: true, grad: GRAD.white });
+}
+// lägesbricka: ikon till vänster, namn (en eller två rader) och en rad under
+function tile(ic, label, val, vcol, bdg = () => null) {
+  return (c, r, st) => {
+    btn(c, r, 'tile', st);
+    const d = st.pressed ? 1 : 0;
+    const [iw, ih] = iconSize(ic, 2);
+    icon(c, ic, r.x + 7, r.y + Math.round((r.h - ih) / 2) + d, 2);
+    const tx = r.x + 7 + iw + 7, maxW = r.x + r.w - 6 - tx;
+    const lines = tw(label) > maxW ? wrap(label, maxW).slice(0, 2) : [label];
+    const v = val(), vh = v ? 10 : 0, th = lines.length * 8 - 3 + vh;
+    let y = r.y + Math.round((r.h - th) / 2) + d;
+    for (const l of lines) { drawText(c, l, tx, y, { color: st.dis ? 0x6a6478 : 0xffffff }); y += 8; }
+    if (v) {
+      const lw = maxW;
+      const vs = tw(v) > lw ? wrap(v, lw)[0] : v;
+      if (v === 'KLAR') { icon(c, 'check', tx, y + 2); drawText(c, v, tx + 12, y + 2, { color: vcol() }); } else drawText(c, vs, tx, y + 2, { color: vcol() });
+    }
+    const b = bdg();
+    if (b === 'dot') badge(c, r.x + r.w - 5, r.y + 4);
+    else if (b) badge(c, r.x + r.w - 8, r.y + 5, b[0], b[1]);
+    void iw; void ih;
+  };
+}
+// flik längst ned: ikon + namn, liten bricka uppe till höger
+function tab(ic, label, extra) {
+  return (c, r, st) => {
+    btn(c, r, 'dark', st);
+    const d = st.pressed ? 1 : 0, [iw, ih] = iconSize(ic, 1), e = extra(), lw = tw(label), ew = e ? tw(e) + 8 : 0, w = iw + 6 + lw + ew;
+    const x = r.x + Math.round((r.w - w) / 2), ty = r.y + Math.round((r.h - 5) / 2) + d;
+    icon(c, ic, x, r.y + Math.round((r.h - ih) / 2) + d);
+    drawText(c, label, x + iw + 6, ty, { color: 0xffffff });
+    if (e) drawText(c, e, x + iw + 6 + lw + 8, ty, { color: 0xffe080 });
+  };
 }
 const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; };
 function startChamp(cup) {
@@ -421,7 +524,7 @@ function openGarage(back) {
       },
       info: () => { const st = carState(view); if (st === 'owned') return CARS[view].desc.toUpperCase(); if (st === 'buy' && save.money < CARS[view].price) return [carLockText(view), `DU SAKNAR ${fmtKr(CARS[view].price - save.money)} KR`]; return [carLockText(view), st === 'buy' ? 'ENTER = KÖP' : st === 'guld' ? 'ENTER = KÖP MED GULD' : '']; },
     },
-    { label: 'FÄRG', value: () => '', dis: () => !owned(), left: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + colorList.length - 1 + (i < 0 ? 1 : 0)) % colorList.length]; persist(); }, right: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + 1) % colorList.length]; persist(); } },
+    { label: 'FÄRG', value: () => '', swatch: () => (owned() ? css(g().color) : null), dis: () => !owned(), left: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + colorList.length - 1 + (i < 0 ? 1 : 0)) % colorList.length]; persist(); }, right: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + 1) % colorList.length]; persist(); } },
     {
       label: 'LACK', dis: () => !owned(),
       value: () => PATTERNS[pat].name.toUpperCase() + (owned() && !g().patterns.includes(pat) ? '  ' + PATTERNS[pat].price + ' KR' : ''),
@@ -473,9 +576,8 @@ function drawGarage(t) {
     ctx.fillStyle = '#f2c21c'; ctx.fillRect(LX + 68, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 6);
     ctx.fillStyle = '#fff2a0'; ctx.fillRect(LX + 68, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 1);
   });
-  drawText(ctx, fmtKr(save.money) + ' KR · ' + save.guld + ' GULD', VW - 12, Math.min(VH - 14, r.Y + r.H + 26), { big: true, grad: GRAD.gold, align: 'r' });
-  const ci = m.items.findIndex((it) => it.label === 'FÄRG');
-  if (ci >= 0 && ge) { const yy = r.Y + 24 + ci * 14 + 2; ctx.fillStyle = '#1a1426'; ctx.fillRect(r.X + r.W - 30, yy, 14, 9); ctx.fillStyle = css(ge.color); ctx.fillRect(r.X + r.W - 29, yy + 1, 12, 7); }
+  const gp = pill(ctx, VW - 6, VH - 20 - SAFE.b, 'gem', fmtKr(save.guld), 0xffcc33);
+  pill(ctx, gp.x - 4, VH - 20 - SAFE.b, 'coin', fmtKr(save.money) + ' KR', 0xe8e4f0);
 }
 
 // ---------- resultat ----------
@@ -1409,10 +1511,11 @@ function drawDaily(t) {
     const bw = Math.floor((W - 24) / 7), bx0 = X + 12;
     for (let k = 0; k < 7; k++) {
       const x = bx0 + k * bw, on = k + 1 === d.dag, past = k + 1 < d.dag;
-      ctx.fillStyle = on ? '#5a4a18' : past ? '#1f3a26' : '#2a2640'; ctx.fillRect(x + 1, 42, bw - 2, 34);
-      ctx.fillStyle = on ? '#ffcc33' : past ? '#3fbf5f' : '#3a3450'; ctx.fillRect(x + 1, 42, bw - 2, 1); ctx.fillRect(x + 1, 75, bw - 2, 1);
-      drawText(ctx, 'DAG ' + (k + 1), x + bw / 2, 46, { color: on ? 0xffffff : 0x9a94b0, align: 'c' });
-      drawText(ctx, DAY_SHORT[k], x + bw / 2, 60, { color: on ? 0xffe080 : past ? 0x7ae06a : 0xd8d4e8, align: 'c' });
+      const bt = on ? 40 : 42, bh = on ? 38 : 34;
+      btn(ctx, { x: x + 1, y: bt, w: bw - 2, h: bh }, on ? 'gold' : past ? 'green' : 'tile', {});
+      drawText(ctx, 'DAG ' + (k + 1), x + bw / 2, 46, { color: on ? 0xffffff : past ? 0xe0ffd0 : 0x9a94b0, align: 'c' });
+      if (past) icon(ctx, 'check', x + bw / 2 - 4, 59);
+      else drawText(ctx, DAY_SHORT[k], x + bw / 2, 60, { color: on ? 0xffffff : 0xd8d4e8, align: 'c' });
     }
     const R = DAILY[(d.dag || 1) - 1];
     if (((t * 3) | 0) % 2 || true) drawText(ctx, '+' + R.txt, VW / 2, 88, { big: true, scale: 2, grad: GRAD.gold, align: 'c' });
@@ -1423,7 +1526,7 @@ function drawDaily(t) {
     if (nm) drawText(ctx, `${nm.n - d.n} DAGAR KVAR TILL: ${nm.txt}`, VW / 2, y, { color: 0x9a94b0, align: 'c' });
     drawText(ctx, `FRYSNINGAR: ${freeFrysLeft()} GRATIS DEN HÄR VECKAN + ${save.streak.frys || 0} KÖPTA`, VW / 2, y + 10, { color: 0x9a94b0, align: 'c' });
   }
-  G.menu.draw(ctx, VW, VH, t, null, VH - 26 - G.menu.items.length * 15, null);
+  G.menu.draw(ctx, VW, VH, t, null, -14, null);
 }
 
 // ---------- butiken ----------
@@ -1773,7 +1876,7 @@ function drawTitle(t) {
   drawText(ctx, help, VW / 2, VH - 26, { color: 0xd8d4e8, align: 'c' });
   drawText(ctx, 'V' + VERSION, VW - 4, VH - 10, { color: 0x9a94b0, align: 'r' });
 }
-function dimBg(a) { ctx.fillStyle = `rgba(14,10,30,${a})`; ctx.fillRect(0, 0, VW, VH); }
+function dimBg(a) { ctx.fillStyle = `rgba(14,10,30,${a})`; ctx.fillRect(-SAFE.l, 0, VW + SAFE.l + SAFE.r, VH); }
 
 // ---------- kamera ----------
 function updateCam(dt, car) {
@@ -1843,8 +1946,22 @@ function frameBody(now) {
       for (const c of R.cars) if (c !== P) { const d = Math.hypot(c.x - P.x, c.y - P.y); if (d < bd) { bd = d; best = c; } }
       if (best) engineSet(1, best.speed / best.st.vmax, best.inp.gas > 0, best.slip, best.nitroT > 0, Math.max(0, 1 - bd / 260), !!R.f1);
     }
+    // menyerna ritas innanför den säkra zonen (notch/hemindikator); loppet och pekknapparna utanför
+    const fullVW = VW, inset = G.state !== 'race';
+    if (inset) { ctx.save(); ctx.translate(SAFE.l, 0); SAFE.ox = SAFE.l; VW = fullVW - SAFE.l - SAFE.r; }
+    try { drawUI(t, dt); } finally { if (inset) { VW = fullVW; ctx.restore(); SAFE.ox = 0; } }
+    drawTouch();
+    pumpMail();
+  }
+  sctx.imageSmoothingEnabled = false;
+  sctx.fillStyle = '#000'; if (OXs || OYs) sctx.fillRect(0, 0, canvas.width, canvas.height);
+  sctx.drawImage(view, OXs, OYs, VW * S, VH * S);
+}
+function drawUI(t, dt) {
+  {
     if (G.state === 'title') drawTitle(t);
-    else if (G.state === 'menu' || G.state === 'sub') { dimBg(0.45); drawText(ctx, 'KURVKUNGEN', VW / 2, 6, { big: true, scale: 2, grad: GRAD.fire, align: 'c' }); G.menu.draw(ctx, VW, VH, t, null, null, null); drawWallet(); }
+    else if (G.state === 'menu' && G.menu instanceof Grid) drawHub(t);
+    else if (G.state === 'menu' || G.state === 'sub') { dimBg(0.5); ctx.fillStyle = 'rgba(14,10,30,0.45)'; ctx.fillRect(-60, 0, VW + 120, 24); drawTopBar(VW - 6); G.menu.draw(ctx, VW, VH, t, null, null, null, 26); }
     else if (G.state === 'ladder') drawLadder(t);
     else if (G.state === 'daily') drawDaily(t);
     else if (G.state === 'shop') drawShop(t);
@@ -1857,16 +1974,13 @@ function frameBody(now) {
     else if (G.state === 'results' || G.state === 'standings') drawResults(t);
     else if (G.state === 'lobby') drawLobby(t);
     else if (G.state === 'code') drawCode(t);
-    drawTouch();
     if (G.state !== 'race') drawToasts(dt);
-    pumpMail();
   }
-  sctx.imageSmoothingEnabled = false;
-  sctx.fillStyle = '#000'; if (OXs || OYs) sctx.fillRect(0, 0, canvas.width, canvas.height);
-  sctx.drawImage(view, OXs, OYs, VW * S, VH * S);
 }
 
 function handle(a) {
+  // tryck i menyerna räknas i den säkra zonens koordinater
+  if (a && a.tap && G.state !== 'race' && SAFE.l) a = { tap: [a.tap[0] - SAFE.l, a.tap[1]] };
   if (G.state === 'race' && a === 'back') a = 'pause'; // Esc pausar loppet
   if (G.state === 'code') { codeAction(a); return; }
   if (a === 'music') { toggleMusic(); return; }
@@ -1897,7 +2011,7 @@ function stopEnginesQuiet() { engineSet(0, 0, 0, 0, false, 0); engineSet(1, 0, 0
 if (save.settings.music === false) setMusic(false);
 if (save.settings.sfx === false) setSfx(false);
 input.autoGas = save.settings.autoGas ?? ('ontouchstart' in window && navigator.maxTouchPoints > 0);
-if ('ontouchstart' in window && navigator.maxTouchPoints > 0) input.touch = true;
+if ('ontouchstart' in window && navigator.maxTouchPoints > 0) { input.touch = true; input.lastDevice = 'touch'; }
 
 // ---------- resultat-tillstånd i ritningen ----------
 G.go = go;
@@ -1905,6 +2019,6 @@ boot().catch((e) => { console.error(e); G.msg = 'FEL: ' + e.message; });
 requestAnimationFrame(frame);
 
 // testkrokar
-window.KK = { G, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu };
+window.KK = { G, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE };
 void onlineMenu; void SHOP_LEGENDS; void dayKey; void payGuld; void carGP; void notisApp; void CAR_ORDER;
 void THEMES; void TRACKS; void carSprite; void tw; void stopMusic; void REAR;

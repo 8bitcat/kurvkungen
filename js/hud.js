@@ -1,12 +1,12 @@
 // HUD i spelpixlar: placering, skademätare, varv, fart, vapen/nitro, pengar, minikarta och meddelanden.
-import { drawText, GRAD, panel, tw } from './text.js?v=3';
-import { isoX, isoY } from './iso.js?v=3';
-import { css } from './pix.js?v=3';
-import { FRONT, REAR } from './cars.js?v=3';
-import { input } from './input.js?v=3';
-import { COMPOUNDS, TEAMS } from './f1.js?v=3';
-import { LANG } from './lang.js?v=3';
-import { relS, idxAt } from './trackgeo.js?v=3';
+import { drawText, GRAD, panel, tw } from './text.js?v=4';
+import { isoX, isoY } from './iso.js?v=4';
+import { css } from './pix.js?v=4';
+import { FRONT, REAR } from './cars.js?v=4';
+import { input } from './input.js?v=4';
+import { COMPOUNDS, TEAMS } from './f1.js?v=4';
+import { LANG } from './lang.js?v=4';
+import { relS, idxAt } from './trackgeo.js?v=4';
 
 // engelska: suffixet bredvid den stora siffran och kortare vapennamn i vapenrutan
 const enSuffix = (n) => (n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ['TH', 'ST', 'ND', 'RD'][n % 10] || 'TH');

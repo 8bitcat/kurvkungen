@@ -1,5 +1,12 @@
 # Ändringar
 
+## 0.8.0 – 2026-12-10
+- Ny startskärm: ett stort Grand Prix-kort med bilen du kan vinna och en SPELA-knapp, brickor för lägena (dagens utmaning, kompisar, snabbt lopp, tidsjakt, Formel 1) och flikar för garage, butik och Kungapasset. Pengar, guld och streak står i en list överst, och inställningarna ligger bakom kugghjulet.
+- Alla menyer har större knappar på mobilen, en tillbaka-pil i rubriken, reglage för på/av, pilknappar för val, gröna huvudknappar (KÖR!, HÄMTA) och rött för det som raderar eller avbryter. Långa listor går att rulla med fingret.
+- Ett tryck räknas när fingret släpps, och knappen syns nedtryckt medan man håller.
+- Menyerna håller sig innanför iPhonens säkra zon (notch och hemindikator).
+- Musen markerar det den pekar på, och handkontroll och tangentbord flyttar fokus mellan brickorna.
+
 ## 0.7.0 – 2026-12-10
 - Spelet är på engelska. Svenska används när telefonen står på svenska, och kan väljas under SETTINGS → LANGUAGE (INSTÄLLNINGAR → SPRÅK).
 - Notiser och inbjudningar följer språket, och servern skickar push på samma språk.

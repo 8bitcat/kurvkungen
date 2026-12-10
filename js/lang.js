@@ -4,7 +4,7 @@
 //   2. mönster i PAT för ihopbyggd text («VINN: POLISEN», «3 AV 12 VUNNA»); fångade delar översätts i sin tur
 // Svenska används när telefonen står på svenska eller när spelaren väljer det i INSTÄLLNINGAR → SPRÅK.
 // ?langmiss loggar text som saknar översättning i window.__miss (tools/langmiss.mjs samlar dem).
-import { EN, PAT } from './lang-en.js?v=3';
+import { EN, PAT } from './lang-en.js?v=4';
 
 const KEY = 'kurvkungen.lang';
 const Q = new URLSearchParams(location.search);

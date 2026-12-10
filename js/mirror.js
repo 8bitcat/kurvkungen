@@ -1,10 +1,10 @@
 // Gästens spegel av loppet: tar emot värdens tillståndsbilder, interpolerar bilarna ~0,1 s bakåt
 // i tiden och återskapar effekter (rök, eld, damm, sladdspår, explosioner, blod) lokalt.
-import { nearest, nearestGlobal } from './trackgeo.js?v=3';
-import { oilSprite, glueSprite, CONE_DOWN } from './props.js?v=3';
-import { ANIM_STATES, PIT_PH } from './net.js?v=3';
+import { nearest, nearestGlobal } from './trackgeo.js?v=4';
+import { oilSprite, glueSprite, CONE_DOWN } from './props.js?v=4';
+import { ANIM_STATES, PIT_PH } from './net.js?v=4';
 const CO = ['soft', 'medium', 'hard'];
-import { SPECIES } from './animals.js?v=3';
+import { SPECIES } from './animals.js?v=4';
 
 const lerpA = (a, b, t) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * t; };
 const oilCache = new Map(), glueCache = new Map();

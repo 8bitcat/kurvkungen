@@ -5,7 +5,7 @@ const MAP_ACT = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   Enter: 'ok', Space: 'ok', NumpadEnter: 'ok', Escape: 'back', Backspace: 'back', KeyP: 'pause', KeyM: 'music', KeyR: 'reset', KeyT: 'horn', KeyH: 'horn', KeyB: 'box', Digit1: 'tyre1', Digit2: 'tyre2', Digit3: 'tyre3', Numpad1: 'tyre1', Numpad2: 'tyre2', Numpad3: 'tyre3',
 };
-export const input = { touch: false, autoGas: false, pointer: null, lastDevice: 'kb' };
+export const input = { touch: false, autoGas: false, pointer: null, press: null, lastDevice: 'kb' };
 
 addEventListener('keydown', (e) => {
   if (e.repeat) { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); return; }
@@ -36,19 +36,38 @@ function onTouch(e) {
     const [x, y] = toLogical(t.clientX, t.clientY);
     if (e.type === 'touchstart') {
       const b = hitButton(x, y);
-      touches.set(t.identifier, { b, x, y, x0: x, y0: y });
-      if (!b) actions.push({ tap: [x, y] });
+      touches.set(t.identifier, { b, x, y, x0: x, y0: y, ly: y, drag: false });
+      // menyer: knappen trycks ned direkt men utlöses när fingret släpps (dra = rulla, inget tryck)
+      if (!b) input.press = [x, y];
       if (TAP.has(b)) actions.push(b);
     } else if (e.type === 'touchmove') {
       const o = touches.get(t.identifier);
-      if (o) { o.x = x; o.y = y; const b = hitButton(x, y); if (b && !TAP.has(b) && !TAP.has(o.b)) o.b = b; }
-    } else touches.delete(t.identifier);
+      if (o) {
+        o.x = x; o.y = y; const b = hitButton(x, y); if (b && !TAP.has(b) && !TAP.has(o.b)) o.b = b;
+        if (!o.b) {
+          if (!o.drag && Math.hypot(x - o.x0, y - o.y0) > 5) { o.drag = true; input.press = null; }
+          if (o.drag && y !== o.ly) { actions.push({ drag: y - o.ly }); o.ly = y; }
+        }
+      }
+    } else {
+      const o = touches.get(t.identifier);
+      if (o && !o.b && !o.drag && e.type === 'touchend') actions.push({ tap: [o.x0, o.y0] });
+      if (o && !o.b) input.press = null;
+      touches.delete(t.identifier);
+    }
   }
   e.preventDefault();
 }
 for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(ev, onTouch, { passive: false });
-addEventListener('mousedown', (e) => { if (input.touch) return; const [x, y] = toLogical(e.clientX, e.clientY); actions.push({ tap: [x, y] }); input.lastDevice = 'mouse'; });
-addEventListener('mousemove', (e) => { if (input.touch) return; input.pointer = toLogical(e.clientX, e.clientY); });
+let mouseDown = null;
+addEventListener('mousedown', (e) => { if (input.touch) return; const p = toLogical(e.clientX, e.clientY); mouseDown = p; input.press = p; input.lastDevice = 'mouse'; });
+addEventListener('mouseup', (e) => {
+  if (input.touch || !mouseDown) return;
+  const p = toLogical(e.clientX, e.clientY);
+  if (Math.hypot(p[0] - mouseDown[0], p[1] - mouseDown[1]) < 8) actions.push({ tap: mouseDown });
+  mouseDown = null; input.press = null;
+});
+addEventListener('mousemove', (e) => { if (input.touch) return; input.pointer = toLogical(e.clientX, e.clientY); if (mouseDown) input.press = input.pointer; });
 addEventListener('wheel', (e) => actions.push(e.deltaY > 0 ? 'down' : 'up'), { passive: true });
 
 // ---------- handkontroll ----------

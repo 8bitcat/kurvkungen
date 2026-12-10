@@ -1,5 +1,12 @@
 // Engelska – genererad ur tools/out/en-merged.json (svenska i koden → engelska på skärmen). Se js/lang.js.
 export const EN = {
+"SPELA": "PLAY",
+"GULD": "GOLD",
+"BANA": "TRACK",
+"VÄLJ BANA": "PICK A TRACK",
+"ENSAM PÅ BANAN": "SOLO ON THE TRACK",
+"INGA VAPEN – DÄCK, DEPÅ OCH DRS": "NO WEAPONS – TIRES, PITS AND DRS",
+"+25 % IHOP": "+25 % TOGETHER",
 "SUG": "TOW",
 "BIL": "CAR",
 "VARV": "LAP",
@@ -713,6 +720,10 @@ export const PAT = [
 "RACE $1 OF $2 · YOU HAVE $3 PTS"
 ],
 [
+"LOPP (\\d+) AV (\\d+) · (.+)",
+"RACE $1 OF $2 · $3"
+],
+[
 "KUNGAPASSET · SÄSONG (\\d+)",
 "KING'S PASS · SEASON $1"
 ],
@@ -1071,6 +1082,10 @@ export const PAT = [
 [
 "VINN: (.+)",
 "WIN: $1"
+],
+[
+"DIN: (.+)",
+"YOURS: $1"
 ],
 [
 "BÄSTA ([\\d:.-]+)",

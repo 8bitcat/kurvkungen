@@ -1,6 +1,6 @@
 // Pixeltext: typsnitten i pix.js renderade till cachade dukar med kontur, skugga och färgtoning per rad.
-import { BIG, SMALL, textW, eachTextPixel, css, mix } from './pix.js?v=3';
-import { t } from './lang.js?v=3';
+import { BIG, SMALL, textW, eachTextPixel, css, mix } from './pix.js?v=4';
+import { t } from './lang.js?v=4';
 
 const cache = new Map();
 export const GRAD = {
@@ -51,11 +51,16 @@ export function drawText(ctx, str, x, y, opt = {}) {
   return w;
 }
 export const tw = (str, opt = {}) => textW(opt.big ? BIG : SMALL, t(str), opt.scale || 1);
-export function panel(ctx, x, y, w, h, fill = 'rgba(20,16,40,0.78)', border = '#f2c21c') {
-  ctx.fillStyle = 'rgba(10,8,20,0.6)'; ctx.fillRect(x + 2, y + 2, w, h);
-  ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
+// kort med avfasade hörn, skugga och mjuk kant (samma stil som gui.js card)
+export function panel(ctx, x, y, w, h, fill = 'rgba(22,17,42,0.9)', border = '#3e3866') {
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  const rr = (xx, yy, ww, hh, f) => { ctx.fillStyle = f; ctx.fillRect(xx + 3, yy, ww - 6, hh); ctx.fillRect(xx, yy + 3, ww, hh - 6); ctx.fillRect(xx + 1, yy + 1, ww - 2, hh - 2); };
+  rr(x + 1, y + 2, w, h, 'rgba(6,4,14,0.55)');
+  rr(x, y, w, h, fill);
   ctx.fillStyle = border;
-  ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
-  ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x + 1, y + 1, w - 2, 1);
+  ctx.fillRect(x + 3, y, w - 6, 1); ctx.fillRect(x + 3, y + h - 1, w - 6, 1); ctx.fillRect(x, y + 3, 1, h - 6); ctx.fillRect(x + w - 1, y + 3, 1, h - 6);
+  ctx.fillRect(x + 1, y + 1, 2, 1); ctx.fillRect(x + 1, y + 1, 1, 2); ctx.fillRect(x + w - 3, y + 1, 2, 1); ctx.fillRect(x + w - 2, y + 1, 1, 2);
+  ctx.fillRect(x + 1, y + h - 2, 2, 1); ctx.fillRect(x + 1, y + h - 3, 1, 2); ctx.fillRect(x + w - 3, y + h - 2, 2, 1); ctx.fillRect(x + w - 2, y + h - 3, 1, 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(x + 3, y + 1, w - 6, 1);
 }
 export { mix };

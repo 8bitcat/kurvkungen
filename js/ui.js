@@ -1,22 +1,43 @@
 // Menyer ritade i spelpixlar: lista med val, vänster/höger-värden, klick/tryck och tangentbord.
-import { drawText, GRAD, panel, tw } from './text.js?v=3';
-import { sfx } from './audio.js?v=3';
-import { input } from './input.js?v=3';
+// Rader som stora knappar (pekvänliga), tillbaka-knapp i rubriken, reglage för PÅ/AV,
+// pilknappar för val, pil för undermenyer och rullning när listan inte får plats.
+import { drawText, GRAD, tw } from './text.js?v=4';
+import { sfx } from './audio.js?v=4';
+import { input } from './input.js?v=4';
+import { card, rrect, btn, icon, toggle, ptr, inR, focusRing } from './gui.js?v=4';
+
+const BACK_LABELS = new Set(['TILLBAKA', 'KLAR']);
+// huvudknappar (grön, centrerad text) och farliga val (röd text)
+const PRIMARY = new Set(['KÖR!', 'HÄMTA', 'STARTA LOPPET!', 'STARTA SÄSONGEN', 'FORTSÄTT SÄSONGEN']);
+const DANGER = new Set(['NOLLSTÄLL SPELET', 'AVSLUTA LOPPET', 'LÄMNA LOPPET', 'TA BORT VÄN', 'STÄNG RUMMET', 'LÄMNA RUMMET', 'AVBRYT GP:T']);
+const ON = new Set(['PÅ']), OFF = new Set(['AV']);
 
 export class Menu {
   constructor(title, items, opt = {}) {
     this.title = title; this.items = items; this.sel = 0; this.opt = opt; this.hits = [];
+    this.scroll = 0; this.dragAcc = 0; this.lastSel = -1;
+    for (const it of items) {
+      // undermenyer skrivs "NAMN  >": pilen ritas som ikon i stället
+      if (typeof it.label === 'string' && /\s+>$/.test(it.label)) { it.label = it.label.replace(/\s+>$/, ''); it.chev = true; }
+      // TILLBAKA/KLAR blir tillbaka-knappen i rubriken (finns rubrik)
+      if (title && BACK_LABELS.has(it.label) && !it.value && !it.left && !it.right) it.isBack = true;
+      if (PRIMARY.has(it.label) && !it.left && !it.right && it.primary !== false) it.primary = true;
+      if (DANGER.has(it.label)) it.danger = true;
+    }
+    this.backItem = items.find((it) => it.isBack) || null;
     this.fix();
   }
-  fix() { let n = 0; while (this.items[this.sel] && this.items[this.sel].dis && this.items[this.sel].dis() && n++ < this.items.length) this.sel = (this.sel + 1) % this.items.length; }
+  get backFn() { return this.backItem ? this.backItem.ok : this.opt.back || null; }
+  skip(it) { return !it || it.sep || it.isBack || (it.dis && it.dis()); }
+  fix() { let n = 0; while (this.items[this.sel] && this.skip(this.items[this.sel]) && n++ < this.items.length) this.sel = (this.sel + 1) % this.items.length; }
   move(d) {
     const n = this.items.length;
     for (let k = 1; k <= n; k++) {
       const j = (this.sel + d * k + n * 4) % n;
-      const it = this.items[j];
-      if (!(it.dis && it.dis()) && !it.sep) { this.sel = j; sfx('menu'); return; }
+      if (!this.skip(this.items[j])) { this.sel = j; sfx('menu'); return; }
     }
   }
+  goBack() { const f = this.backFn; if (!f) return; if (this.backItem) this.backItem.ok(); else { sfx('back'); f(); } }
   action(a) {
     const it = this.items[this.sel];
     if (a === 'up') this.move(-1);
@@ -24,17 +45,20 @@ export class Menu {
     else if (a === 'left' && it && it.left) { it.left(); sfx('menu'); }
     else if (a === 'right' && it && it.right) { it.right(); sfx('menu'); }
     else if (a === 'ok' && it && it.ok) { if (it.dis && it.dis()) { sfx('deny'); return; } it.ok(); }
-    else if (a === 'back' && this.opt.back) { sfx('back'); this.opt.back(); }
+    else if (a === 'back') this.goBack();
+    else if (a && a.drag != null) { this.dragAcc += a.drag; }
     else if (a && a.tap) {
       const [x, y] = a.tap;
       for (const h of this.hits) {
         if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) {
+          if (h.kind === 'back') { this.goBack(); return; }
+          if (h.kind === 'su') { this.scroll--; sfx('menu'); return; }
+          if (h.kind === 'sd') { this.scroll++; sfx('menu'); return; }
           const it2 = this.items[h.i];
           if (it2.dis && it2.dis()) { sfx('deny'); return; }
           if (h.kind === 'l' && it2.left) { this.sel = h.i; it2.left(); sfx('menu'); return; }
           if (h.kind === 'r' && it2.right) { this.sel = h.i; it2.right(); sfx('menu'); return; }
-          if (this.sel !== h.i && !this.opt.oneTap && !input.touch) { this.sel = h.i; sfx('menu'); if (!it2.ok) return; }
-          this.sel = h.i;
+          this.sel = h.i; this.lastSel = h.i;
           if (it2.ok) it2.ok(); else if (it2.right) { it2.right(); sfx('menu'); }
           return;
         }
@@ -42,65 +66,138 @@ export class Menu {
       if (this.opt.back && this.opt.tapOutsideBack) this.opt.back();
     }
   }
-  draw(ctx, vw, vh, t, x = null, y = null, w = null) {
+  // y < 0 = avstånd från nederkanten; top = lägsta y (under topplisten)
+  draw(ctx, vw, vh, t, x = null, y = null, w = null, top = 6) {
     const o = this.opt;
     const W = w || o.w || 200;
-    const rowH = o.rowH || 15;
-    const visible = this.items.length;
-    const H = visible * rowH + (this.title ? 26 : 8) + 6;
-    const X = x ?? Math.round(vw / 2 - W / 2), Y = y ?? Math.round(Math.max(8, vh / 2 - H / 2 + (o.dy || 0)));
-    panel(ctx, X, Y, W, H);
-    if (this.title) {
-      drawText(ctx, this.title, X + W / 2, Y + 6, { big: true, scale: 1, grad: GRAD.gold, align: 'c' });
-      ctx.fillStyle = 'rgba(242,194,28,0.5)'; ctx.fillRect(X + 6, Y + 17, W - 12, 1);
-    }
+    const rows = this.items.filter((it) => !it.isBack);
+    const n = rows.length;
+    let rowH = Math.max(o.rowH || 15, input.touch ? 20 : 15);
+    const back = !!(this.title && this.backFn);
+    const headH = this.title ? 24 : 5;
+    const avail = vh - top - 6 - headH - 6;
+    if (n * rowH > avail) rowH = Math.max(input.touch ? 17 : 13, Math.floor(avail / n));
+    const vis = Math.max(1, Math.min(n, Math.floor(avail / rowH)));
+    const scrolls = vis < n;
+    const H = headH + vis * rowH + 4;
+    const X = x ?? Math.round(vw / 2 - W / 2);
+    let Y = y != null && y < 0 ? vh + y - H : y ?? Math.round(vh / 2 - H / 2 + (o.dy || 0));
+    Y = Math.max(top, Math.min(Y, vh - H - 4));
+    card(ctx, X, Y, W, H);
     this.hits = [];
-    let yy = Y + (this.title ? 24 : 6);
-    this.items.forEach((it, i) => {
-      if (it.sep) { yy += rowH; return; }
+    if (this.title) {
+      drawText(ctx, this.title, X + W / 2, Y + 8, { big: true, scale: 1, grad: GRAD.gold, align: 'c' });
+      ctx.fillStyle = 'rgba(242,194,28,0.35)'; ctx.fillRect(X + 6, Y + headH - 4, W - 12, 1);
+      if (back) {
+        const r = { x: X + 4, y: Y + 3, w: 22, h: 15 };
+        const pr = inR(ptr(input.press), r);
+        btn(ctx, r, 'dark', { pressed: pr });
+        icon(ctx, 'back', r.x + 6, r.y + 4 + (pr ? 1 : 0), 1);
+        this.hits.push({ ...r, x: r.x - 4, y: r.y - 3, w: r.w + 10, h: r.h + 6, kind: 'back' });
+      }
+    }
+    // rullning: håll det valda synligt, dra med fingret
+    const selRow = rows.indexOf(this.items[this.sel]);
+    if (scrolls) {
+      while (this.dragAcc <= -rowH) { this.scroll++; this.dragAcc += rowH; }
+      while (this.dragAcc >= rowH) { this.scroll--; this.dragAcc -= rowH; }
+      if (this.sel !== this.lastSel && selRow >= 0) {
+        if (selRow < this.scroll) this.scroll = selRow;
+        if (selRow >= this.scroll + vis) this.scroll = selRow - vis + 1;
+      }
+      this.scroll = Math.max(0, Math.min(n - vis, this.scroll));
+    } else { this.scroll = 0; this.dragAcc = 0; }
+    this.lastSel = this.sel;
+    // musen väljer raden den svävar över
+    const pp = ptr(input.pointer);
+    const hover = !input.touch && pp && (!this.lastP || pp[0] !== this.lastP[0] || pp[1] !== this.lastP[1]);
+    this.lastP = pp;
+    const press = ptr(input.press);
+    let yy = Y + headH;
+    for (let k = this.scroll; k < this.scroll + vis; k++) {
+      const it = rows[k], i = this.items.indexOf(it);
+      if (it.sep) { yy += rowH; continue; }
+      const r = { x: X + 4, y: yy, w: W - 8, h: rowH - 2 };
+      if (hover && inR(pp, r) && !this.skip(it)) this.sel = i;
       const dis = it.dis && it.dis();
       const on = i === this.sel;
-      if (on) {
-        ctx.fillStyle = 'rgba(200,38,46,0.85)'; ctx.fillRect(X + 3, yy, W - 6, rowH - 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(X + 3, yy, W - 6, 1);
-        if (((t * 3) | 0) % 2 === 0) drawText(ctx, '>', X + 5, yy + 4, { color: 0xfff2a0 });
+      const pressed = inR(press, r);
+      const ty = r.y + Math.round((r.h - 5) / 2) + (pressed ? 1 : 0);
+      if (it.primary) {
+        // huvudknapp: grön, texten i mitten (värdet, t.ex. banan, står till höger)
+        btn(ctx, r, dis ? 'dark' : 'green', { pressed, dis });
+        if (on && input.lastDevice !== 'touch') focusRing(ctx, r, t);
+        const big = r.h >= 16, ly = r.y + Math.round((r.h - (big ? 7 : 5)) / 2) + (pressed ? 1 : 0);
+        drawText(ctx, it.label, X + W / 2, ly, big ? { big: true, grad: GRAD.white, align: 'c' } : { color: 0xffffff, align: 'c' });
+        if (it.value) { const v = String(it.value()); if (v) drawText(ctx, v, X + W - 10, ty, { color: 0xe0ffd0, align: 'r' }); }
+        this.hits.push({ x: X, y: yy - 1, w: W, h: rowH, i, kind: 'row' });
+        yy += rowH;
+        continue;
       }
-      const col = dis ? 0x7a7488 : on ? 0xffffff : 0xd8d4e8;
-      drawText(ctx, it.label, X + 12, yy + 4, { color: col });
+      if (on) btn(ctx, r, 'primary', { pressed });
+      else rrect(ctx, r.x, r.y + (pressed ? 1 : 0), r.w, r.h, pressed ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.045)', 3);
+      const col = dis ? 0x6a6478 : on ? 0xffffff : it.danger ? 0xff8a78 : 0xd8d4e8;
+      drawText(ctx, it.label, X + 11, ty, { color: col });
+      let rx = X + W - 10;
+      if (it.chev) { icon(ctx, 'chev', rx - 3, ty, 1, on ? '#ffffff' : '#8a84a0'); rx -= 10; }
       if (it.value) {
-        const v = String(it.value());
+        const raw = it.value(), v = String(raw);
         const hasLR = it.left || it.right;
-        const rx = X + W - 8;
-        if (hasLR) {
-          drawText(ctx, '<', rx - tw(v) - 14, yy + 4, { color: on ? 0xfff2a0 : 0x9a94b0 });
-          drawText(ctx, '>', rx, yy + 4, { color: on ? 0xfff2a0 : 0x9a94b0, align: 'r' });
-          drawText(ctx, v, rx - 6, yy + 4, { color: it.vcol ? it.vcol() : on ? 0xffe080 : 0xc8c0a0, align: 'r' });
+        const vc = it.vcol ? it.vcol() : on ? 0xffe080 : 0xc8c0a0;
+        if (ON.has(v) || OFF.has(v)) toggle(ctx, rx - 20, r.y + Math.round((r.h - 10) / 2), ON.has(v), t);
+        else if (hasLR) {
+          const cw = 11, ch = Math.min(13, r.h - 4), cy = r.y + Math.round((r.h - ch) / 2);
+          const chip = (cx, flip) => {
+            rrect(ctx, cx, cy, cw, ch, on ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.07)', 2);
+            const ax = cx + 4, ay = cy + Math.round((ch - 5) / 2);
+            ctx.fillStyle = on ? '#fff2a0' : '#a8a2c0';
+            for (let j = 0; j < 5; j++) { const d = j < 3 ? j : 4 - j; ctx.fillRect(flip ? ax + 2 - d : ax + d, ay + j, 1, 1); ctx.fillRect(flip ? ax + 3 - d : ax + d + 1, ay + j, 1, 1); }
+          };
+          chip(rx - cw + 2, false);
+          const vx = rx - cw - 3, sw = it.swatch && it.swatch();
+          let vw2 = tw(v);
+          if (sw) { vw2 = 16; rrect(ctx, vx - 16, cy + 1, 16, ch - 2, '#1a1426', 2); rrect(ctx, vx - 15, cy + 2, 14, ch - 4, sw, 1); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(vx - 14, cy + 2, 12, 1); }
+          else drawText(ctx, v, vx, ty, { color: vc, align: 'r' });
+          chip(vx - vw2 - cw - 4, true);
           this.hits.push({ x: X + W / 2, y: yy - 1, w: W / 4, h: rowH, i, kind: 'l' }, { x: X + W * 3 / 4, y: yy - 1, w: W / 4, h: rowH, i, kind: 'r' });
-        } else drawText(ctx, v, rx, yy + 4, { color: it.vcol ? it.vcol() : on ? 0xffe080 : 0xc8c0a0, align: 'r' });
+        } else if (v) { const vw3 = drawText(ctx, v, rx, ty, { color: vc, align: 'r' }); if (raw === 'LÅST') icon(ctx, 'lockI', rx - vw3 - 9, ty - 1, 1, on ? '#ffffff' : '#8a84a0'); }
       }
       if (it.pips) {
         const p = it.pips();
         if (p) {
-          const [l, m] = p, px0 = X + Math.round(W * 0.42);
-          for (let k = 0; k < m; k++) {
-            ctx.fillStyle = '#1a1426'; ctx.fillRect(px0 + k * 8, yy + 2, 7, 8);
-            ctx.fillStyle = k < l ? '#f2c21c' : '#3a3450'; ctx.fillRect(px0 + k * 8 + 1, yy + 3, 5, 6);
-            if (k < l) { ctx.fillStyle = '#fff2a0'; ctx.fillRect(px0 + k * 8 + 1, yy + 3, 5, 1); }
+          const [l, m] = p, px0 = X + Math.round(W * 0.42), py = r.y + Math.round((r.h - 8) / 2);
+          for (let k2 = 0; k2 < m; k2++) {
+            rrect(ctx, px0 + k2 * 8, py, 7, 8, '#1a1426', 1);
+            ctx.fillStyle = k2 < l ? '#f2c21c' : '#3a3450'; ctx.fillRect(px0 + k2 * 8 + 1, py + 1, 5, 6);
+            if (k2 < l) { ctx.fillStyle = '#fff2a0'; ctx.fillRect(px0 + k2 * 8 + 1, py + 1, 5, 1); }
           }
         }
       }
       this.hits.push({ x: X, y: yy - 1, w: W, h: rowH, i, kind: 'row' });
       yy += rowH;
-    });
+    }
+    if (scrolls) {
+      // rullningslist + pilar
+      const sx = X + W - 3, sy = Y + headH, sh = vis * rowH - 2;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(sx, sy, 1, sh);
+      const th = Math.max(6, Math.round(sh * vis / n)), tp = sy + Math.round((sh - th) * this.scroll / (n - vis));
+      ctx.fillStyle = '#f2c21c'; ctx.fillRect(sx, tp, 1, th);
+      if (this.scroll > 0) { icon(ctx, 'up', X + W / 2 - 2, Y + headH - 6, 1, '#f2c21c'); this.hits.unshift({ x: X + W / 2 - 20, y: Y + headH - 10, w: 40, h: 10, kind: 'su' }); }
+      if (this.scroll < n - vis) { icon(ctx, 'down', X + W / 2 - 2, Y + H - 4, 1, '#f2c21c'); this.hits.unshift({ x: X + W / 2 - 20, y: Y + H - 6, w: 40, h: 10, kind: 'sd' }); }
+    }
     const it = this.items[this.sel];
     if (it && it.info) {
       const info = it.info();
       if (info) {
         const lines = Array.isArray(info) ? info : [info];
-        const iw = Math.max(...lines.map((l) => tw(l))) + 12;
+        const iw = Math.max(...lines.map((l) => tw(l))) + 14;
         const cx = Math.max(iw / 2 + 2, Math.min(vw - iw / 2 - 2, X + W / 2));
-        panel(ctx, Math.round(cx - iw / 2), Y + H + 4, iw, lines.length * 8 + 6, 'rgba(20,16,40,0.85)', '#6a6488');
-        lines.forEach((l, k) => drawText(ctx, l, cx, Y + H + 8 + k * 8, { color: 0xd8d4e8, align: 'c' }));
+        const ih = lines.length * 8 + 7;
+        const iy = Y + H + 4 + ih <= vh - 2 ? Y + H + 4 : Y - ih - 4;
+        if (iy >= 2) {
+          card(ctx, Math.round(cx - iw / 2), iy, iw, ih, { fill: 'rgba(14,10,30,0.92)', border: '#4a4478' });
+          lines.forEach((l, k) => drawText(ctx, l, cx, iy + 4 + k * 8, { color: 0xd8d4e8, align: 'c' }));
+        }
       }
     }
     return { X, Y, W, H };
