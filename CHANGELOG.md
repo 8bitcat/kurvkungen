@@ -1,5 +1,11 @@
 # Ändringar
 
+## 0.7.0 – 2026-12-10
+- Spelet är på engelska. Svenska används när telefonen står på svenska, och kan väljas under SETTINGS → LANGUAGE (INSTÄLLNINGAR → SPRÅK).
+- Notiser och inbjudningar följer språket, och servern skickar push på samma språk.
+- F1-förarna har egna namn och förkortningar.
+- Ljudet hörs i appen även när telefonen står på ljudlöst.
+
 ## 0.6.0 – 2026-12-10
 - Kurvkungen blir app (iPhone). Allt nedan fungerar också på webben, utom köp och notiser.
 - Grand Prix-stegen: tolv GP i rad, Traktorn-cupen till Kungens GP. Vinner du ett GP får du en ny bil, topp tre öppnar nästa.

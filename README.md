@@ -50,6 +50,9 @@ Online: "Spela online" → skapa rum (värden kör simuleringen, PeerJS) eller g
 | `RELAY=1 node tools/mp.mjs 15` | samma, men gästen går via reläservern |
 | `node tools/appui.mjs` (`DPR=3 … 844 390` = telefon) | hela appflödet: dagbonus, stegen, garaget, butiken med låtsasköp, passet, vänner mot servern, ny bil |
 | `node tools/slapp.mjs 0.6.1 "…"` | släpp: version, OTA-paket till appen, tagg och push |
+| `NODE_OPTIONS="--import ./tools/lm-hook.mjs" node tools/appui.mjs` | kör vilket verktyg som helst på engelska och samla text utan översättning i tools/out/langmiss.txt |
+| `node tools/langtest.mjs "TEXT"` | visar den engelska översättningen (ordlistan i js/lang-en.js, motorn i js/lang.js) |
+| `node tools/storebilder.mjs` | App Store-skärmbilder på engelska och svenska |
 | `server/` | vän- och reläservern (Cloudflare Worker), se server/README.md och server/API.md |
 | `app/` | iPhone-appen (Capacitor), byggs i Codemagic med `codemagic.yaml` |
 | `node tools/djur.mjs sjoviken 5` | många djur framför bilen, skärmdumpar |

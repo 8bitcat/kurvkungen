@@ -1,5 +1,5 @@
-// App Store-skärmbilder: iPhone 6,3" (2622×1206) och iPad 13" (2752×2064), samma bilder för en och sv
-// (spelet är på svenska). Kräver node tools/serve.mjs.
+// App Store-skärmbilder: iPhone 6,3" (2622×1206) och iPad 13" (2752×2064)
+// på engelska till en/ och svenska till sv/ (SPRAK=en för bara engelska). Kräver node tools/serve.mjs.
 //   node tools/storebilder.mjs            → app/store/skarmbilder/<en|sv>/iphone-N.png, ipad-N.png
 import fs from 'fs';
 import { createRequire } from 'module';
@@ -8,8 +8,8 @@ const { chromium } = require('playwright');
 const PORT = process.env.PORT || '8803';
 const BASE = `http://localhost:${PORT}/index.html`;
 const DEV = { iphone: { w: 874, h: 402, dpr: 3 }, ipad: { w: 1376, h: 1032, dpr: 2 } };
-const UT = ['app/store/skarmbilder/en', 'app/store/skarmbilder/sv'];
-UT.forEach((d) => fs.mkdirSync(d, { recursive: true }));
+const SPRAK = (process.env.SPRAK || 'en,sv').split(',');
+SPRAK.forEach((l) => fs.mkdirSync(`app/store/skarmbilder/${l}`, { recursive: true }));
 
 // en spelare som har kommit en bit: tre GP vunna, några bilar, streak
 async function profil(page) {
@@ -36,13 +36,14 @@ async function scen(page, query, waitMs) {
 }
 
 const browser = await chromium.launch();
-for (const [namn, d] of Object.entries(DEV)) {
+for (const lang of SPRAK) for (const [namn, d] of Object.entries(DEV)) {
   const page = await browser.newPage({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.dpr, hasTouch: true, isMobile: false });
+  await page.addInitScript((l) => localStorage.setItem('kurvkungen.lang', l), lang);
   const fel = [];
   page.on('pageerror', (e) => fel.push(e.message));
   await profil(page);
   let n = 1;
-  const bild = async () => { const buf = await page.screenshot(); for (const u of UT) fs.writeFileSync(`${u}/${namn}-${n}.png`, buf); console.log(namn, n); n++; };
+  const bild = async () => { fs.writeFileSync(`app/store/skarmbilder/${lang}/${namn}-${n}.png`, await page.screenshot()); console.log(lang, namn, n); n++; };
 
   await scen(page, 'race=vulkanen&auto=1&laps=3', 11000); await bild();          // 1: vapen och lava
   await scen(page, 'gp=kungsringen&laps=3&auto&fast=1', 16000); await bild();     // 2: Formel 1

@@ -4,9 +4,9 @@
 //   • Två valutor: KR (lopp) och guld (köp, streak, vänner). Guld växlas till KR, aldrig tvärtom.
 //   • Legendbilar: samma värden som sin modell, bara utseende (man betalar aldrig för att vinna mot kompisar).
 //   • Dagbonus + streak med frysning, Kungapasset (säsong om 4 veckor), dubbla pengar, dagens första vinst ×2.
-import { save, persist } from './save.js?v=2';
-import { CARS, CAR_ORDER } from './cars.js?v=2';
-import { trackName } from './tracks.js?v=2';
+import { save, persist } from './save.js?v=3';
+import { CARS, CAR_ORDER } from './cars.js?v=3';
+import { trackName } from './tracks.js?v=3';
 
 // ---------- Grand Prix-stegen ----------
 // samma form som de gamla cuperna (ui.js CUPS) så att mästerskapskoden i main.js kan köra dem

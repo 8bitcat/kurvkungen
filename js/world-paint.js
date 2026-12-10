@@ -1,13 +1,13 @@
 // Målar en terrängruta (TS×TS skärmpixlar) genom att skjuta en iso-stråle per pixel genom
 // höjdkartan. Träff på ovansida = mark/väg/vatten/lövverk, träff på sida = klippvägg, skogskant,
 // brokant. Ljus från vänster uppe, kvantiserat i toner med Bayer-dither, kastade skuggor.
-import { nearest, pitOff, relS, PIT } from './trackgeo.js?v=2';
-import { TEAMS } from './f1.js?v=2';
-import { vnoise, fbm } from './noise.js?v=2';
-import { fieldAt } from './fields.js?v=2';
-import { hash, bayer, mix, mul, shade, sm } from './pix.js?v=2';
-import { LX, LY, LZ, TS } from './iso.js?v=2';
-import { MAT, DECK } from './world-gen.js?v=2';
+import { nearest, pitOff, relS, PIT } from './trackgeo.js?v=3';
+import { TEAMS } from './f1.js?v=3';
+import { vnoise, fbm } from './noise.js?v=3';
+import { fieldAt } from './fields.js?v=3';
+import { hash, bayer, mix, mul, shade, sm } from './pix.js?v=3';
+import { LX, LY, LZ, TS } from './iso.js?v=3';
+import { MAT, DECK } from './world-gen.js?v=3';
 
 const LH = Math.hypot(LX, LY);
 const SDX = LX / LH, SDY = LY / LH, SDZ = LZ / LH;

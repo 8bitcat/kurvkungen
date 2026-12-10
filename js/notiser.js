@@ -4,10 +4,11 @@
 // tas emot vad ett tryck på notisen ska öppna.
 // Regler: högst 2 lokala per dag, inga 21–08, lov frågas efter första vunna loppet, varje slag kan stängas av,
 // efter 14 dagar utan att appen öppnats kommer inget mer.
-import { save, persist } from './save.js?v=2';
-import { P, DAILY, GPS, gpById, carState, carGP, seasonEnds, passState } from './prog.js?v=2';
-import { CARS } from './cars.js?v=2';
-import { pushToken } from './vanner.js?v=2';
+import { save, persist } from './save.js?v=3';
+import { P, DAILY, GPS, gpById, carState, carGP, seasonEnds, passState } from './prog.js?v=3';
+import { CARS } from './cars.js?v=3';
+import { LANG, t } from './lang.js?v=3';
+import { pushToken } from './vanner.js?v=3';
 
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
 const LN = () => plugins().LocalNotifications || null;
@@ -30,21 +31,21 @@ const usualHour = () => { const s = P().sessions.filter((h) => h >= 8 && h < 21)
 // alla notiser som borde ligga i kö just nu: [{ id, kat, t, title, body, data, prio }]
 export function plan(now = Date.now()) {
   const s = P(), st = s.streak, out = [], N = s.settings.notis;
-  const title = 'Kurvkungen';
-  if (N.streak && st.n >= 2) out.push({ id: IDS.streak, kat: 'streak', prio: 1, t: at(1, 19), body: `Din streak på ${st.n} dagar tar slut vid midnatt. Ett lopp räcker.`, data: { open: 'snabb' } });
-  if (N.streak) { const dag = (st.n % 7) + 1, R = DAILY[dag - 1]; out.push({ id: IDS.bonus, kat: 'streak', prio: 2, t: at(1, usualHour()), body: `Dagens bonus väntar: ${R.txt.toLowerCase().replace('kr', 'KR')} och dag ${dag} av 7.`, data: { open: 'bonus' } }); }
-  if (N.gp && s.champ) { const g = gpById(s.champ.cup); if (g) { const pts = Object.entries(s.champ.pts).sort((a, b) => b[1] - a[1]), me = s.champ.pts.Du, lead = pts[0][1]; out.push({ id: IDS.gp, kat: 'gp', prio: 3, t: now + DAY, body: `${CARS[g.car].name} väntar i ${cap(g.name)}. ${me >= lead ? 'Du leder.' : `Du är ${lead - me} poäng från ledningen.`}`, data: { open: 'gp' } }); } }
+  const title = 'Kurvkungen', sv = LANG === 'sv';
+  if (N.streak && st.n >= 2) out.push({ id: IDS.streak, kat: 'streak', prio: 1, t: at(1, 19), body: sv ? `Din streak på ${st.n} dagar tar slut vid midnatt. Ett lopp räcker.` : `Your ${st.n}-day streak ends at midnight. One race is enough.`, data: { open: 'snabb' } });
+  if (N.streak) { const dag = (st.n % 7) + 1, R = DAILY[dag - 1]; out.push({ id: IDS.bonus, kat: 'streak', prio: 2, t: at(1, usualHour()), body: sv ? `Dagens bonus väntar: ${R.txt.toLowerCase().replace('kr', 'KR')} och dag ${dag} av 7.` : `Today's bonus is waiting: ${t(R.txt).toLowerCase().replace(/\bcr\b/, 'CR')} and day ${dag} of 7.`, data: { open: 'bonus' } }); }
+  if (N.gp && s.champ) { const g = gpById(s.champ.cup); if (g) { const pts = Object.entries(s.champ.pts).sort((a, b) => b[1] - a[1]), me = s.champ.pts.Du, lead = pts[0][1]; out.push({ id: IDS.gp, kat: 'gp', prio: 3, t: now + DAY, body: sv ? `${CARS[g.car].name} väntar i ${cap(g.name)}. ${me >= lead ? 'Du leder.' : `Du är ${lead - me} poäng från ledningen.`}` : `The ${nm(g.car)} awaits in the ${tc(t(g.name))}. ${me >= lead ? 'You lead.' : `You are ${lead - me} points off the lead.`}`, data: { open: 'gp' } }); } }
   if (N.gp) {
     const car = GPS.map((g) => g.car).find((id) => carState(id) === 'buy' && carGP(id) >= 0 && CARS[id].price <= s.money);
-    if (car) out.push({ id: IDS.garage, kat: 'gp', prio: 4, t: now + 20 * H, body: `Du har råd med ${CARS[car].name} nu. ${fmt(s.money)} KR i garaget.`, data: { open: 'garage' } });
+    if (car) out.push({ id: IDS.garage, kat: 'gp', prio: 4, t: now + 20 * H, body: sv ? `Du har råd med ${CARS[car].name} nu. ${fmt(s.money)} KR i garaget.` : `You can afford the ${nm(car)} now. ${fmt(s.money)} CR in the garage.`, data: { open: 'garage' } });
   }
   if (N.tillbaka) {
-    out.push({ id: IDS.tillbaka3, kat: 'tillbaka', prio: 5, t: at(3, 17), body: 'Gas-Gunnar har tagit Sjöviken. Visa vem som är kung.', data: { open: 'snabb' } });
-    out.push({ id: IDS.tillbaka7, kat: 'tillbaka', prio: 5, t: at(7, 17), body: 'Vi har sparat 2 000 KR åt dig. De finns kvar i 48 timmar.', data: { open: 'bonus' } });
-    out.push({ id: IDS.tillbaka14, kat: 'tillbaka', prio: 6, t: at(14, 17), body: 'Garaget står kvar. Kurvkungen väntar på dig.', data: { open: 'meny' } });
+    out.push({ id: IDS.tillbaka3, kat: 'tillbaka', prio: 5, t: at(3, 17), body: sv ? 'Gas-Gunnar har tagit Sjöviken. Visa vem som är kung.' : "Gas-Gunnar has taken Lake Bay. Show who's king.", data: { open: 'snabb' } });
+    out.push({ id: IDS.tillbaka7, kat: 'tillbaka', prio: 5, t: at(7, 17), body: sv ? 'Vi har sparat 2 000 KR åt dig. De finns kvar i 48 timmar.' : "We've saved 2 000 CR for you. It's here for 48 hours.", data: { open: 'bonus' } });
+    out.push({ id: IDS.tillbaka14, kat: 'tillbaka', prio: 6, t: at(14, 17), body: sv ? 'Garaget står kvar. Kurvkungen väntar på dig.' : 'Your garage is still here. Kurvkungen is waiting for you.', data: { open: 'meny' } });
   }
   const p = passState(), end = seasonEnds().getTime();
-  if (N.gp && p.agd && p.niva < 30 && end - 2 * DAY > now) out.push({ id: IDS.pass, kat: 'gp', prio: 3, t: end - 2 * DAY, body: `Kungapasset slutar om 2 dagar – ${30 - p.niva} nivåer kvar till ${CARS[passCarName()]?.name || 'säsongsbilen'}.`, data: { open: 'pass' } });
+  if (N.gp && p.agd && p.niva < 30 && end - 2 * DAY > now) out.push({ id: IDS.pass, kat: 'gp', prio: 3, t: end - 2 * DAY, body: sv ? `Kungapasset slutar om 2 dagar – ${30 - p.niva} nivåer kvar till ${CARS[passCarName()]?.name || 'säsongsbilen'}.` : `The King's Pass ends in 2 days – ${30 - p.niva} levels left to the ${CARS[passCarName()] ? nm(passCarName()) : 'season car'}.`, data: { open: 'pass' } });
   for (const n of out) { n.t = allowed(n.t); n.title = title; }
   // högst 2 per dag: viktigast först
   const perDay = new Map(), keep = [];
@@ -52,6 +53,8 @@ export function plan(now = Date.now()) {
   return keep.filter((n) => n.t > now).sort((a, b) => a.t - b.t);
 }
 function passCarName() { const id = ['snoplogen', 'glidaren', 'tigerbussen', 'natthoken'][passState().sasong % 4]; return id; }
+const nm = (id) => t(CARS[id].name.toUpperCase()).toLowerCase(); // engelskt bilnamn i löptext: «police car»
+const tc = (s) => s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()).replace(/\bGp\b/, 'GP');
 const cap = (s) => s.charAt(0) + s.slice(1).toLowerCase().replace(/gp$/, 'GP');
 const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -90,7 +93,7 @@ export function startNotiser(open) {
   const ln = LN(), pn = PN();
   if (ln) ln.addListener?.('localNotificationActionPerformed', (e) => onOpen(e?.notification?.extra || {}));
   if (pn) {
-    pn.addListener?.('registration', (t) => { if (t?.value) { save.pushToken = t.value; persist(); if (save.settings.notis?.vanner !== false) pushToken(t.value); } });
+    pn.addListener?.('registration', (t) => { if (t?.value) { save.pushToken = t.value; persist(); if (save.settings.notis?.vanner !== false) pushToken(t.value, LANG); } });
     pn.addListener?.('pushNotificationActionPerformed', (e) => onOpen(e?.notification?.data || {}));
     if (save.notisFragad) registerPush();
   }
@@ -98,4 +101,4 @@ export function startNotiser(open) {
   clearLocal();
 }
 // vännernas push av/på: tom token till servern = inga push
-export function setFriendPush(on) { if (on && save.pushToken) pushToken(save.pushToken); else if (!on) pushToken(''); }
+export function setFriendPush(on) { if (on && save.pushToken) pushToken(save.pushToken, LANG); else if (!on) pushToken(''); }

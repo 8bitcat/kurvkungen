@@ -1,28 +1,29 @@
 // KURVKUNGEN – start, skalning, spelloop och alla skärmar (titel, menyer, garage, cuper, lopp, resultat).
-import { World } from './world.js?v=2';
-import { Race } from './race.js?v=2';
-import { Hud, ordinal, fmtTime } from './hud.js?v=2';
-import { drawRace, prewarm, carSprite } from './render.js?v=2';
-import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=2';
-import { drawText, GRAD, panel, tw } from './text.js?v=2';
-import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=2';
-import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=2';
-import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=2';
-import { save, persist, resetSave } from './save.js?v=2';
-import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=2';
-import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=2';
-import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=2';
-import { lapEstimate } from './gp.js?v=2';
-import { VERSION } from './version.js?v=2';
-import { css } from './pix.js?v=2';
-import { Host, Client, snapshot } from './net.js?v=2';
-import { Mirror } from './mirror.js?v=2';
-import { makeAI } from './ai.js?v=2';
-import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=2';
-import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=2';
-import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=2';
-import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=2';
-import { startaAppuppdatering } from './appuppdatering.js?v=2';
+import { World } from './world.js?v=3';
+import { Race } from './race.js?v=3';
+import { Hud, ordinal, fmtTime } from './hud.js?v=3';
+import { drawRace, prewarm, carSprite } from './render.js?v=3';
+import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=3';
+import { drawText, GRAD, panel, tw } from './text.js?v=3';
+import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=3';
+import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=3';
+import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=3';
+import { save, persist, resetSave } from './save.js?v=3';
+import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=3';
+import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=3';
+import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=3';
+import { lapEstimate } from './gp.js?v=3';
+import { VERSION } from './version.js?v=3';
+import { css } from './pix.js?v=3';
+import { Host, Client, snapshot } from './net.js?v=3';
+import { Mirror } from './mirror.js?v=3';
+import { makeAI } from './ai.js?v=3';
+import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=3';
+import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=3';
+import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=3';
+import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=3';
+import { startaAppuppdatering } from './appuppdatering.js?v=3';
+import { t as tr, LANG, setLang } from './lang.js?v=3';
 startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på webben gör den ingenting
 
 const Q = new URLSearchParams(location.search);
@@ -344,7 +345,9 @@ function timeMenu() {
 }
 function settingsMenu() {
   let confirm = false;
+  const bytSprak = () => { sfx('ok'); setLang(LANG === 'sv' ? 'en' : 'sv'); if (save.settings.notis?.vanner !== false) setFriendPush(true); };
   return new Menu('INSTÄLLNINGAR', [
+    { label: 'SPRÅK', value: () => (LANG === 'sv' ? 'SVENSKA' : 'ENGLISH'), ok: bytSprak, left: bytSprak, right: bytSprak },
     { label: 'MUSIK', value: () => (audio.music ? 'PÅ' : 'AV'), ok: () => toggleMusic(), left: () => toggleMusic(), right: () => toggleMusic() },
     { label: 'LJUDEFFEKTER', value: () => (audio.sfx ? 'PÅ' : 'AV'), ok: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, left: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, right: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); } },
     { label: 'AUTOGAS (PEK)', value: () => (input.autoGas ? 'PÅ' : 'AV'), ok: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, left: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, right: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, info: () => 'PÅ MOBILEN GASAR BILEN SJÄLV – DU STYR, BROMSAR OCH SKJUTER.' },
@@ -1316,7 +1319,7 @@ function spinCar(id, px, py, t, dark = false) {
 // radbrytning i spelpixlar
 function wrap(text, maxW) {
   const out = []; let line = '';
-  for (const w of String(text).split(' ')) { const tryL = line ? line + ' ' + w : w; if (tw(tryL) > maxW && line) { out.push(line); line = w; } else line = tryL; }
+  for (const w of String(tr(text)).split(' ')) { const tryL = line ? line + ' ' + w : w; if (tw(tryL) > maxW && line) { out.push(line); line = w; } else line = tryL; }
   if (line) out.push(line);
   return out;
 }
@@ -1586,7 +1589,7 @@ function friendMenu(v) {
 }
 async function shareInvite() {
   const url = inbjudanLank(NET.role === 'host' ? NET.code : null);
-  const text = NET.role === 'host' ? `Kör mot mig i Kurvkungen! Rum ${NET.code}` : `Bli min vän i Kurvkungen! Min kod: ${V.kod}`;
+  const text = LANG === 'sv' ? (NET.role === 'host' ? `Kör mot mig i Kurvkungen! Rum ${NET.code}` : `Bli min vän i Kurvkungen! Min kod: ${V.kod}`) : (NET.role === 'host' ? `Race me in Kurvkungen! Room ${NET.code}` : `Be my friend in Kurvkungen! My code: ${V.kod}`);
   try { if (navigator.share) { await navigator.share({ title: 'Kurvkungen', text, url }); return; } } catch (e) { if (String(e && e.name) === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toast('LÄNKEN ÄR KOPIERAD', GRAD.green); } catch { toast(url, GRAD.white, 6); }
 }

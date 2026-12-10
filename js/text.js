@@ -1,5 +1,6 @@
 // Pixeltext: typsnitten i pix.js renderade till cachade dukar med kontur, skugga och färgtoning per rad.
-import { BIG, SMALL, textW, eachTextPixel, css, mix } from './pix.js?v=2';
+import { BIG, SMALL, textW, eachTextPixel, css, mix } from './pix.js?v=3';
+import { t } from './lang.js?v=3';
 
 const cache = new Map();
 export const GRAD = {
@@ -43,13 +44,13 @@ export function textCanvas(str, opt = {}) {
 }
 // Ritar text med versalhöjdens överkant i y. align: 'l' | 'c' | 'r'
 export function drawText(ctx, str, x, y, opt = {}) {
-  const c = textCanvas(String(str), opt);
+  const c = textCanvas(t(str), opt);
   const w = c.width - c.pad * 2;
   const ax = opt.align === 'c' ? Math.round(x - w / 2) : opt.align === 'r' ? Math.round(x - w) : Math.round(x);
   ctx.drawImage(c, ax - c.pad, Math.round(y) - c.oy);
   return w;
 }
-export const tw = (str, opt = {}) => textW(opt.big ? BIG : SMALL, String(str), opt.scale || 1);
+export const tw = (str, opt = {}) => textW(opt.big ? BIG : SMALL, t(str), opt.scale || 1);
 export function panel(ctx, x, y, w, h, fill = 'rgba(20,16,40,0.78)', border = '#f2c21c') {
   ctx.fillStyle = 'rgba(10,8,20,0.6)'; ctx.fillRect(x + 2, y + 2, w, h);
   ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);

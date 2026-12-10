@@ -1,7 +1,7 @@
 // Datorförare: racinglinje (inner i kurvorna), målfart ur krökningen med bromsprofil,
 // omkörningar, vapen, nitro och återhämtning när de kört fast.
-import { idxAt, wrapA } from './trackgeo.js?v=2';
-import { tyreGrip } from './f1.js?v=2';
+import { idxAt, wrapA } from './trackgeo.js?v=3';
+import { tyreGrip } from './f1.js?v=3';
 
 export function prepareAI(T) {
   const n = T.n;

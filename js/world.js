@@ -1,12 +1,13 @@
 // Världen i huvudtråden: tar emot höjdkarta och rutor från arbetaren, svarar på markfrågor,
 // placerar rekvisita (träd, koner, däck, räcken, portal, läktare) och ritar terrängen.
-import { TRACKS, THEMES } from './tracks.js?v=2';
-import { buildTrack, nearest } from './trackgeo.js?v=2';
-import { TS, isoX, isoY } from './iso.js?v=2';
-import { MAT, DECK } from './world-gen.js?v=2';
-import { treeSprite, TREE_RADIUS, railSprite, gantrySprite, standSprite, wallSprite, CONE, TIRES, STUMP } from './props.js?v=2';
-import { relS, idxAt } from './trackgeo.js?v=2';
-import { css } from './pix.js?v=2';
+import { TRACKS, THEMES } from './tracks.js?v=3';
+import { buildTrack, nearest } from './trackgeo.js?v=3';
+import { TS, isoX, isoY } from './iso.js?v=3';
+import { MAT, DECK } from './world-gen.js?v=3';
+import { treeSprite, TREE_RADIUS, railSprite, gantrySprite, standSprite, wallSprite, CONE, TIRES, STUMP } from './props.js?v=3';
+import { relS, idxAt } from './trackgeo.js?v=3';
+import { t } from './lang.js?v=3';
+import { css } from './pix.js?v=3';
 
 let worker = null, genCounter = 0, current = null;
 function onMsg(e) {
@@ -26,7 +27,7 @@ export class World {
   load() {
     return new Promise((resolve, reject) => {
       if (!worker) {
-        worker = new Worker(new URL('./world-worker.js?v=2', import.meta.url), { type: 'module' });
+        worker = new Worker(new URL('./world-worker.js?v=3', import.meta.url), { type: 'module' });
         worker.onmessage = onMsg;
       }
       worker.onerror = (e) => reject(e);
@@ -169,7 +170,7 @@ export class World {
     // startportal och läktare
     const hw = T.HW[0];
     const lx = T.X[0] + T.NX[0] * (hw + 6), ly = T.Y[0] + T.NY[0] * (hw + 6), rx = T.X[0] - T.NX[0] * (hw + 6), ry = T.Y[0] - T.NY[0] * (hw + 6);
-    this._addProp({ x: T.X[0], y: T.Y[0], z: T.Z[0], spr: gantrySprite(lx, ly, rx, ry, T.Z[0], 'KURVKUNGEN  START  MÅL'), r: 0, kind: 'portal' });
+    this._addProp({ x: T.X[0], y: T.Y[0], z: T.Z[0], spr: gantrySprite(lx, ly, rx, ry, T.Z[0], t('KURVKUNGEN  START  MÅL')), r: 0, kind: 'portal' });
     this._addProp({ x: lx, y: ly, z: T.Z[0], spr: null, r: 2.5, kind: 'stolpe' });
     this._addProp({ x: rx, y: ry, z: T.Z[0], spr: null, r: 2.5, kind: 'stolpe' });
     const far = T.NX[0] + T.NY[0] < 0 ? 1 : -1; // vänster (+d) ligger bortåt?

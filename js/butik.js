@@ -3,8 +3,8 @@
 // engångsköpen och passet går att återställa («ÅTERSTÄLL KÖP»). Guldpåsarna är förbrukningsköp och
 // bokförs per transaktions-id så att samma köp aldrig ger guld två gånger.
 // Webben har inga köp: där står «FINNS I APPEN». ?testkop=1 låtsas köpa (för testerna).
-import { save, persist } from './save.js?v=2';
-import { grantProduct, seasonIndex, P } from './prog.js?v=2';
+import { save, persist } from './save.js?v=3';
+import { grantProduct, seasonIndex, P } from './prog.js?v=3';
 
 const PFX = 'io.eightbitcat.kurvkungen.';
 export const PRODUCTS = {

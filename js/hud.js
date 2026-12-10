@@ -1,12 +1,16 @@
 // HUD i spelpixlar: placering, skademätare, varv, fart, vapen/nitro, pengar, minikarta och meddelanden.
-import { drawText, GRAD, panel, tw } from './text.js?v=2';
-import { isoX, isoY } from './iso.js?v=2';
-import { css } from './pix.js?v=2';
-import { FRONT, REAR } from './cars.js?v=2';
-import { input } from './input.js?v=2';
-import { COMPOUNDS, TEAMS } from './f1.js?v=2';
-import { relS, idxAt } from './trackgeo.js?v=2';
+import { drawText, GRAD, panel, tw } from './text.js?v=3';
+import { isoX, isoY } from './iso.js?v=3';
+import { css } from './pix.js?v=3';
+import { FRONT, REAR } from './cars.js?v=3';
+import { input } from './input.js?v=3';
+import { COMPOUNDS, TEAMS } from './f1.js?v=3';
+import { LANG } from './lang.js?v=3';
+import { relS, idxAt } from './trackgeo.js?v=3';
 
+// engelska: suffixet bredvid den stora siffran och kortare vapennamn i vapenrutan
+const enSuffix = (n) => (n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ['TH', 'ST', 'ND', 'RD'][n % 10] || 'TH');
+const hs = (s) => (LANG === 'sv' ? s : { KULSPRUTA: 'GUN', BAKRAKET: 'R-ROCKET' }[s] || s);
 export const ordinal = (n) => n + (n === 1 || n === 2 ? ':A' : ':E');
 export const fmtTime = (t) => { if (!(t >= 0)) return '-:--.--'; const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
 
@@ -57,7 +61,7 @@ export class Hud {
       if (R.mode !== 'time') {
         const n = car.place || 1;
         const w = drawText(ctx, String(n), 6, 6, { big: true, scale: 3, grad: n === 1 ? GRAD.gold : GRAD.white });
-        drawText(ctx, n === 1 || n === 2 ? ':A' : ':E', 8 + w, 6, { big: true, scale: 1, grad: GRAD.gold });
+        drawText(ctx, LANG === 'sv' ? (n === 1 || n === 2 ? ':A' : ':E') : enSuffix(n), 8 + w, 6, { big: true, scale: 1, grad: GRAD.gold });
         drawText(ctx, 'AV ' + R.cars.length, 8 + w, 16, { color: 0xd8d4e0 });
       }
       // skada
@@ -269,10 +273,10 @@ export class Hud {
     const PW = 118 + np * 7, x = Math.round(vw / 2 - PW / 2), y = vh - 20;
     panel(ctx, x, y, PW, 16);
     const f = FRONT[car.frontW], r = REAR[car.rearW];
-    drawText(ctx, f.short, x + 5, y + 6, { color: car.ammoF ? 0xffffff : 0x7a7488 });
+    drawText(ctx, hs(f.short), x + 5, y + 6, { color: car.ammoF ? 0xffffff : 0x7a7488 });
     drawText(ctx, f.energy ? Math.round(car.ammoF / car.maxF * 100) + '%' : String(car.ammoF), x + 60, y + 6, { color: 0xffe080, align: 'r' });
     ctx.fillStyle = 'rgba(242,194,28,0.4)'; ctx.fillRect(x + 64, y + 3, 1, 10);
-    drawText(ctx, r.short, x + 68, y + 6, { color: car.ammoR ? 0xffffff : 0x7a7488 });
+    drawText(ctx, hs(r.short), x + 68, y + 6, { color: car.ammoR ? 0xffffff : 0x7a7488 });
     drawText(ctx, String(car.ammoR), x + 104, y + 6, { color: 0xffe080, align: 'r' });
     ctx.fillStyle = 'rgba(242,194,28,0.4)'; ctx.fillRect(x + 108, y + 3, 1, 10);
     for (let k = 0; k < np; k++) {

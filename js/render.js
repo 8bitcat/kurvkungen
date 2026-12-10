@@ -1,10 +1,11 @@
 // Ritar loppet: terräng → markdekaler och skuggor → djupsorterade sprites → partiklar → mörker/ljus.
-import { isoX, isoY, SHX, SHY } from './iso.js?v=2';
-import { renderCar, renderShadow, burnt, palette, lookKey, ANGLES } from './carsprites.js?v=2';
-import { PICKUPS, MINE, BARREL } from './props.js?v=2';
-import { css } from './pix.js?v=2';
-import { COMPOUNDS, TEAMS } from './f1.js?v=2';
-import { pitOff, idxAt, relS } from './trackgeo.js?v=2';
+import { isoX, isoY, SHX, SHY } from './iso.js?v=3';
+import { renderCar, renderShadow, burnt, palette, lookKey, ANGLES } from './carsprites.js?v=3';
+import { PICKUPS, MINE, BARREL } from './props.js?v=3';
+import { css } from './pix.js?v=3';
+import { COMPOUNDS, TEAMS } from './f1.js?v=3';
+import { t } from './lang.js?v=3';
+import { pitOff, idxAt, relS } from './trackgeo.js?v=3';
 
 // ---------- spritebank för fordon (ritas vid behov, cachas) ----------
 const bank = new Map(), shadows = new Map();
@@ -165,7 +166,7 @@ function drawPitGuide(ctx, R, c, P, t) {
     if (((t * 3) | 0) % 2 === 0) {
       ctx.fillStyle = '#1a1426'; ctx.fillRect(sx - 18, sy - 44, 36, 15);
       ctx.fillStyle = '#ffd628'; ctx.fillRect(sx - 17, sy - 43, 34, 13);
-      ctx.fillStyle = '#1a1426'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText('DEPÅ', sx, sy - 33); ctx.textAlign = 'left';
+      ctx.fillStyle = '#1a1426'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText(t('DEPÅ'), sx, sy - 33); ctx.textAlign = 'left';
       ctx.fillStyle = '#ffd628'; for (let k = 0; k < 5; k++) ctx.fillRect(sx - 4 + k, sy - 28 + k, 9 - 2 * k, 1);
     }
   }

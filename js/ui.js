@@ -1,7 +1,7 @@
 // Menyer ritade i spelpixlar: lista med val, vänster/höger-värden, klick/tryck och tangentbord.
-import { drawText, GRAD, panel, tw } from './text.js?v=2';
-import { sfx } from './audio.js?v=2';
-import { input } from './input.js?v=2';
+import { drawText, GRAD, panel, tw } from './text.js?v=3';
+import { sfx } from './audio.js?v=3';
+import { input } from './input.js?v=3';
 
 export class Menu {
   constructor(title, items, opt = {}) {
