@@ -3,16 +3,16 @@
 
 export const TEAMS = [
   { id: 'tjur', name: 'Tjurkraft Racing', short: 'TJUR', c1: 0x1b2a5c, c2: 0xd8202a, c3: 0xffcc00, perf: 0.95, drivers: [['Viktor Brandt', 'BRA', 0.97], ['Jonah Pell', 'PEL', 0.8]] },
-  { id: 'stallone', name: 'Scuderia Stallone', short: 'STAL', c1: 0xdc1e1e, c2: 0x1c1a20, c3: 0xffd200, perf: 0.94, drivers: [['Marco Ferri', 'FER', 0.9], ['Theo Harte', 'HAR', 0.9]] },
-  { id: 'silver', name: 'Silverpilen', short: 'SILV', c1: 0xc0c4cc, c2: 0x18181e, c3: 0x00c8b0, perf: 0.97, drivers: [['Elliot Ruskin', 'RUS', 0.9], ['Nils Antell', 'ANT', 0.84]] },
-  { id: 'papaya', name: 'Papaya Racing', short: 'PAPA', c1: 0xff8000, c2: 0x1a1a1e, c3: 0x3ab0f0, perf: 0.96, drivers: [['Leo Norrby', 'NOR', 0.93], ['Owen Pierce', 'PIE', 0.92]] },
-  { id: 'grona', name: 'Grön Vinge', short: 'GRÖN', c1: 0x00594f, c2: 0x0c2a26, c3: 0xcedc00, perf: 0.84, drivers: [['Diego Alba', 'ALB', 0.88], ['Ludvig Strand', 'STR', 0.76]] },
-  { id: 'alpin', name: 'Alpinia', short: 'ALPI', c1: 0x0a72d2, c2: 0x0c1c3a, c3: 0xff5aa8, perf: 0.8, drivers: [['Hugo Gaspard', 'GAS', 0.84], ['Mateo Colán', 'COL', 0.78]] },
-  { id: 'wille', name: 'Wilhelm Racing', short: 'WILH', c1: 0x0a2a6e, c2: 0x0c1430, c3: 0x37bedd, perf: 0.86, drivers: [['Rafael Sainte', 'SAI', 0.88], ['Adam Albion', 'ALN', 0.85]] },
-  { id: 'kalv', name: 'Tjurkalvarna', short: 'KALV', c1: 0xf2f2f6, c2: 0x2b4bdc, c3: 0xd8202a, perf: 0.83, drivers: [['Liam Lawton', 'LAW', 0.8], ['Isak Hadar', 'HAD', 0.83]] },
-  { id: 'ringen', name: 'Fyrklövern', short: 'FYRK', c1: 0x8a8e96, c2: 0x18181c, c3: 0xe8002d, perf: 0.82, drivers: [['Felix Hultén', 'HUL', 0.84], ['Bruno Borto', 'BOR', 0.82]] },
-  { id: 'hasse', name: 'Hasse Motorsport', short: 'HASS', c1: 0xf0f0f2, c2: 0x1c1c22, c3: 0xd2232a, perf: 0.81, drivers: [['Emil Okon', 'OKO', 0.82], ['Olle Bergman', 'BER', 0.82]] },
-  { id: 'dynamo', name: 'Detroit Dynamo', short: 'DYNA', c1: 0x111114, c2: 0xf2f2f2, c3: 0xc9a24a, perf: 0.78, drivers: [['Rocco Reyes', 'REY', 0.84], ['Ville Botta', 'BOT', 0.82]] },
+  { id: 'stallone', name: 'Scuderia Stallone', short: 'STAL', c1: 0xdc1e1e, c2: 0x1c1a20, c3: 0xffd200, perf: 0.94, drivers: [['Marco Fenoglio', 'FEN', 0.9], ['Theo Kvist', 'KVI', 0.9]] },
+  { id: 'silver', name: 'Silverpilen', short: 'SILV', c1: 0xc0c4cc, c2: 0x18181e, c3: 0x00c8b0, perf: 0.97, drivers: [['Elliot Rask', 'RAS', 0.9], ['Nils Arvidsson', 'ARV', 0.84]] },
+  { id: 'papaya', name: 'Papaya Racing', short: 'PAPA', c1: 0xff8000, c2: 0x1a1a1e, c3: 0x3ab0f0, perf: 0.96, drivers: [['Leo Nyberg', 'NYB', 0.93], ['Owen Pike', 'PIK', 0.92]] },
+  { id: 'grona', name: 'Grön Vinge', short: 'GRÖN', c1: 0x00594f, c2: 0x0c2a26, c3: 0xcedc00, perf: 0.84, drivers: [['Diego Vidal', 'VID', 0.88], ['Ludvig Sandell', 'SAN', 0.76]] },
+  { id: 'alpin', name: 'Alpinia', short: 'ALPI', c1: 0x0a72d2, c2: 0x0c1c3a, c3: 0xff5aa8, perf: 0.8, drivers: [['Hugo Garnier', 'GAR', 0.84], ['Mateo Corrales', 'COR', 0.78]] },
+  { id: 'wille', name: 'Wilhelm Racing', short: 'WILH', c1: 0x0a2a6e, c2: 0x0c1430, c3: 0x37bedd, perf: 0.86, drivers: [['Rafael Silva', 'SIL', 0.88], ['Adam Lind', 'LND', 0.85]] },
+  { id: 'kalv', name: 'Tjurkalvarna', short: 'KALV', c1: 0xf2f2f6, c2: 0x2b4bdc, c3: 0xd8202a, perf: 0.83, drivers: [['Liam Wade', 'WAD', 0.8], ['Isak Holm', 'HOL', 0.83]] },
+  { id: 'ringen', name: 'Fyrklövern', short: 'FYRK', c1: 0x8a8e96, c2: 0x18181c, c3: 0xe8002d, perf: 0.82, drivers: [['Felix Vang', 'VAN', 0.84], ['Bruno Bassi', 'BAS', 0.82]] },
+  { id: 'hasse', name: 'Hasse Motorsport', short: 'HASS', c1: 0xf0f0f2, c2: 0x1c1c22, c3: 0xd2232a, perf: 0.81, drivers: [['Emil Öberg', 'OBE', 0.82], ['Olle Dahl', 'DAH', 0.82]] },
+  { id: 'dynamo', name: 'Detroit Dynamo', short: 'DYNA', c1: 0x111114, c2: 0xf2f2f2, c3: 0xc9a24a, perf: 0.78, drivers: [['Rocco Reyes', 'REY', 0.84], ['Ville Tapper', 'TAP', 0.82]] },
 ];
 export const teamById = (id) => TEAMS.find((t) => t.id === id) || TEAMS[0];
 
