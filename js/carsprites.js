@@ -1,8 +1,8 @@
 // Fordonen som små 3D-modeller (fasade lådor, cylindrar, ellipsoider) som strålföljs till pixelsprites
 // i 64 vinklar – samma ljus som terrängen, tonband i rampen, bläckkant mellan delar och sel-out-kontur.
 // Lokala axlar: x framåt, y höger, z upp. 1 enhet = 1 världsenhet (personbilen är ~20 lång).
-import { Pix, mix, mul, ramp, shade, hash } from './pix.js?v=5';
-import { LX, LY, LZ } from './iso.js?v=5';
+import { Pix, mix, mul, ramp, shade, hash } from './pix.js?v=6';
+import { LX, LY, LZ } from './iso.js?v=6';
 
 export const ANGLES = 64;
 

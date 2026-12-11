@@ -1,5 +1,5 @@
 // Ljud med WebAudio: surrande chipmotor med växlar, däckskrik, effekter och chiptune-musik.
-let ac = null, master, sfxBus, musicBus, noiseBuf = null;
+let ac = null, master, sfxBus, musicBus, leadBus, echo, noiseBuf = null;
 export const audio = { music: true, sfx: true, ready: false };
 
 // iPhone: Web Audio följer annars ljudlöst-knappen, och då hörs ingenting alls (samma lösning som Jupiter Incident).
@@ -19,6 +19,10 @@ function ljudlage() {
 }
 // iOS vill att ljudet startas inne i själva trycket, inte senare i spelloopen – första trycket var som helst räcker
 for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, () => initAudio(), true);
+// Starta direkt när spelet öppnas: i appen tillåter webbvyn ljud utan tryck (Capacitor sätter
+// mediaTypesRequiringUserActionForPlayback = []), så menymusiken kommer på en gång. I en webbläsare som
+// spärrar blir ljudet vilande tills första trycket väcker det (lyssnarna ovan).
+queueMicrotask(() => initAudio());
 
 export function initAudio() {
   ljudlage();
@@ -27,6 +31,11 @@ export function initAudio() {
   master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
   sfxBus = ac.createGain(); sfxBus.gain.value = audio.sfx ? 0.55 : 0; sfxBus.connect(master);
   musicBus = ac.createGain(); musicBus.gain.value = audio.music ? 0.2 : 0; musicBus.connect(master);
+  // melodin får ett eko (en punkterad åttondel bakåt, sätts per låt) – rymd utan att grumla
+  leadBus = ac.createGain(); leadBus.connect(musicBus);
+  echo = ac.createDelay(1); const fb = ac.createGain(), wet = ac.createGain();
+  fb.gain.value = 0.3; wet.gain.value = 0.32;
+  leadBus.connect(echo); echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(musicBus);
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -45,8 +54,22 @@ function noise(t, dur, { f = 2000, q = 1, type = 'bandpass', g = 0.4, f2 = null,
   s.connect(fl); fl.connect(gn); gn.connect(bus);
   s.start(t, Math.random()); s.stop(t + dur + 0.05);
 }
-function tone(t, dur, f, { type = 'square', g = 0.2, f2 = null, bus = sfxBus, attack = 0.005 } = {}) {
-  const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+// pulsvåg med valfri pulsbredd (0.125 / 0.25 / 0.5) som i gamla tiders ljudchip
+const pulses = {};
+function pulse(d) {
+  if (pulses[d]) return pulses[d];
+  const N = 48, re = new Float32Array(N), im = new Float32Array(N);
+  for (let n = 1; n < N; n++) re[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * d);
+  return (pulses[d] = ac.createPeriodicWave(re, im));
+}
+function tone(t, dur, f, { type = 'square', g = 0.2, f2 = null, bus = sfxBus, attack = 0.005, duty = 0, vib = 0 } = {}) {
+  const o = ac.createOscillator(); if (duty) o.setPeriodicWave(pulse(duty)); else o.type = type; o.frequency.setValueAtTime(f, t);
+  if (vib && dur > 0.22) {
+    // vibrato som kommer in en bit in i den långa tonen
+    const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 6.2;
+    lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + 0.12); lg.gain.linearRampToValueAtTime(f * vib, t + 0.26);
+    l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.05);
+  }
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
   const gn = ac.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(g, t + attack); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(gn); gn.connect(bus); o.start(t); o.stop(t + dur + 0.02);
@@ -150,43 +173,55 @@ const NOTE = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
 const freq = (n) => { const m = /^([A-G])(#?)(\d)$/.exec(n); return 440 * 2 ** ((NOTE[m[1]] + (m[2] ? 1 : 0) + (+m[3] - 4) * 12) / 12); };
 const bars = (...b) => b.join(' ').split(/\s+/).filter(Boolean);
 const arp = (a, b, c, d, n = 4) => Array(n).fill(`${a} ${b} ${c} ${b}`).join(' ');
+// Kurvkungens egna låtar (2026-12-11): snabb arkad-chiptune – pulsvågslead med eko och vibrato, tunn 12,5 %-arpeggio,
+// galopperande trianglebas och brustrummor. Molltonarter med höjd sjunde ton (harmonisk moll) för det dramatiska.
+const gallop = (r) => { const lo = r, hi = r.replace(/\d$/, (o) => +o + 1); return `${lo} . ${lo} ${hi} ${lo} . ${lo} ${hi} ${lo} . ${lo} ${hi} ${lo} . ${hi} ${lo}`; };
+const octs = (r) => { const hi = r.replace(/\d$/, (o) => +o + 1); return Array(8).fill(`${r} ${hi}`).join(' '); };
+const CH = {
+  Em: ['E4', 'G4', 'B4'], C: ['C4', 'E4', 'G4'], D: ['D4', 'F#4', 'A4'], B: ['B3', 'D#4', 'F#4'], Am: ['A3', 'C4', 'E4'], G: ['G4', 'B4', 'D5'],
+  Dm: ['D4', 'F4', 'A4'], Bb: ['A#3', 'D4', 'F4'], A: ['A3', 'C#4', 'E4'], Gm: ['G3', 'A#3', 'D4'], F: ['F3', 'A3', 'C4'],
+  Cm: ['C4', 'D#4', 'G4'], Ab: ['G#3', 'C4', 'D#4'], G3: ['G3', 'B3', 'D4'], Fm: ['F3', 'G#3', 'C4'],
+};
+const arps = (...ch) => bars(...ch.map((c) => arp(...CH[c])));
 const SONGS = {
+  // «Kurvkungen Turbo» – E-moll, 168 slag
   race: {
-    bpm: 152,
+    bpm: 168, duty: 0.25,
     lead: bars(
-      'E5 - - - A5 - - - B5 - C6 - B5 - A5 -', 'C6 - - - A5 - - - F5 - A5 - C6 - - -', 'G5 - - - E5 - - - C5 - E5 - G5 - - -', 'D6 - - - B5 - - - G5 - A5 - B5 - D6 -',
-      'A5 - C6 - E6 - - - D6 - C6 - B5 - A5 -', 'A5 - - - C6 - - - F6 - E6 - C6 - - -', 'E6 - D6 - C6 - - - G5 - - - C6 - - -', 'B5 - - - D6 - - - G6 - - - - - . .',
+      'B4 - E5 - G5 - B5 - - - A5 G5 F#5 - G5 -', 'E5 - - - - - G5 - C6 - B5 - G5 - E5 -', 'F#5 - A5 - D6 - - - C6 - A5 - F#5 - D5 -', 'D#5 - F#5 - B5 - - - A5 - F#5 - D#5 - B4 -',
+      'B4 - E5 - G5 - B5 - - - A5 G5 F#5 - G5 -', 'E5 - - - - - G5 - C6 - D6 - E6 - - -', 'C6 - B5 - A5 - E5 - A5 - B5 - C6 - E6 -', 'D#6 - - - B5 - - - F#5 - A5 - B5 - - .',
+      'G5 - . G5 . G5 A5 - G5 - E5 - . . C5 -', 'A5 - . A5 . A5 B5 - A5 - F#5 - . . D5 -', 'B5 - . B5 . B5 C6 - D6 - - - B5 - G5 -', 'D#6 - - - C6 - B5 - A5 - G5 - F#5 - D#5 -',
+      'E5 - G5 - C6 - E6 - D6 - C6 - B5 - C6 -', 'D6 - - - A5 - F#5 - A5 - D6 - F#6 - - -', 'E6 - D#6 E6 B5 - G5 - E5 - G5 - B5 - E6 -', 'D#6 - - - - - - - F#6 - - - - - . .',
     ),
-    arp: bars(arp('A4', 'C5', 'E5'), arp('F4', 'A4', 'C5'), arp('C5', 'E5', 'G5'), arp('G4', 'B4', 'D5'), arp('A4', 'C5', 'E5'), arp('F4', 'A4', 'C5'), arp('C5', 'E5', 'G5'), arp('G4', 'B4', 'D5')),
-    bass: bars(...['A2 - A3 - A2 - A3 - A2 - A3 - G2 - A2 -', 'F2 - F3 - F2 - F3 - F2 - F3 - E2 - F2 -', 'C3 - C4 - C3 - C4 - C3 - C4 - B2 - C3 -', 'G2 - G3 - G2 - G3 - G2 - G3 - A2 - B2 -'], ...['A2 - A3 - A2 - A3 - A2 - A3 - G2 - A2 -', 'F2 - F3 - F2 - F3 - F2 - F3 - E2 - F2 -', 'C3 - C4 - C3 - C4 - C3 - C4 - B2 - C3 -', 'G2 - G3 - G2 - G3 - G2 - G3 - A2 - B2 -']),
-    drum: bars(...Array(8).fill('K . H . S . H . K . H K S . H H')),
+    arp: arps('Em', 'C', 'D', 'B', 'Em', 'C', 'Am', 'B', 'C', 'D', 'G', 'B', 'C', 'D', 'Em', 'B'),
+    bass: bars(...['E2', 'C2', 'D2', 'B1', 'E2', 'C2', 'A1', 'B1', 'C2', 'D2', 'G2', 'B1', 'C2', 'D2', 'E2', 'B1'].map(gallop)),
+    drum: bars(...Array(7).fill('K . H K S . H . K . H K S . H H'), 'K . H K S . H . K . S . S S S S', ...Array(7).fill('K . H . S . H . K K H . S . H S'), 'S . S . S S S . K . S S S S S S'),
   },
-  // Nattpatrull – egen låt i 80-talsstil: studsigt synthlead, slap-oktavbas, trummaskin
+  // «Nattpatrull» – C-moll, 160 slag, mörkare
   nattpatrull: {
-    bpm: 112,
+    bpm: 160, duty: 0.125,
     lead: bars(
-      'D5 - . D5 F5 - G5 - . . A5 - G5 F5 - .', 'D5 - . . . . C5 - D5 - . . . . . .', 'D5 - . D5 F5 - G5 - . . C6 - A5 G5 - .', 'A5 - G5 - F5 - E5 - . . D5 - . . . .',
-      'F5 - F5 - . F5 G5 - A5 - . . G5 - F5 -', 'E5 - . . C5 - . . E5 - F5 - G5 - . .', 'A5 - A5 - . A5 A#5 - A5 - . . G5 - F5 -', 'E5 - . . A4 - C#5 - E5 - . . . . . .',
+      'G5 - - - D#5 - C5 - D#5 - G5 - C6 - B5 -', 'C6 - - - G#5 - - - D#5 - G#5 - C6 - D#6 -', 'D6 - - - A#5 - F5 - A#5 - D6 - F6 - D6 -', 'B5 - - - - - G5 - D6 - - - B5 - G5 -',
+      'G5 - - - D#5 - C5 - D#5 - G5 - C6 - B5 -', 'C6 - - - D#6 - - - G#6 - G6 - F6 - D#6 -', 'F6 - D#6 - C6 - G#5 - F5 - G#5 - C6 - F6 -', 'D6 - - - B5 - - - G5 - - - . . . .',
+      'D#5 - . D#5 G#5 - C6 - . . G#5 - D#5 - C5 -', 'F5 - . F5 A#5 - D6 - . . A#5 - F5 - D5 -', 'G5 - G5 - D#6 - D6 - C6 - - - G5 - - -', 'C6 - D6 - D#6 - F6 - G6 - - - D#6 - C6 -',
+      'C6 - - - G#5 - C6 - D#6 - - - C6 - G#5 -', 'D6 - - - A#5 - D6 - F6 - - - D6 - A#5 -', 'B5 - C6 - D6 - B5 - G5 - A5 - B5 - D6 -', 'G6 - - - - - - - F6 - D6 - B5 - . .',
     ),
-    arp: bars(
-      '. . F4 . . . A4 . . . F4 . . . A4 .', '. . F4 . . . A4 . . . F4 . . . A4 .', '. . D4 . . . F4 . . . D4 . . . F4 .', '. . E4 . . . G4 . . . E4 . . . G4 .',
-      '. . D4 . . . F4 . . . D4 . . . F4 .', '. . E4 . . . G4 . . . E4 . . . G4 .', '. . C#4 . . . E4 . . . C#4 . . . E4 .', '. . C#4 . . . E4 . . . A4 . . . E4 .',
-    ),
-    bass: bars(
-      'D2 . D3 D2 . . D3 . D2 . . D2 D3 . C3 .', 'D2 . D3 D2 . . D3 . D2 . . D2 D3 . F2 .', 'A#1 . A#2 A#1 . . A#2 . A#1 . . A#1 A#2 . A2 .', 'C2 . C3 C2 . . C3 . C2 . . C2 C3 . D3 .',
-      'A#1 . A#2 A#1 . . A#2 . A#1 . . A#1 A#2 . A2 .', 'C2 . C3 C2 . . C3 . C2 . . C2 C3 . E2 .', 'A1 . A2 A1 . . A2 . A1 . . A1 A2 . G2 .', 'A1 . A2 A1 . . A2 . A1 . . C#2 E2 . G2 .',
-    ),
-    drum: bars(...Array(8).fill('K . H . S . H K . K H . S . H H')),
+    arp: arps('Cm', 'Ab', 'Bb', 'G3', 'Cm', 'Ab', 'Fm', 'G3', 'Ab', 'Bb', 'Cm', 'Cm', 'Ab', 'Bb', 'G3', 'G3'),
+    bass: bars(...['C2', 'G#1', 'A#1', 'G1', 'C2', 'G#1', 'F1', 'G1', 'G#1', 'A#1', 'C2', 'C2', 'G#1', 'A#1', 'G1', 'G1'].map(gallop)),
+    drum: bars(...Array(7).fill('K . H . S . H K . K H . S . H H'), 'K . S . K . S . S S S . S S S S', ...Array(7).fill('K . K . S . H K K . K . S . H S'), 'S S S S K . S S S S K . S S S S'),
   },
+  // «Garaget» – D-moll, 140 slag, menymusik
   menu: {
-    bpm: 116,
+    bpm: 140, duty: 0.25,
     lead: bars(
-      'A4 - - - C5 - E5 - - - D5 - C5 - - -', 'F4 - - - A4 - C5 - - - A4 - - - - -', 'G4 - - - C5 - E5 - - - G5 - E5 - - -', 'D5 - - - B4 - - - G4 - - - - - - -',
-      'A4 - - - C5 - E5 - A5 - - - G5 - E5 -', 'F5 - - - E5 - C5 - - - A4 - - - - -', 'E5 - - - G5 - - - C6 - - - B5 - G5 -', 'B5 - - - - - - - - - - - . . . .',
+      'D5 - - - A4 - D5 - F5 - - - E5 - D5 -', 'D5 - - - F5 - - - A#5 - - - A5 - F5 -', 'G5 - - - E5 - C5 - E5 - G5 - C6 - - -', 'C#6 - - - A5 - - - E5 - - - C#5 - E5 -',
+      'D5 - - - A4 - D5 - F5 - - - E5 - D5 -', 'D5 - F5 - A#5 - D6 - - - C6 - A#5 - A5 -', 'G5 - - - A#5 - - - D6 - C6 - A#5 - G5 -', 'A5 - - - C#6 - - - E6 - - - . . . .',
+      'F5 - . F5 A5 - C6 - . . A5 - F5 - C5 -', 'E5 - . E5 G5 - C6 - . . G5 - E5 - C5 -', 'F5 - . F5 A5 - D6 - . . F6 - E6 - D6 -', 'D6 - - - C6 - A#5 - A5 - G5 - F5 - - -',
+      'G5 - A#5 - D6 - G6 - F6 - D6 - A#5 - G5 -', 'A5 - C#6 - E6 - A6 - G6 - E6 - C#6 - A5 -', 'D6 - - - F6 - - - E6 - D6 - C#6 - D6 -', 'E6 - - - - - - - C#6 - - - A5 - . .',
     ),
-    arp: bars(arp('A3', 'C4', 'E4'), arp('F3', 'A3', 'C4'), arp('C4', 'E4', 'G4'), arp('G3', 'B3', 'D4'), arp('A3', 'C4', 'E4'), arp('F3', 'A3', 'C4'), arp('C4', 'E4', 'G4'), arp('G3', 'B3', 'D4')),
-    bass: bars(...Array(2).fill(['A2 - - - - - - - A2 - - - E2 - - -', 'F2 - - - - - - - F2 - - - C2 - - -', 'C2 - - - - - - - C3 - - - G2 - - -', 'G2 - - - - - - - G2 - - - D2 - - -']).flat()),
-    drum: bars(...Array(8).fill('K . . . H . . . K . K . H . . .')),
+    arp: arps('Dm', 'Bb', 'C', 'A', 'Dm', 'Bb', 'Gm', 'A', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A', 'Dm', 'A'),
+    bass: bars(...['D2', 'A#1', 'C2', 'A1', 'D2', 'A#1', 'G1', 'A1', 'F2', 'C2', 'D2', 'A#1', 'G1', 'A1', 'D2', 'A1'].map(octs)),
+    drum: bars(...Array(7).fill('K . H . S . H . K . H K S . H .'), 'K . H . S . H . K . S . S S S S', ...Array(7).fill('K . H K S . H . K . H K S . H H'), 'K . S . K . S . S S S . S S S S'),
   },
 };
 function events(seq) {
@@ -206,7 +241,8 @@ export function startMusic(name) {
   if (song && song.name === name) return;
   stopMusic(); pendingSong = name;
   const S = SONGS[name];
-  song = { name, bpm: S.bpm, len: S.lead.length, lead: events(S.lead), arp: events(S.arp), bass: events(S.bass), drum: S.drum };
+  song = { name, bpm: S.bpm, duty: S.duty || 0.25, len: S.lead.length, lead: events(S.lead), arp: events(S.arp), bass: events(S.bass), drum: S.drum };
+  echo.delayTime.setValueAtTime((60 / S.bpm / 4) * 3, ac.currentTime);
   step = 0; nextT = ac.currentTime + 0.08;
   timer = setInterval(sched, 25);
 }
@@ -216,8 +252,8 @@ function sched() {
   const dt = 60 / song.bpm / 4;
   while (nextT < ac.currentTime + 0.15) {
     const t = nextT, i = step % song.len;
-    const L = song.lead[i]; if (L) tone(t, L.len * dt * 0.95, freq(L.n), { g: 0.16, bus: musicBus, attack: 0.01 });
-    const A = song.arp[i]; if (A) tone(t, dt * 0.8, freq(A.n), { g: 0.05, bus: musicBus });
+    const L = song.lead[i]; if (L) tone(t, L.len * dt * 0.92, freq(L.n), { g: 0.15, bus: leadBus, attack: 0.006, duty: song.duty, vib: 0.012 });
+    const A = song.arp[i]; if (A) tone(t, dt * 0.7, freq(A.n), { g: 0.06, bus: musicBus, duty: 0.125 });
     const B = song.bass[i]; if (B) tone(t, B.len * dt * 0.9, freq(B.n), { type: 'triangle', g: 0.42, bus: musicBus });
     const D = song.drum[i];
     if (D === 'K') tone(t, 0.14, 150, { type: 'sine', g: 0.7, f2: 40, bus: musicBus });

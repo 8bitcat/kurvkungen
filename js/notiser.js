@@ -4,11 +4,11 @@
 // tas emot vad ett tryck på notisen ska öppna.
 // Regler: högst 2 lokala per dag, inga 21–08, lov frågas efter första vunna loppet, varje slag kan stängas av,
 // efter 14 dagar utan att appen öppnats kommer inget mer.
-import { save, persist } from './save.js?v=5';
-import { P, DAILY, GPS, gpById, carState, carGP, seasonEnds, passState } from './prog.js?v=5';
-import { CARS } from './cars.js?v=5';
-import { LANG, t } from './lang.js?v=5';
-import { pushToken } from './vanner.js?v=5';
+import { save, persist } from './save.js?v=6';
+import { P, DAILY, GPS, gpById, carState, carGP, seasonEnds, passState } from './prog.js?v=6';
+import { CARS } from './cars.js?v=6';
+import { LANG, t } from './lang.js?v=6';
+import { pushToken } from './vanner.js?v=6';
 
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
 const LN = () => plugins().LocalNotifications || null;

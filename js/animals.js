@@ -1,10 +1,10 @@
 // Djur som går över vägen. Små plattas till (blod på asfalten), mellanstora flyger iväg,
 // stora (älg, ko, ren, björn, kamel) är en riktig krock – bilen studsar och djuret kastas.
 // Djuren är små 3D-modeller (ellipsoider/cylindrar) som strålföljs till sprites i 8 vinklar.
-import { renderParts, ell, cyl, burnt } from './carsprites.js?v=5';
-import { hash, mul } from './pix.js?v=5';
-import { nearest, idxAt } from './trackgeo.js?v=5';
-import { MAT } from './world-gen.js?v=5';
+import { renderParts, ell, cyl, burnt } from './carsprites.js?v=6';
+import { hash, mul } from './pix.js?v=6';
+import { nearest, idxAt } from './trackgeo.js?v=6';
+import { MAT } from './world-gen.js?v=6';
 
 const C = (x, y, z, r, h, col) => cyl(x, y, z, r, h, col, 2); // lodrät cylinder (ben)
 const legs = (xf, xr, yw, h, r, col, sw) => [

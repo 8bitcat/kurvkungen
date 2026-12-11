@@ -1,13 +1,13 @@
 // Världen i huvudtråden: tar emot höjdkarta och rutor från arbetaren, svarar på markfrågor,
 // placerar rekvisita (träd, koner, däck, räcken, portal, läktare) och ritar terrängen.
-import { TRACKS, THEMES } from './tracks.js?v=5';
-import { buildTrack, nearest } from './trackgeo.js?v=5';
-import { TS, isoX, isoY } from './iso.js?v=5';
-import { MAT, DECK } from './world-gen.js?v=5';
-import { treeSprite, TREE_RADIUS, railSprite, gantrySprite, standSprite, wallSprite, CONE, TIRES, STUMP } from './props.js?v=5';
-import { relS, idxAt } from './trackgeo.js?v=5';
-import { t } from './lang.js?v=5';
-import { css } from './pix.js?v=5';
+import { TRACKS, THEMES } from './tracks.js?v=6';
+import { buildTrack, nearest } from './trackgeo.js?v=6';
+import { TS, isoX, isoY } from './iso.js?v=6';
+import { MAT, DECK } from './world-gen.js?v=6';
+import { treeSprite, TREE_RADIUS, railSprite, gantrySprite, standSprite, wallSprite, CONE, TIRES, STUMP } from './props.js?v=6';
+import { relS, idxAt } from './trackgeo.js?v=6';
+import { t } from './lang.js?v=6';
+import { css } from './pix.js?v=6';
 
 let worker = null, genCounter = 0, current = null;
 function onMsg(e) {
@@ -27,7 +27,7 @@ export class World {
   load() {
     return new Promise((resolve, reject) => {
       if (!worker) {
-        worker = new Worker(new URL('./world-worker.js?v=5', import.meta.url), { type: 'module' });
+        worker = new Worker(new URL('./world-worker.js?v=6', import.meta.url), { type: 'module' });
         worker.onmessage = onMsg;
       }
       worker.onerror = (e) => reject(e);

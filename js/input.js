@@ -5,7 +5,11 @@ const MAP_ACT = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   Enter: 'ok', Space: 'ok', NumpadEnter: 'ok', Escape: 'back', Backspace: 'back', KeyP: 'pause', KeyM: 'music', KeyR: 'reset', KeyT: 'horn', KeyH: 'horn', KeyB: 'box', Digit1: 'tyre1', Digit2: 'tyre2', Digit3: 'tyre3', Numpad1: 'tyre1', Numpad2: 'tyre2', Numpad3: 'tyre3',
 };
-export const input = { touch: false, autoGas: false, pointer: null, press: null, lastDevice: 'kb' };
+// pek: 'dra' = håll fingret var som helst för gas, dra i sidled för att styra, släpp för att bromsa;
+// 'knappar' = styrknappar + gas/broms (autoGas = bilen gasar själv)
+export const input = { touch: false, touchMode: 'dra', autoGas: false, pointer: null, press: null, lastDevice: 'kb' };
+// dra-styrningen: hur långt (spelpixlar) fingret dras för fullt rattutslag
+export const DRAG_R = 22;
 
 addEventListener('keydown', (e) => {
   if (e.repeat) { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); return; }
@@ -43,7 +47,7 @@ function onTouch(e) {
     } else if (e.type === 'touchmove') {
       const o = touches.get(t.identifier);
       if (o) {
-        o.x = x; o.y = y; const b = hitButton(x, y); if (b && !TAP.has(b) && !TAP.has(o.b)) o.b = b;
+        o.x = x; o.y = y; const b = hitButton(x, y); if (b && !TAP.has(b) && !TAP.has(o.b) && (o.b || input.touchMode !== 'dra')) o.b = b; // dra-fingret glider inte in i knapparna
         if (!o.b) {
           if (!o.drag && Math.hypot(x - o.x0, y - o.y0) > 5) { o.drag = true; input.press = null; }
           if (o.drag && y !== o.ly) { actions.push({ drag: y - o.ly }); o.ly = y; }
@@ -98,7 +102,7 @@ let padState = null, padT = -1;
 function pollPadOnce() { const t = performance.now(); if (t - padT > 8) { padState = pollPad(); padT = t; } }
 
 // Körkommandon för spelarens bil
-export function driveInput(inp) {
+export function driveInput(inp, car = null) {
   pollPadOnce();
   const k = (c) => keys.has(c);
   let steer = (k('ArrowLeft') || k('KeyA') ? -1 : 0) + (k('ArrowRight') || k('KeyD') ? 1 : 0);
@@ -109,7 +113,26 @@ export function driveInput(inp) {
     gas = Math.max(gas, padState.gas); brake = Math.max(brake, padState.brake);
     fire ||= padState.fire; rear ||= padState.rear; nitro ||= padState.nitro;
   }
-  if (input.touch) {
+  if (input.touch && input.touchMode === 'dra') {
+    // första fingret som inte är på en knapp styr; ankaret följer med när man drar förbi fullt utslag
+    let any = false, drive = null;
+    for (const t of touches.values()) {
+      if (t.b === 'pause' || t.b === 'box' || t.b === 'tyre') continue;
+      any = true;
+      if (t.b === 'fire') fire = true; else if (t.b === 'rear') rear = true; else if (t.b === 'nitro') nitro = true;
+      else if (!t.b && !drive) drive = t;
+    }
+    if (drive) {
+      if (drive.ax == null) drive.ax = drive.x0;
+      let dx = drive.x - drive.ax;
+      if (Math.abs(dx) > DRAG_R) { drive.ax = drive.x - Math.sign(dx) * DRAG_R; dx = Math.sign(dx) * DRAG_R; }
+      const v = dx / DRAG_R;
+      steer = steer || (Math.abs(v) < 0.1 ? 0 : v);
+    }
+    if (any) gas = 1;
+    // släppt = broms, men bara i fart framåt (bromsen backar annars bilen i stillastående)
+    else if (!car || car.vf > 12) brake = Math.max(brake, 0.75);
+  } else if (input.touch) {
     let tl = false, tr = false, tb = false;
     for (const t of touches.values()) {
       if (t.b === 'left') tl = true; else if (t.b === 'right') tr = true; else if (t.b === 'brake') tb = true;
@@ -123,3 +146,5 @@ export function driveInput(inp) {
   inp.fire = fire; inp.rear = rear; inp.nitro = nitro;
 }
 export function heldTouches() { return touches; }
+// fingret som styr i dra-läget (för att rita ratt-indikatorn)
+export function driveTouch() { for (const t of touches.values()) if (!t.b) return t; return null; }

@@ -1,15 +1,17 @@
 // Menyer ritade i spelpixlar: lista med val, vänster/höger-värden, klick/tryck och tangentbord.
 // Rader som stora knappar (pekvänliga), tillbaka-knapp i rubriken, reglage för PÅ/AV,
 // pilknappar för val, pil för undermenyer och rullning när listan inte får plats.
-import { drawText, GRAD, tw } from './text.js?v=5';
-import { sfx } from './audio.js?v=5';
-import { input } from './input.js?v=5';
-import { card, rrect, btn, icon, toggle, ptr, inR, focusRing } from './gui.js?v=5';
+import { drawText, GRAD, tw } from './text.js?v=6';
+import { sfx } from './audio.js?v=6';
+import { input } from './input.js?v=6';
+import { card, rrect, btn, icon, iconSize, toggle, ptr, inR, focusRing } from './gui.js?v=6';
 
 const BACK_LABELS = new Set(['TILLBAKA', 'KLAR']);
 // huvudknappar (grön, centrerad text) och farliga val (röd text)
 const PRIMARY = new Set(['KÖR!', 'HÄMTA', 'STARTA LOPPET!', 'STARTA SÄSONGEN', 'FORTSÄTT SÄSONGEN']);
 const DANGER = new Set(['NOLLSTÄLL SPELET', 'AVSLUTA LOPPET', 'LÄMNA LOPPET', 'TA BORT VÄN', 'STÄNG RUMMET', 'LÄMNA RUMMET', 'AVBRYT GP:T']);
+// «kör»-valen: flyttas ur listan till en stor grön knapp i menyns fot, bredvid en röd TILLBAKA
+const GO = new Set(['KÖR!', 'TILL KVALET!', 'HÄMTA', 'STARTA LOPPET!', 'STARTA SÄSONGEN']);
 const ON = new Set(['PÅ']), OFF = new Set(['AV']);
 
 export class Menu {
@@ -25,6 +27,8 @@ export class Menu {
       if (DANGER.has(it.label)) it.danger = true;
     }
     this.backItem = items.find((it) => it.isBack) || null;
+    this.goItem = items.find((it) => GO.has(it.label) && !it.left && !it.right && it.primary !== false) || null;
+    if (this.goItem) this.goItem.go = true;
     this.fix();
   }
   get backFn() { return this.backItem ? this.backItem.ok : this.opt.back || null; }
@@ -72,36 +76,64 @@ export class Menu {
       if (this.opt.back && this.opt.tapOutsideBack) this.opt.back();
     }
   }
+  // menyns fot: röd TILLBAKA (pil) till vänster, grön KÖR (spela-ikon) till höger – stora tryckytor
+  drawFoot(ctx, t, X, fy, W, fh, back, go) {
+    const press = ptr(input.press), pp = ptr(input.pointer);
+    const gap = 4, inner = W - 8;
+    const bw = back && go ? Math.round(inner * 0.38) : back ? Math.round(inner * 0.5) : 0;
+    const one = (r, style, ic, label, sub, focus) => {
+      const pr = inR(press, r), dy = pr ? 1 : 0;
+      btn(ctx, r, style, { pressed: pr, focus, t });
+      const big = tw(label, { big: true }) + 14 < r.w;
+      const iw = iconSize(ic)[0], lw = big ? tw(label, { big: true }) : tw(label), cw = iw + 5 + lw;
+      const cx = Math.round(r.x + r.w / 2 - cw / 2);
+      const ty = r.y + Math.round((r.h - (sub ? 16 : big ? 7 : 5)) / 2) + dy;
+      icon(ctx, ic, cx, ty + (big ? 1 : 0), 1, '#ffffff');
+      drawText(ctx, label, cx + iw + 5, ty, big ? { big: true, grad: GRAD.white } : { color: 0xffffff });
+      if (sub) drawText(ctx, sub, r.x + r.w / 2, ty + 11, { color: style === 'green' ? 0xd8ffc8 : 0xffd8d0, align: 'c' });
+    };
+    if (back) {
+      const r = { x: X + 4, y: fy, w: bw, h: fh };
+      const lab = this.backItem ? this.backItem.label : 'TILLBAKA';
+      one(r, 'red', lab === 'KLAR' ? 'check' : 'back', lab, null, false);
+      this.hits.push({ ...r, kind: 'back' });
+    }
+    if (go) {
+      const i = this.items.indexOf(go), dis = go.dis && go.dis();
+      const r = { x: X + 4 + (bw ? bw + gap : 0), y: fy, w: inner - (bw ? bw + gap : 0), h: fh };
+      if (!input.touch && pp && inR(pp, r) && this.lastP && (pp[0] !== this.lastP[0] || pp[1] !== this.lastP[1]) && !dis) this.sel = i;
+      const sub = go.value ? String(go.value()) : '';
+      one(r, dis ? 'dark' : 'green', 'play', go.label, sub && fh >= 22 ? sub : null, this.sel === i && input.lastDevice !== 'touch');
+      this.hits.push({ ...r, i, kind: 'row' });
+    }
+  }
   // y < 0 = avstånd från nederkanten; top = lägsta y (under topplisten)
   draw(ctx, vw, vh, t, x = null, y = null, w = null, top = 6) {
     const o = this.opt;
     const W = w || o.w || 200;
-    const rows = this.items.filter((it) => !it.isBack);
+    const rows = this.items.filter((it) => !it.isBack && !it.go);
     const n = rows.length;
     let rowH = Math.max(o.rowH || 15, input.touch ? 20 : 15);
     const back = !!(this.title && this.backFn);
-    const headH = this.title ? 24 : 5;
-    const avail = vh - top - 6 - headH - 6;
-    if (n * rowH > avail) rowH = Math.max(input.touch ? 17 : 13, Math.floor(avail / n));
-    const vis = Math.max(1, Math.min(n, Math.floor(avail / rowH)));
+    const go = this.goItem;
+    const headH = this.title ? 21 : 5;
+    // foten: röd TILLBAKA och grön KÖR som stora knappar under listan
+    const footH = back || go ? (input.touch ? 26 : 22) + 4 : 0;
+    const avail = vh - top - 6 - headH - 6 - footH;
+    if (n && n * rowH > avail) rowH = Math.max(input.touch ? 17 : 13, Math.floor(avail / n));
+    const vis = n ? Math.max(1, Math.min(n, Math.floor(avail / rowH))) : 0;
     const scrolls = vis < n;
-    const H = headH + vis * rowH + 4;
+    const H = headH + vis * rowH + 4 + footH;
     const X = x ?? Math.round(vw / 2 - W / 2);
     let Y = y != null && y < 0 ? vh + y - H : y ?? Math.round(vh / 2 - H / 2 + (o.dy || 0));
     Y = Math.max(top, Math.min(Y, vh - H - 4));
     card(ctx, X, Y, W, H);
     this.hits = [];
     if (this.title) {
-      drawText(ctx, this.title, X + W / 2, Y + 8, { big: true, scale: 1, grad: GRAD.gold, align: 'c' });
+      drawText(ctx, this.title, X + W / 2, Y + 7, { big: true, scale: 1, grad: GRAD.gold, align: 'c' });
       ctx.fillStyle = 'rgba(242,194,28,0.35)'; ctx.fillRect(X + 6, Y + headH - 4, W - 12, 1);
-      if (back) {
-        const r = { x: X + 4, y: Y + 3, w: 22, h: 15 };
-        const pr = inR(ptr(input.press), r);
-        btn(ctx, r, 'dark', { pressed: pr });
-        icon(ctx, 'back', r.x + 6, r.y + 4 + (pr ? 1 : 0), 1);
-        this.hits.push({ ...r, x: r.x - 4, y: r.y - 3, w: r.w + 10, h: r.h + 6, kind: 'back' });
-      }
     }
+    if (footH) this.drawFoot(ctx, t, X, Y + H - footH, W, footH - 4, back, go);
     // rullning: håll det valda synligt, dra med fingret
     const selRow = rows.indexOf(this.items[this.sel]);
     if (scrolls) {

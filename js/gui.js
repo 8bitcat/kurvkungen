@@ -1,8 +1,8 @@
 // UI-kit i spelpixlar: kort, knappar, ikoner, reglage, valutapiller och ett rutnät med fokus
 // som styrs med pekskärm, mus, tangentbord och handkontroll.
-import { drawText, GRAD, tw } from './text.js?v=5';
-import { sfx } from './audio.js?v=5';
-import { input } from './input.js?v=5';
+import { drawText, GRAD, tw } from './text.js?v=6';
+import { sfx } from './audio.js?v=6';
+import { input } from './input.js?v=6';
 
 // Säker zon (notch, hemindikator) i logiska pixlar. ox = hur långt UI:t är förskjutet åt höger.
 export const SAFE = { l: 0, r: 0, t: 0, b: 0, ox: 0 };
@@ -47,6 +47,7 @@ const STYLE = {
   primary: { fill: '#c8262e', hi: '#ff6a52', lo: '#7a1218', text: GRAD.white },
   gold: { fill: '#d89a18', hi: '#ffe680', lo: '#7a4a08', text: GRAD.white },
   green: { fill: '#2f9a44', hi: '#8ef07a', lo: '#14501e', text: GRAD.white },
+  red: { fill: '#b3202a', hi: '#ff7a64', lo: '#5c0c12', text: GRAD.white },
   tile: { fill: '#2a2448', hi: '#4a4278', lo: '#15112a', text: GRAD.white },
   dark: { fill: '#1c1834', hi: '#3a3460', lo: '#0c0a18', text: GRAD.white },
 };

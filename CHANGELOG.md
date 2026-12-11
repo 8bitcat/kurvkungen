@@ -1,5 +1,12 @@
 # Ändringar
 
+## 0.9.0 – 2026-12-11
+- Ny pekstyrning: håll fingret var som helst på skärmen för att gasa, dra i sidled för att svänga och släpp för att bromsa (bilen backar inte av sig själv). SKJUT, NOS och BAK ligger kvar som knappar. De gamla knapparna finns under INSTÄLLNINGAR → PEKSTYRNING (DRA, KNAPPAR, AUTOGAS).
+- Menyerna har två stora knappar längst ner: röd TILLBAKA med pil och grön KÖR med spela-ikon (banan står under). De ligger inte längre i listan.
+- Ny musik: tre egna snabba arkadlåtar med pulsvågsmelodi, eko och galopperande bas – «Kurvkungen Turbo» i loppen, «Nattpatrull» på nattbanorna och «Garaget» i menyerna.
+- Musiken startar när spelet öppnas, utan att man behöver trycka först (i appen; webbläsare kan kräva ett första tryck).
+- Ny appikon: bilen i full fart under en guldkrona, med solfjäder, däckrök och kantsten.
+
 ## 0.8.1 – 2026-12-10
 - SPELA startar nästa Grand Prix-lopp direkt (eller fortsätter det som pågår). Resten av GP-kortet och «ALLA GP» öppnar listan med alla GP.
 - De tre första loppen visar hur man kör: en skylt överst, pulserande ringar runt knapparna och STYR vid pilarna (tangenterna på datorn).

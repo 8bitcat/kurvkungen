@@ -1,0 +1,37 @@
+// Dra-styrningen på pekskärm: håll = gas, dra i sidled = styr, släpp = broms (utan att backa).
+//   node tools/dratest.mjs [sv|en]   → tools/out/dra-*.png
+import { createRequire } from 'module';
+const require = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json');
+const { chromium } = require('playwright');
+const lang = process.argv[2] || 'sv';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load resource/.test(m.text())) errors.push(m.text()); if (m.text().startsWith('LANGMISS:')) errors.push(m.text()); });
+await page.goto(`http://localhost:8803/index.html?lang=${lang}&langmiss=1&safe=28`);
+await page.evaluate(() => localStorage.clear()); await page.reload();
+await page.waitForFunction(() => window.KK && window.KK.G.state === 'title', null, { timeout: 60000 });
+await page.waitForTimeout(800);
+const cdp = await page.context().newCDPSession(page);
+const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+const tap = async (x, y) => { await touch('touchStart', x, y); await touch('touchEnd'); await page.waitForTimeout(250); };
+await tap(300, 200); await page.waitForTimeout(300);
+await page.evaluate(() => { const K = window.KK; K.startRace({ track: 'sjoviken', laps: 3, mode: 'race', opponents: K.makeOpponents(K.CUPS[0], 3), prizeMul: 0 }); });
+await page.waitForFunction(() => window.KK.G.state === 'race' && window.KK.G.race.phase === 'race' && window.KK.G.race.raceTime > 0.5, null, { timeout: 90000 });
+const P = () => page.evaluate(() => { const p = window.KK.G.race.player; return { vf: Math.round(p.vf), gas: p.inp.gas, brake: p.inp.brake, steer: +p.inp.steer.toFixed(2) }; });
+console.log('innan tryck:', await P());
+await touch('touchStart', 300, 250); await page.waitForTimeout(2500);
+console.log('håller 2,5 s:', await P());
+await touch('touchMove', 330, 252); await page.waitForTimeout(150);
+console.log('drar 30 pt höger:', await P());
+await page.screenshot({ path: `tools/out/dra-${lang}-1-styr.png` });
+await touch('touchMove', 290, 252); await page.waitForTimeout(150);
+console.log('tillbaka 40 pt vänster:', await P());
+await touch('touchEnd'); await page.waitForTimeout(300);
+console.log('släppt 0,3 s:', await P());
+await page.waitForTimeout(3500);
+console.log('släppt 3,8 s (ska stå still, inte backa):', await P());
+await page.screenshot({ path: `tools/out/dra-${lang}-2-slappt.png` });
+console.log(errors.length ? errors.join('\n') : 'inga fel');
+await browser.close();

@@ -1,6 +1,6 @@
 // Åkrarna på bondlandet: ett rutnät av fält med typ (plöjt, vete, grönt, raps) och radriktning.
 // Delas av terrängmålaren (färg) och generatorn (höbalar), så att de alltid stämmer överens.
-import { hash } from './pix.js?v=5';
+import { hash } from './pix.js?v=6';
 
 const FX = 130, FY = 96;
 export function fieldAt(x, y, seed) {

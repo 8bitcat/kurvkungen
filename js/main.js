@@ -1,30 +1,30 @@
 // KURVKUNGEN – start, skalning, spelloop och alla skärmar (titel, menyer, garage, cuper, lopp, resultat).
-import { World } from './world.js?v=5';
-import { Race } from './race.js?v=5';
-import { Hud, ordinal, fmtTime } from './hud.js?v=5';
-import { drawRace, prewarm, carSprite } from './render.js?v=5';
-import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=5';
-import { drawText, GRAD, panel, tw } from './text.js?v=5';
-import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=5';
-import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=5';
-import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches } from './input.js?v=5';
-import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=5';
-import { save, persist, resetSave } from './save.js?v=5';
-import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=5';
-import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=5';
-import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=5';
-import { lapEstimate } from './gp.js?v=5';
-import { VERSION } from './version.js?v=5';
-import { css } from './pix.js?v=5';
-import { Host, Client, snapshot } from './net.js?v=5';
-import { Mirror } from './mirror.js?v=5';
-import { makeAI } from './ai.js?v=5';
-import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=5';
-import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=5';
-import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=5';
-import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=5';
-import { startaAppuppdatering } from './appuppdatering.js?v=5';
-import { t as tr, LANG, setLang } from './lang.js?v=5';
+import { World } from './world.js?v=6';
+import { Race } from './race.js?v=6';
+import { Hud, ordinal, fmtTime } from './hud.js?v=6';
+import { drawRace, prewarm, carSprite } from './render.js?v=6';
+import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=6';
+import { drawText, GRAD, panel, tw } from './text.js?v=6';
+import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=6';
+import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=6';
+import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches, driveTouch, DRAG_R } from './input.js?v=6';
+import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=6';
+import { save, persist, resetSave } from './save.js?v=6';
+import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=6';
+import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=6';
+import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=6';
+import { lapEstimate } from './gp.js?v=6';
+import { VERSION } from './version.js?v=6';
+import { css } from './pix.js?v=6';
+import { Host, Client, snapshot } from './net.js?v=6';
+import { Mirror } from './mirror.js?v=6';
+import { makeAI } from './ai.js?v=6';
+import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=6';
+import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=6';
+import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=6';
+import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=6';
+import { startaAppuppdatering } from './appuppdatering.js?v=6';
+import { t as tr, LANG, setLang } from './lang.js?v=6';
 startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på webben gör den ingenting
 
 const Q = new URLSearchParams(location.search);
@@ -69,7 +69,12 @@ window.G = G;
 function layoutTouch() {
   touchButtons.length = 0;
   if (!input.touch) return;
-  if (G.state === 'race') {
+  if (G.state === 'race' && input.touchMode === 'dra') {
+    // dra-styrning: hela skärmen är gas och ratt – bara vapen/nitro (DRS/depå/däck i F1) som knappar
+    if (G.race && G.race.f1) touchButtons.push({ id: 'fire', x: VW - 34, y: VH - 36, r: 20, label: 'DRS' }, { id: 'box', x: VW - 34, y: VH - 86, r: 15, label: 'BOX' }, { id: 'tyre', x: VW - 82, y: VH - 30, r: 15, label: 'DÄCK' });
+    else touchButtons.push({ id: 'fire', x: VW - 34, y: VH - 36, r: 20, label: 'SKJUT' }, { id: 'rear', x: VW - 34, y: VH - 86, r: 15, label: 'BAK' }, { id: 'nitro', x: VW - 82, y: VH - 30, r: 15, label: 'NOS' });
+    touchButtons.push({ id: 'pause', x: VW - 16, y: 80, r: 10, label: 'II' });
+  } else if (G.state === 'race') {
     touchButtons.push({ id: 'left', x: 30, y: VH - 34, r: 22, label: '<' }, { id: 'right', x: 82, y: VH - 34, r: 22, label: '>' });
     touchButtons.push({ id: 'brake', x: VW - 32, y: VH - 32, r: 20, label: 'BROMS' });
     if (!input.autoGas) touchButtons.push({ id: 'gas', x: VW - 80, y: VH - 32, r: 20, label: 'GAS' });
@@ -83,7 +88,7 @@ const COACH = { left: 'STYR' }, RING = new Set(['left', 'right', 'fire', 'nitro'
 function drawCoach(t, rt) {
   const a = rt > 8 ? 9 - rt : Math.min(1, rt * 2);
   ctx.globalAlpha = Math.max(0, a);
-  const head = input.touch ? (input.autoGas ? 'BILEN GASAR SJÄLV – DU STYR' : 'HÅLL GAS FÖR ATT KÖRA') : 'PILAR = KÖR · MELLANSLAG = SKJUT · SHIFT = NITRO · Z = BAKVAPEN';
+  const head = input.touch ? (input.touchMode === 'dra' ? 'HÅLL = GAS · DRA = STYR · SLÄPP = BROMS' : input.autoGas ? 'BILEN GASAR SJÄLV – DU STYR' : 'HÅLL GAS FÖR ATT KÖRA') : 'PILAR = KÖR · MELLANSLAG = SKJUT · SHIFT = NITRO · Z = BAKVAPEN';
   const sub = 'KÖR ÖVER PAKETEN: AMMO, NITRO, PENGAR OCH REPARATION';
   const w = Math.max(tw(head, { big: true }), tw(sub)) + 20;
   card(ctx, Math.round(VW / 2 - w / 2), 30, w, 28, { fill: 'rgba(14,10,30,0.88)', border: '#f2c21c' });
@@ -107,6 +112,15 @@ function drawCoach(t, rt) {
 function drawTouch() {
   if (!input.touch || G.state !== 'race') return;
   const held = new Set([...heldTouches().values()].map((t) => t.b));
+  // dra-styrning: en svag ratt-skena under fingret (ankare, fullt utslag åt båda håll, fingrets läge)
+  const d = input.touchMode === 'dra' && driveTouch();
+  if (d && d.ax != null) {
+    const ax = Math.round(d.ax), y = Math.round(d.y0) - 2;
+    ctx.fillStyle = 'rgba(20,16,40,0.45)'; ctx.fillRect(ax - DRAG_R - 2, y - 2, DRAG_R * 2 + 5, 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(ax - DRAG_R, y, DRAG_R * 2 + 1, 1); ctx.fillRect(ax, y - 2, 1, 5);
+    const fx = Math.round(Math.max(ax - DRAG_R, Math.min(ax + DRAG_R, d.x)));
+    ctx.fillStyle = '#fff2a0'; ctx.fillRect(fx - 2, y - 2, 5, 5); ctx.fillStyle = '#f2c21c'; ctx.fillRect(fx - 1, y - 1, 3, 3);
+  }
   for (const b of touchButtons) {
     const on = held.has(b.id);
     ctx.fillStyle = on ? 'rgba(255,240,160,0.45)' : 'rgba(20,16,40,0.35)';
@@ -499,13 +513,19 @@ function settingsMenu() {
     { label: 'SPRÅK', value: () => (LANG === 'sv' ? 'SVENSKA' : 'ENGLISH'), ok: bytSprak, left: bytSprak, right: bytSprak },
     { label: 'MUSIK', value: () => (audio.music ? 'PÅ' : 'AV'), ok: () => toggleMusic(), left: () => toggleMusic(), right: () => toggleMusic() },
     { label: 'LJUDEFFEKTER', value: () => (audio.sfx ? 'PÅ' : 'AV'), ok: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, left: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, right: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); } },
-    { label: 'AUTOGAS (PEK)', value: () => (input.autoGas ? 'PÅ' : 'AV'), ok: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, left: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, right: () => { input.autoGas = !input.autoGas; save.settings.autoGas = input.autoGas; persist(); }, info: () => 'PÅ MOBILEN GASAR BILEN SJÄLV – DU STYR, BROMSAR OCH SKJUTER.' },
+    { label: 'PEKSTYRNING', value: () => TOUCH_NAMES[touchKey()], ok: () => cycTouch(1), left: () => cycTouch(-1), right: () => cycTouch(1), info: () => TOUCH_INFO[touchKey()] },
     { label: 'NOTISER  >', ok: () => { sfx('ok'); G.menu = notisMenu(); }, info: () => 'VÄLJ VILKA PÅMINNELSER DU VILL HA' },
     { label: 'ÅTERSTÄLL KÖP', ok: () => { sfx('ok'); doRestore(); }, info: () => 'HÄMTAR KÖP DU GJORT TIDIGARE FRÅN APP STORE' },
     { label: 'NOLLSTÄLL SPELET', value: () => (confirm ? 'SÄKER?' : ''), ok: () => { if (!confirm) { confirm = true; sfx('deny'); return; } resetSave(); location.reload(); }, info: () => 'RADERAR PENGAR, BILAR OCH REKORD.' },
     { label: 'TILLBAKA', ok: backToMain },
   ], { w: 230, back: backToMain });
 }
+// pekstyrning: DRA (håll = gas, dra = styr, släpp = broms), KNAPPAR, AUTOGAS (knappar, bilen gasar själv)
+const TOUCH_KEYS = ['dra', 'knappar', 'auto'], TOUCH_NAMES = { dra: 'DRA', knappar: 'KNAPPAR', auto: 'AUTOGAS' };
+const TOUCH_INFO = { dra: 'HÅLL FINGRET = GAS · DRA I SIDLED = STYR · SLÄPP = BROMS', knappar: 'STYRKNAPPAR, GAS OCH BROMS', auto: 'STYRKNAPPAR – BILEN GASAR SJÄLV' };
+const touchKey = () => (input.touchMode === 'dra' ? 'dra' : input.autoGas ? 'auto' : 'knappar');
+function setTouch(k) { input.touchMode = k === 'dra' ? 'dra' : 'knappar'; input.autoGas = k === 'auto'; save.settings.touch = k; persist(); }
+function cycTouch(d) { setTouch(TOUCH_KEYS[(TOUCH_KEYS.indexOf(touchKey()) + d + 3) % 3]); }
 function toggleMusic() { setMusic(!audio.music); save.settings.music = audio.music; persist(); }
 
 // ---------- garaget ----------
@@ -1918,7 +1938,7 @@ function drawTitle(t) {
   drawText(ctx, 'KURVKUNGEN', VW / 2, y + wob, { big: true, scale: 5, grad: GRAD.fire, align: 'c' });
   drawText(ctx, 'ISOMETRISK PIXELRACING MED VAPEN', VW / 2, y + 44, { color: 0xfff2c0, align: 'c' });
   if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT STARTA' : 'TRYCK ENTER', VW / 2, VH * 0.62, { big: true, grad: GRAD.white, align: 'c' });
-  const help = input.touch ? 'STYR MED KNAPPARNA · BILEN GASAR SJÄLV (AUTOGAS)' : 'PILAR = KÖR · MELLANSLAG = SKJUT · Z = BAKVAPEN · SHIFT = NITRO · T = TUTA · R = TILLBAKA';
+  const help = input.touch ? (input.touchMode === 'dra' ? 'HÅLL FINGRET = GAS · DRA I SIDLED = STYR · SLÄPP = BROMS' : 'STYR MED KNAPPARNA · BILEN GASAR SJÄLV (AUTOGAS)') : 'PILAR = KÖR · MELLANSLAG = SKJUT · Z = BAKVAPEN · SHIFT = NITRO · T = TUTA · R = TILLBAKA';
   drawText(ctx, help, VW / 2, VH - 26, { color: 0xd8d4e8, align: 'c' });
   drawText(ctx, 'V' + VERSION, VW - 4, VH - 10, { color: 0x9a94b0, align: 'r' });
 }
@@ -1965,7 +1985,7 @@ function frameBody(now) {
   } else if (R) {
     const racing = G.state === 'race' || (G.state === 'pause' && NET.role && R.mode !== 'attract');
     const steps = racing || R.mode === 'attract' ? (Q.has('fast') ? FAST : 1) : 0;
-    if (G.state === 'race' && R.player && !R.player.ai) driveInput(R.player.inp);
+    if (G.state === 'race' && R.player && !R.player.ai) driveInput(R.player.inp, R.player);
     if (R.mirror && NET.mirror) {
       NET.mirror.update(dt); NET.mirror.tickProps(dt);
       NET.sendT -= dt;
@@ -2066,7 +2086,7 @@ function stopEnginesQuiet() { engineSet(0, 0, 0, 0, false, 0); engineSet(1, 0, 0
 // inställningar
 if (save.settings.music === false) setMusic(false);
 if (save.settings.sfx === false) setSfx(false);
-input.autoGas = save.settings.autoGas ?? ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+input.touchMode = (save.settings.touch || 'dra') === 'dra' ? 'dra' : 'knappar'; input.autoGas = save.settings.touch === 'auto';
 if ('ontouchstart' in window && navigator.maxTouchPoints > 0) { input.touch = true; input.lastDevice = 'touch'; }
 
 // ---------- resultat-tillstånd i ritningen ----------
