@@ -9,7 +9,7 @@ import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=6';
 import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=6';
 import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches, driveTouch, DRAG_R } from './input.js?v=6';
 import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=6';
-import { save, persist, resetSave } from './save.js?v=6';
+import { save, persist, resetSave, hadSave } from './save.js?v=6';
 import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=6';
 import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=6';
 import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=6';
@@ -26,6 +26,18 @@ import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=6
 import { startaAppuppdatering } from './appuppdatering.js?v=6';
 import { t as tr, LANG, setLang } from './lang.js?v=6';
 startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på webben gör den ingenting
+
+// anonym statistik till stats.8bitcat.io (js/stats8.js): slumpat id, vilka dagar och vilka steg nedan
+try { window.stats8?.start('kurvkungen', { version: VERSION, befintlig: hadSave }); } catch { /* utan statistik */ }
+const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ok */ } };
+// steg som bara räknas första gången (sparas i profilen)
+function st8en(h) { save.st8 = save.st8 || []; if (save.st8.includes(h)) return; save.st8.push(h); persist(); st8(h); }
+// ett lopp i mål (alla lägen): första loppet, introduktionen (de tre första loppen med knapptips), första vinsten
+function statsLopp(place) {
+  st8en('lopp1_klar');
+  if (G.coach && (save.coach || 0) >= 3) st8en('intro_klar');
+  if (place === 1) st8en('forsta_vinst');
+}
 
 const Q = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
@@ -686,6 +698,7 @@ function showResults() {
         const order = Object.entries(ch.pts).sort((a, b) => b[1] - a[1]);
         const place = order.findIndex(([n]) => n === 'Du') + 1;
         res.champEnd = { cup, order, place };
+        if (cup.id === GPS[0].id) st8en('gp1_klar');
         const bonus = GP_BONUS[place - 1] || 0;
         res.champEnd.bonus = Math.round(bonus * cup.prize);
         save.money += res.champEnd.bonus;
@@ -704,6 +717,7 @@ function showResults() {
       }
     }
   }
+  statsLopp(res.place);
   persist();
   G.results = res;
   G.state = 'results';
@@ -1009,6 +1023,7 @@ function gpResults() {
       g.season = null;
     }
   }
+  statsLopp(place);
   persist();
   G.results = res; G.state = 'results';
   startMusic('menu');
@@ -1330,6 +1345,7 @@ function guestResults(order) {
   res.money = e.total; res.bonus = e.rader; res.xp = raceXP(res.place || 8); res.levels = passXP(res.xp);
   if (res.place === 1) askOnce();
   afterOnline();
+  statsLopp(res.place);
   G.results = res; G.state = 'results';
   NET.mirror = null;
   startMusic('menu');
@@ -1345,6 +1361,7 @@ function guestGPResults(rows) {
   const money = earn(100 + (mine ? mine.pts : 0) * 40, { won: place === 1, friends: NET.players.length > 1, vanstreak: roomStreak() }).total;
   passXP(raceXP(Math.min(8, place)));
   afterOnline();
+  statsLopp(place);
   G.results = { gpRace: true, cfg: G.cfg, rows: rr, place, money }; G.state = 'results';
   NET.mirror = null;
   startMusic('menu');

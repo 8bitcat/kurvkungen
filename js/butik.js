@@ -22,6 +22,8 @@ const TEST = new URLSearchParams(location.search).has('testkop');
 const plugg = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
 export const canBuy = () => !!plugg() || TEST;
 const prices = {};
+// statistik (stats8.js): ett genomfört köp – inte återställda köp och inte ?testkop
+const kopt = () => { try { window.stats8?.h('kop'); } catch { /* ok */ } };
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
 
 function txSet() { P(); save.kopTx = save.kopTx || []; return save.kopTx; }
@@ -55,7 +57,7 @@ export async function buy(k) {
   if (!NP) return 'webb';
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: consumable(k) });
-    if (book(tx) || (!tx?.transactionId && grantProduct(k))) { persist(); return 'ok'; }
+    if (book(tx) || (!tx?.transactionId && grantProduct(k))) { persist(); kopt(); return 'ok'; }
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');
@@ -78,7 +80,7 @@ export async function restore(quiet = false) {
 export function startShop(onBought) {
   const NP = plugg();
   if (!NP) return;
-  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) onBought?.(k); }); } catch { /* ok */ }
+  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { kopt(); onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } })
     .catch(() => {});

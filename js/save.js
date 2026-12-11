@@ -10,6 +10,8 @@ export const DEFAULT = () => ({
   settings: { music: true, sfx: true, autoGas: null },
   champ: null, // pågående mästerskap
 });
+// fanns en sparning redan innan spelet startade nu? (statistiken: befintlig spelare, inte ny installation)
+export const hadSave = (() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })();
 export let save = load();
 function load() {
   try {

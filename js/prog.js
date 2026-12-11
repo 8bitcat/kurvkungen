@@ -152,8 +152,8 @@ export function checkDaily() {
   const gap = st.last ? daysBetween(st.last, today) : 99;
   if (gap === 2 && st.n >= 2) {
     // en dag missad: gratis frysning en gång i veckan, annars köpt frysning, annars erbjud att rädda för guld
-    if (freeFrys()) { st.frysVecka = isoWeek(); st.frys_anvand = today; }
-    else if (st.frys > 0) { st.frys--; st.frys_anvand = today; }
+    if (freeFrys()) { st.frysVecka = isoWeek(); st.frys_anvand = today; window.stats8?.h('streak_frys_anvand'); }
+    else if (st.frys > 0) { st.frys--; st.frys_anvand = today; window.stats8?.h('streak_frys_anvand'); }
     else { st.hot = { n: st.n, dag: today }; persist(); return { hot: true, n: st.n, tillbaka }; }
   } else if (gap > 1) st.n = 0;
   return claimDaily(tillbaka);
