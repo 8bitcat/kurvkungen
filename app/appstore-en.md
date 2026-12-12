@@ -66,7 +66,7 @@ https://8bitcat.github.io/kurvkungen/
 1) Video: not attached. The game starts directly in the main menu; no login is needed.
 2) Purpose and audience: an isometric pixel racing game for players 12+ (cartoon vehicle combat). The game is in English; it switches to Swedish on devices set to Swedish (SETTINGS → LANGUAGE).
 3) How to use: tap the screen at the title, collect the daily bonus, then GRAND PRIX starts the first cup. In the race, the left buttons steer, GAS/BRAKE, FIRE = weapon, NOS = nitro. Winning a Grand Prix gives its car (GARAGE). The shop: main menu → SHOP (also GARAGE → SHOP). RESTORE PURCHASES restores purchases. Online: PLAY WITH FRIENDS → create a room and share the four-letter code, or join with a code; a second device is needed to race another person.
-4) External services: our own server kurvkungen.8bitcat.io (friend list with a random friend code, room relay when a direct connection fails, push for friend invitations) and PeerJS for direct connections. No accounts, no personal data, no third-party analytics or ads.
+4) External services: our own server kurvkungen.8bitcat.io (friend list with a random friend code, room relay when a direct connection fails, push for friend invitations) PeerJS for direct connections, and anonymous usage statistics to our own server stats.8bitcat.io (a random install ID, days played and game steps reached; no name, Apple ID, advertising ID or location). No accounts, no personal data, no third-party analytics or ads.
 5) Regional differences: none.
 6) Regulated industry / third-party material: none. All art, music, cars, teams and drivers are original.
 Notifications: permission is requested after the player's first win, never at launch.
