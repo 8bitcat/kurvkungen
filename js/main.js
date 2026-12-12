@@ -1,30 +1,30 @@
 // KURVKUNGEN – start, skalning, spelloop och alla skärmar (titel, menyer, garage, cuper, lopp, resultat).
-import { World } from './world.js?v=6';
-import { Race } from './race.js?v=6';
-import { Hud, ordinal, fmtTime } from './hud.js?v=6';
-import { drawRace, prewarm, carSprite } from './render.js?v=6';
-import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=6';
-import { drawText, GRAD, panel, tw } from './text.js?v=6';
-import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=6';
-import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=6';
-import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches, driveTouch, DRAG_R } from './input.js?v=6';
-import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=6';
-import { save, persist, resetSave, hadSave } from './save.js?v=6';
-import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=6';
-import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=6';
-import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=6';
-import { lapEstimate } from './gp.js?v=6';
-import { VERSION } from './version.js?v=6';
-import { css } from './pix.js?v=6';
-import { Host, Client, snapshot } from './net.js?v=6';
-import { Mirror } from './mirror.js?v=6';
-import { makeAI } from './ai.js?v=6';
-import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=6';
-import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=6';
-import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=6';
-import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=6';
-import { startaAppuppdatering } from './appuppdatering.js?v=6';
-import { t as tr, LANG, setLang } from './lang.js?v=6';
+import { World } from './world.js?v=7';
+import { Race } from './race.js?v=7';
+import { Hud, ordinal, fmtTime } from './hud.js?v=7';
+import { drawRace, prewarm, carSprite } from './render.js?v=7';
+import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=7';
+import { drawText, GRAD, panel, tw } from './text.js?v=7';
+import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=7';
+import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=7';
+import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches, driveTouch, DRAG_R } from './input.js?v=7';
+import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=7';
+import { save, persist, resetSave, hadSave } from './save.js?v=7';
+import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=7';
+import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=7';
+import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=7';
+import { lapEstimate } from './gp.js?v=7';
+import { VERSION } from './version.js?v=7';
+import { css } from './pix.js?v=7';
+import { Host, Client, snapshot } from './net.js?v=7';
+import { Mirror } from './mirror.js?v=7';
+import { makeAI } from './ai.js?v=7';
+import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=7';
+import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=7';
+import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=7';
+import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=7';
+import { startaAppuppdatering } from './appuppdatering.js?v=7';
+import { t as tr, LANG, setLang } from './lang.js?v=7';
 startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på webben gör den ingenting
 
 // anonym statistik till stats.8bitcat.io (js/stats8.js): slumpat id, vilka dagar och vilka steg nedan

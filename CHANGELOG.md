@@ -1,5 +1,8 @@
 # Ändringar
 
+## 0.9.1 – 2026-12-12
+- Anonym statistik: spelet skickar ett slumpat id, vilka dagar det spelas och hur långt man kommit (första loppet, introduktionen, första vinsten, första Grand Prix, notissvar, köp) till vår egen server stats.8bitcat.io. Inget namn, Apple-id, reklam-id eller position. Integritetssidan beskriver det.
+
 ## 0.9.0 – 2026-12-11
 - Ny pekstyrning: håll fingret var som helst på skärmen för att gasa, dra i sidled för att svänga och släpp för att bromsa (bilen backar inte av sig själv). SKJUT, NOS och BAK ligger kvar som knappar. De gamla knapparna finns under INSTÄLLNINGAR → PEKSTYRNING (DRA, KNAPPAR, AUTOGAS).
 - Menyerna har två stora knappar längst ner: röd TILLBAKA med pil och grön KÖR med spela-ikon (banan står under). De ligger inte längre i listan.
