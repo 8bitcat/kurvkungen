@@ -1,5 +1,9 @@
 # Ändringar
 
+## 0.9.2 – 2026-12-13
+- Ny appikon «Gryning»: en randig sol går upp över horisonten medan tre bilar tävlar på raksträckan under guldkronan. Ikonen följer med appversion 1.1 i App Store.
+- Appen får nu spelversionerna 0.9.0 och 0.9.1 (dra-styrningen, den nya musiken och statistiken) som uppdatering, utan att man behöver ladda ner appen på nytt.
+
 ## 0.9.1 – 2026-12-12
 - Anonym statistik: spelet skickar ett slumpat id, vilka dagar det spelas och hur långt man kommit (första loppet, introduktionen, första vinsten, första Grand Prix, notissvar, köp) till vår egen server stats.8bitcat.io. Inget namn, Apple-id, reklam-id eller position. Integritetssidan beskriver det.
 
