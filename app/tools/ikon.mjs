@@ -16,8 +16,9 @@ const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), RO
 const XC = path.join(APP, 'ios/App/App/Assets.xcassets'), OUT = path.join(APP, 'out');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i >= 0 ? process.argv[i + 1] : d; };
 const BIL = arg('bil', 'pirat'), VINKEL = +arg('vinkel', 2), PROV = process.argv.includes('--prov');
+const TEMA = arg('tema', 'sol');
 const P = { GLOW_Y: arg('glow', 56), KURVA_Y: arg('kurvay', 250), KURVA_R: arg('kurvar', 160), ZOOM: arg('zoom', 3), BIL_X: arg('bilx', 66), BIL_Y: arg('bily', 92), KRONA_Y: arg('kronay', 6),
-  STRECK: '[[2,70,22],[6,78,16],[0,86,26],[8,62,12],[4,96,14]]', ROK: '[[40,103,6],[29,97,5],[50,110,4],[20,104,4],[12,98,3]]', GNISTOR: '[[22,14],[106,20],[100,8],[28,30]]' };
+  STRECK: arg('streck', '[[2,70,22],[6,78,16],[0,86,26],[8,62,12],[4,96,14]]'), ROK: arg('rok', '[[40,103,6],[29,97,5],[50,110,4],[20,104,4],[12,98,3]]'), GNISTOR: '[[22,14],[106,20],[100,8],[28,30]]' };
 fs.mkdirSync(OUT, { recursive: true });
 
 const { GLOW_Y, KURVA_Y, KURVA_R, ZOOM, BIL_X, BIL_Y, KRONA_Y, STRECK, ROK, GNISTOR } = P;
@@ -35,9 +36,16 @@ const GX = 64, GY = ${GLOW_Y};
 for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
   const a = Math.atan2(y - GY, x - GX), r = Math.hypot(x - GX, y - GY);
   const ray = Math.floor((a + Math.PI) / (Math.PI * 2) * 18) & 1;
-  let c = ray ? '#3a1d74' : '#2a1456';
-  // varmt sken i mitten, i dithrade band
-  const BANDS = [[16, '#fff1a0'], [24, '#ffc94a'], [32, '#ff9a34'], [41, '#f0603a'], [52, '#b8306a'], [64, ray ? '#6a2478' : '#521c6a']];
+  const TEMA = {
+    sol: { ray: ['#2a1456', '#3a1d74'], b: ['#fff1a0', '#ffc94a', '#ff9a34', '#f0603a', '#b8306a', ['#521c6a', '#6a2478']] },
+    natt: { ray: ['#0a1234', '#0e1a44'], b: ['#e8fdff', '#8aeaff', '#36b4ec', '#1c6ad0', '#1a3a98', ['#10205a', '#162a70']] },
+    gron: { ray: ['#0a3a20', '#0f4a2a'], b: ['#fffbd0', '#f4f070', '#a8e040', '#4cb83a', '#2a8a34', ['#145a2a', '#1a6a32']] },
+    rod: { ray: ['#420810', '#5a0a14'], b: ['#fff6c8', '#ffd84a', '#ffa020', '#e85a1a', '#b82a1a', ['#6a1014', '#80141a']] },
+    guld: { ray: ['#1a1226', '#241a34'], b: ['#ffffff', '#fff1a0', '#ffd23f', '#e8a018', '#9a5a10', ['#3a2414', '#4a2e18']] },
+  }['${TEMA}'];
+  let c = TEMA.ray[ray];
+  // sken i mitten, i dithrade band
+  const BANDS = [[16, TEMA.b[0]], [24, TEMA.b[1]], [32, TEMA.b[2]], [41, TEMA.b[3]], [52, TEMA.b[4]], [64, TEMA.b[5][ray]]];
   for (let k = 0; k < BANDS.length; k++) {
     const [rr, col] = BANDS[k], prev = k ? BANDS[k - 1][0] : 0;
     if (r < rr) { const f = (r - prev) / (rr - prev); c = f > 0.6 && k < BANDS.length - 1 && !dith(x, y, (f - 0.6) / 0.4 * 0.5) ? col : f > 0.6 ? BANDS[Math.min(k + 1, BANDS.length - 1)][1] : col; break; }
