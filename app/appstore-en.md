@@ -17,6 +17,15 @@ Pixel racing with weapons
 Win a Grand Prix, win a new car. Twelve Grand Prix from Sjöviken to the King's GP, more than 20 cars to collect, daily streaks and races with your friends online.
 ```
 
+**What's New** (version 1.1 and later)
+```
+- New app icon: the sun rises over the track while three cars race for the crown.
+- New touch controls: hold anywhere to accelerate, drag sideways to steer, release to brake. The old buttons are still in Settings.
+- Two big buttons at the bottom of every menu: red BACK and green RACE.
+- New music: three fast arcade tracks for the races, the night tracks and the menus.
+- The game now updates itself with new features and fixes, without a new download.
+```
+
 **Description**
 ```
 Kurvkungen – the King of the Curves – is a fast isometric pixel racer in the spirit of the handheld classics.

@@ -17,6 +17,15 @@ Pixelracing med vapen
 Vinn ett Grand Prix, vinn en ny bil. Tolv Grand Prix från Sjöviken till Kungens GP, över 20 bilar att samla, dagliga streaks och lopp mot kompisarna online.
 ```
 
+**What's New** (version 1.1 och senare)
+```
+- Ny appikon: solen går upp över banan medan tre bilar tävlar om kronan.
+- Ny pekstyrning: håll var som helst för att gasa, dra i sidled för att svänga, släpp för att bromsa. De gamla knapparna finns kvar under Inställningar.
+- Två stora knappar längst ner i menyerna: röd TILLBAKA och grön KÖR.
+- Ny musik: tre snabba arkadlåtar till loppen, nattbanorna och menyerna.
+- Spelet uppdaterar sig nu självt med nyheter och rättningar, utan ny nedladdning.
+```
+
 **Description**
 ```
 Kurvkungen är snabb isometrisk pixelracing i samma anda som de gamla handhållna klassikerna.
