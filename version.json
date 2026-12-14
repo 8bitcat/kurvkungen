@@ -1,6 +1,6 @@
 {
-  "version": "0.9.3",
-  "title": "Ny musik gjord med AI: nio låtar, ny låt varje lopp",
-  "zip": "app-paket/kurvkungen-0.9.3.zip",
-  "sha256": "4299ea6f8fec7351670d55d5ef16a37b91529d176014a6bc5b54e6832e5ff2dd"
+  "version": "0.9.4",
+  "title": "Nya ljudeffekter gjorda med AI",
+  "zip": "app-paket/kurvkungen-0.9.4.zip",
+  "sha256": "5a2ffabbef5b8fdcabf280ffdd36d3bee4407ff68f4989971cbba0dd3fcaaf70"
 }

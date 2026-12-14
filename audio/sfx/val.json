@@ -1,0 +1,157 @@
+{
+ "airgun": {
+  "variant": 2,
+  "prompt": "Formula one pit stop, pneumatic wheel gun rattling fast, impact wrench zip zip",
+  "byte": 11391
+ },
+ "animalhit": {
+  "variant": 1,
+  "prompt": "Car hitting a sheep, dull thump and a surprised sheep bleat, comedic",
+  "byte": 2372
+ },
+ "boom": {
+  "variant": 1,
+  "prompt": "Car exploding, big powerful explosion with metal debris and fire",
+  "byte": 25560
+ },
+ "bump": {
+  "variant": 3,
+  "prompt": "Car lightly bumping into a barrier, short dull metal and rubber thump, close up",
+  "byte": 3686
+ },
+ "buy": {
+  "variant": 2,
+  "prompt": "Buying an upgrade in a game shop, cash register cha-ching with bright rising coin chime",
+  "byte": 10359
+ },
+ "cannon": {
+  "variant": 3,
+  "prompt": "Big cannon firing, deep heavy boom with a blast of air",
+  "byte": 13072
+ },
+ "cash": {
+  "variant": 2,
+  "prompt": "punchy arcade racing video game sound effect, coins collected, bright metallic coin clink and sparkle",
+  "byte": 7536
+ },
+ "cone": {
+  "variant": 3,
+  "prompt": "Car knocking over a plastic traffic cone, hollow plastic thunk and cone tumbling",
+  "byte": 5834
+ },
+ "crash": {
+  "variant": 3,
+  "prompt": "Two cars crashing into each other, heavy metal crunch and car body impact, close up",
+  "byte": 4681
+ },
+ "drop": {
+  "variant": 3,
+  "prompt": "Dropping a mine from the back of a car, small metal object clanking onto asphalt",
+  "byte": 2876
+ },
+ "fell": {
+  "variant": 2,
+  "prompt": "Heavy truck smashing through a tree, wood cracking and snapping, tree falling with leaves rustling",
+  "byte": 6276
+ },
+ "finish": {
+  "variant": 2,
+  "prompt": "Racing game finish line fanfare, short triumphant rising synth brass jingle, victory, arcade",
+  "byte": 22746
+ },
+ "flame": {
+  "variant": 2,
+  "prompt": "Flamethrower burst, short roaring whoosh of fire",
+  "byte": 5448
+ },
+ "glue": {
+  "variant": 3,
+  "prompt": "Car wheels driving into sticky glue, thick gooey squelch and stretching sticky sound",
+  "byte": 8536
+ },
+ "gun": {
+  "variant": 2,
+  "prompt": "Single shot from a car mounted machine gun, short sharp gunshot, arcade",
+  "byte": 3531
+ },
+ "hit": {
+  "variant": 1,
+  "prompt": "Bullet hitting a car body, short sharp metal ping ricochet",
+  "byte": 2456
+ },
+ "horn": {
+  "variant": 2,
+  "prompt": "Car horn honk, short double beep beep of a small car",
+  "byte": 6456
+ },
+ "land": {
+  "variant": 2,
+  "prompt": "Car landing hard on the road after a jump, heavy suspension thud and tyre squeal",
+  "byte": 3736
+ },
+ "laser": {
+  "variant": 3,
+  "prompt": "punchy arcade racing video game sound effect, single sci-fi laser blaster shot, short zap pew",
+  "byte": 3931
+ },
+ "missile": {
+  "variant": 1,
+  "prompt": "Rocket missile launching from a car, fast whoosh with burning rocket hiss",
+  "byte": 11427
+ },
+ "moose": {
+  "variant": 2,
+  "prompt": "Car crashing into a moose, very heavy body thud with metal crunch and glass",
+  "byte": 6214
+ },
+ "nitro": {
+  "variant": 3,
+  "prompt": "Car nitro boost, loud whoosh of gas ignition with a rising turbo blast and engine roar",
+  "byte": 14966
+ },
+ "oil": {
+  "variant": 1,
+  "prompt": "Car sliding on an oil slick, tyres skidding and squealing out of control",
+  "byte": 12220
+ },
+ "pick": {
+  "variant": 2,
+  "prompt": "punchy arcade racing video game sound effect, item pickup, three quick bright rising chimes, power-up collected",
+  "byte": 7626
+ },
+ "repair": {
+  "variant": 2,
+  "prompt": "punchy arcade racing video game sound effect, car repaired, quick wrench ratchet and rising bright power-up sweep",
+  "byte": 11367
+ },
+ "scrape": {
+  "variant": 2,
+  "prompt": "Car scraping along a metal guard rail, short harsh metal grinding screech",
+  "byte": 5914
+ },
+ "spike": {
+  "variant": 3,
+  "prompt": "Car tyre bursting on a spike strip, loud bang of a tyre popping and air hissing out",
+  "byte": 10292
+ },
+ "splash": {
+  "variant": 2,
+  "prompt": "Car driving into a lake, big heavy water splash",
+  "byte": 9242
+ },
+ "splat": {
+  "variant": 2,
+  "prompt": "Cartoon squash, small soft wet splat when running over something, comedic",
+  "byte": 2202
+ },
+ "thud": {
+  "variant": 2,
+  "prompt": "Heavy soft body landing on grass, dull thud",
+  "byte": 2470
+ },
+ "zap": {
+  "variant": 2,
+  "prompt": "Electric shock hitting a car, loud crackling electric zap and engine sputtering out",
+  "byte": 9232
+ }
+}

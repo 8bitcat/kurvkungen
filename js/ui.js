@@ -2,7 +2,7 @@
 // Rader som stora knappar (pekvänliga), tillbaka-knapp i rubriken, reglage för PÅ/AV,
 // pilknappar för val, pil för undermenyer och rullning när listan inte får plats.
 import { drawText, GRAD, tw } from './text.js?v=7';
-import { sfx } from './audio.js?v=8';
+import { sfx } from './audio.js?v=9';
 import { input } from './input.js?v=7';
 import { card, rrect, btn, icon, iconSize, toggle, ptr, inR, focusRing } from './gui.js?v=7';
 

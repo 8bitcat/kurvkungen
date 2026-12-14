@@ -40,6 +40,7 @@ export function initAudio() {
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   audio.ready = true;
+  laddaSfx();
   if (pendingSong) startMusic(pendingSong);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume().catch(() => {}); });
 }
@@ -78,6 +79,29 @@ function tone(t, dur, f, { type = 'square', g = 0.2, f2 = null, bus = sfxBus, at
   o.connect(gn); gn.connect(bus); o.start(t); o.stop(t + dur + 0.02);
 }
 
+// AI-ljudeffekter (Stable Audio Open, tools/aisfx.py → tools/sfx_valj.py → audio/sfx/<namn>.m4a, val i val.json).
+// Talet är nivån (filerna är toppnormerade). UI-pipen (count, go, lap, menu …) är kvar som synt. Saknas eller
+// avkodas inte en fil spelas syntljudet nedan.
+const AI_SFX = {
+  crash: 0.5, bump: 0.35, scrape: 0.25, nitro: 0.45, boom: 0.75, land: 0.4, airgun: 0.35, horn: 0.35, splash: 0.55,
+  fell: 0.5, gun: 0.22, missile: 0.4, cannon: 0.7, laser: 0.2, flame: 0.25, zap: 0.45, spike: 0.45, glue: 0.5,
+  oil: 0.35, drop: 0.35, cone: 0.4, hit: 0.25, splat: 0.5, animalhit: 0.5, moose: 0.7, thud: 0.45,
+  finish: 0.5, buy: 0.4, cash: 0.35, repair: 0.4, pick: 0.35,
+};
+const sfxBuf = {};
+let sfxLaddad = false;
+function laddaSfx() {
+  if (sfxLaddad || !ac) return; sfxLaddad = true;
+  for (const n of Object.keys(AI_SFX)) {
+    fetch(`audio/sfx/${n}.m4a`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .then((b) => new Promise((ok, fel) => ac.decodeAudioData(b, ok, fel))).then((buf) => { sfxBuf[n] = buf; }).catch(() => {});
+  }
+}
+function spelaBuf(buf, g) {
+  const s = ac.createBufferSource(), gn = ac.createGain();
+  s.buffer = buf; gn.gain.value = g; s.connect(gn); gn.connect(sfxBus); s.start();
+}
+
 const last = {};
 export function sfx(name, vol = 1) {
   if (!ac || !audio.sfx) return;
@@ -85,6 +109,7 @@ export function sfx(name, vol = 1) {
   if (last[name] && t - last[name] < 0.03) return;
   last[name] = t;
   const v = vol;
+  if (sfxBuf[name]) { spelaBuf(sfxBuf[name], AI_SFX[name] * v); return; }
   switch (name) {
     case 'count': tone(t, 0.22, 523, { g: 0.22 * v }); break;
     case 'go': tone(t, 0.55, 1046, { g: 0.24 * v }); tone(t, 0.55, 523, { g: 0.14 * v }); break;

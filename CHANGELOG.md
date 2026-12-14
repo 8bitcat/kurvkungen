@@ -1,5 +1,8 @@
 # Ändringar
 
+## 0.9.4 – 2026-12-14
+- Nya ljudeffekter gjorda med AI: krockar, knuffar, skrap mot räcket, nitro, explosioner, landningar, alla vapen och fällor, djuren, plaskar, depåns mutterdragare, signalhornet, kassan och målfanfaren (31 ljud). De korta pipen i menyerna och vid starten är kvar som förut.
+
 ## 0.9.3 – 2026-12-14
 - Ny musik gjord med AI: nio arkadtrance-, psytrance-, eurodance- och chiptune-låtar. Menyn har en egen låt, och varje lopp slumpar en ny låt, på nattbanorna en mörkare. De tidigare syntlåtarna spelas bara om en låt inte går att ladda.
 
