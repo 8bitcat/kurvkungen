@@ -1,5 +1,8 @@
 # Ändringar
 
+## 0.9.3 – 2026-12-14
+- Ny musik gjord med AI: nio arkadtrance-, psytrance-, eurodance- och chiptune-låtar. Menyn har en egen låt, och varje lopp slumpar en ny låt, på nattbanorna en mörkare. De tidigare syntlåtarna spelas bara om en låt inte går att ladda.
+
 ## 0.9.2 – 2026-12-13
 - Ny appikon «Gryning»: en randig sol går upp över horisonten medan tre bilar tävlar på raksträckan under guldkronan. Ikonen följer med appversion 1.1 i App Store.
 - Appen får nu spelversionerna 0.9.0 och 0.9.1 (dra-styrningen, den nya musiken och statistiken) som uppdatering, utan att man behöver ladda ner appen på nytt.

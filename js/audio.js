@@ -26,7 +26,7 @@ queueMicrotask(() => initAudio());
 
 export function initAudio() {
   ljudlage();
-  if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
+  if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); if (filEl && filEl.paused) spelaFil(); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
   master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
   sfxBus = ac.createGain(); sfxBus.gain.value = audio.sfx ? 0.55 : 0; sfxBus.connect(master);
@@ -43,7 +43,10 @@ export function initAudio() {
   if (pendingSong) startMusic(pendingSong);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume().catch(() => {}); });
 }
-export function setMusic(on) { audio.music = on; if (musicBus) musicBus.gain.setTargetAtTime(on ? 0.2 : 0, ac.currentTime, 0.05); }
+export function setMusic(on) {
+  audio.music = on; if (musicBus) musicBus.gain.setTargetAtTime(on ? 0.2 : 0, ac.currentTime, 0.05);
+  if (filEl) { if (on) spelaFil(); else filEl.pause(); }
+}
 export function setSfx(on) { audio.sfx = on; if (sfxBus) sfxBus.gain.setTargetAtTime(on ? 0.55 : 0, ac.currentTime, 0.05); }
 
 function noise(t, dur, { f = 2000, q = 1, type = 'bandpass', g = 0.4, f2 = null, bus = sfxBus } = {}) {
@@ -234,19 +237,57 @@ function events(seq) {
   }
   return out;
 }
+// AI-låtarna (Carls val 2026-12-11, tools/musik-in.sh → audio/musik). Menyn har sin låt; varje lopp slumpar en
+// annan låt än förra gången ur sin lista. Går filen inte att spela (saknas, avkodas inte) spelas syntlåten ovan.
+const MUSIK = {
+  menu: ['meny'],
+  race: ['fet', 'grym', 'ager', 'arkad3', 'euro', 'fm'],
+  nattpatrull: ['psy', 'fmpsy', 'grym', 'ager'],
+};
+const FIL_GAIN = 2.2; // mp3:orna är mastrade till -15 LUFS; musicBus (0.2) är avvägd för syntlåtarna
+let filEl = null, filGain = null, filNamn = null, filVill = false, senaste = '';
+function filMusik(name) {
+  const lista = MUSIK[name];
+  if (!lista || !ac) return false;
+  try {
+    if (!filEl) {
+      filEl = new Audio(); filEl.loop = true; filEl.preload = 'auto'; filEl.setAttribute('playsinline', '');
+      filGain = ac.createGain(); filGain.gain.value = FIL_GAIN; filGain.connect(musicBus);
+      ac.createMediaElementSource(filEl).connect(filGain);
+      filEl.addEventListener('error', () => { if (filVill && filNamn) { const n = filNamn; stoppaFil(); synthMusik(n); } });
+    }
+  } catch { filEl = null; return false; }
+  const val = lista.filter((l) => l !== senaste);
+  const lat = (val.length ? val : lista)[Math.floor(Math.random() * (val.length || lista.length))];
+  senaste = lat; filNamn = name; filVill = true;
+  filEl.src = `audio/musik/${lat}.mp3`;
+  spelaFil();
+  return true;
+}
+function spelaFil() {
+  if (!filEl || !filVill || !audio.music || document.hidden) return;
+  const p = filEl.play(); if (p) p.catch(() => {}); // spärrat före första trycket: initAudio försöker igen
+}
+function stoppaFil() { filVill = false; filNamn = null; if (filEl) filEl.pause(); }
+document.addEventListener('visibilitychange', () => { if (!filEl) return; if (document.hidden) filEl.pause(); else spelaFil(); });
+
 let pendingSong = null, timer = 0, song = null, step = 0, nextT = 0;
 export function startMusic(name) {
   pendingSong = name;
   if (!ac) return;
-  if (song && song.name === name) return;
+  if ((song && song.name === name) || filNamn === name) return;
   stopMusic(); pendingSong = name;
+  if (filMusik(name)) return;
+  synthMusik(name);
+}
+function synthMusik(name) {
   const S = SONGS[name];
   song = { name, bpm: S.bpm, duty: S.duty || 0.25, len: S.lead.length, lead: events(S.lead), arp: events(S.arp), bass: events(S.bass), drum: S.drum };
   echo.delayTime.setValueAtTime((60 / S.bpm / 4) * 3, ac.currentTime);
   step = 0; nextT = ac.currentTime + 0.08;
   timer = setInterval(sched, 25);
 }
-export function stopMusic() { clearInterval(timer); timer = 0; song = null; }
+export function stopMusic() { clearInterval(timer); timer = 0; song = null; stoppaFil(); }
 function sched() {
   if (!song || !ac) return;
   const dt = 60 / song.bpm / 4;
