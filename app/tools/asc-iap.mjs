@@ -27,8 +27,26 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
+// tornets gemensamma paus (D:/GamesProjects/_lock/asc-paus.json) och 429 → vänta och försök igen (som asc-gamecenter.mjs)
+let senastAnrop = 0;
+async function asfetch(url, opt) {
+  for (let forsok = 0; ; forsok++) {
+    for (;;) {
+      let till = 0; try { till = JSON.parse(fs.readFileSync('D:/GamesProjects/_lock/asc-paus.json', 'utf8')).till || 0; } catch { /* ingen paus */ }
+      if (Date.now() >= till) break;
+      console.log(`ASC-paus (tornet) till ${new Date(till).toLocaleTimeString('sv-SE')} – väntar`);
+      await new Promise((res) => setTimeout(res, Math.min(till - Date.now() + 1000, 60000)));
+    }
+    const v = senastAnrop + 1500 - Date.now(); if (v > 0) await new Promise((res) => setTimeout(res, v));
+    senastAnrop = Date.now();
+    const r = await fetch(url, opt);
+    if (r.status !== 429 || forsok >= 40) return r;
+    console.log('ASC svarar 429 (för många anrop) – väntar 60 s och försöker igen');
+    await new Promise((res) => setTimeout(res, 60000));
+  }
+}
 async function call(method, p, body) {
-  const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const r = await asfetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text();
   let j = null; try { j = JSON.parse(txt); } catch { /* tomt svar */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 700)}`); e.status = r.status; throw e; }

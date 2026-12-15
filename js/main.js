@@ -1790,7 +1790,8 @@ function drawShop(t) {
   let title = 'BUTIK', desc = 'EN GUL KNAPP – ALLT PÅ ETT STÄLLE.', py = 8 + Math.round(LH * 0.42);
   if (sh.kind === 'iap') {
     const P2 = PRODUCTS[sh.k]; title = P2.name; desc = P2.desc;
-    if (sh.k === 'start') spinCar('komet', cx, py, t);
+    if (sh.k === 'marspaket') spinCar('stjarnbussen', cx, py, t);
+    else if (sh.k === 'start') spinCar('komet', cx, py, t);
     else if (sh.k === 'allabilar') spinCar('formeln', cx, py, t);
     else if (sh.k === 'pass') spinCar(passCar(), cx, py, t);
     else if (sh.k === 'dubbla') drawText(ctx, '×2', cx, py, { big: true, scale: 4, grad: GRAD.gold, align: 'c' });

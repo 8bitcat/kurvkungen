@@ -17,13 +17,13 @@ await page.waitForFunction(() => window.KK && window.KK.G.state === 'title', nul
 await page.evaluate(() => { window.KK.save.coach = 9; window.KK.save.guide = { steg: 99 }; });
 
 async function bild(track, sek) {
-  await page.evaluate((track) => window.KK.startRace({ track, laps: 3, mode: 'race', opponents: [] }), track);
+  await page.evaluate((track) => { const K = window.KK; K.startRace({ track, laps: 3, mode: 'race', opponents: K.makeOpponents(K.GPS[12], 5), autopilot: true }); }, track);
   await page.waitForFunction(() => window.KK.G.state === 'race' && window.KK.G.hud, null, { timeout: 180000 });
   await page.evaluate(() => { window.KK.G.hud.draw = () => {}; });
   await page.waitForTimeout(sek * 1000);
   return page.screenshot({ type: 'png' });
 }
-const olympus = await bild('olympus', 9), kanjon = await bild('rodakanjonen', 8), basen = await bild('marsbasen', 10);
+const olympus = await bild('olympus', 16), kanjon = await bild('rodakanjonen', 14), basen = await bild('marsbasen', 18);
 
 // komponera i webbläsaren (canvas) och spara som JPEG
 const ut = await page.evaluate(async (bilder) => {
