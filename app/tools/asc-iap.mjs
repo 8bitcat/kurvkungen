@@ -46,6 +46,9 @@ const PRODUKTER = [
     'en-US': ['Double Money', 'All money from races ×2, forever'], sv: ['Dubbla pengar', 'Alla kronor från lopp ×2, för alltid'] } },
   { sku: PFX + 'allabilar', typ: 'NON_CONSUMABLE', usd: 9.99, loc: {
     'en-US': ['Full Garage', 'All 11 prize cars now (not the Crown)'], sv: ['Hela garaget', 'Alla 11 vinstbilar direkt (inte Kronan)'] } },
+  // 1.2 (E4): utbyggnaden Mars – samma pris som spelets butik (js/butik.js marspaket)
+  { sku: PFX + 'marspaket', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
+    'en-US': ['Mars Pack', 'Star Bus, 4 Mars paints on all cars, 200 gold'], sv: ['Marspaketet', 'Stjärnbussen, 4 Marslacker överallt, 200 guld'] } },
   { sku: PFX + 'guld120', typ: 'CONSUMABLE', usd: 0.99, loc: {
     'en-US': ['120 Gold', 'A bag of 120 gold.'], sv: ['120 guld', 'En påse med 120 guld.'] } },
   { sku: PFX + 'guld650', typ: 'CONSUMABLE', usd: 4.99, loc: {

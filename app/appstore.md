@@ -14,16 +14,19 @@ Pixelracing med vapen
 
 **Promotional Text**
 ```
-Vinn ett Grand Prix, vinn en ny bil. Tolv Grand Prix från Sjöviken till Kungens GP, över 20 bilar att samla, dagliga streaks och lopp mot kompisarna online.
+Ny värld: Mars! Tre banor på den röda planeten, två nya Grand Prix, händelsen Marsveckan och Game Center. Nu på 15 språk.
 ```
 
-**What's New** (version 1.1 och senare)
+**What's New** (version 1.2)
 ```
-- Ny appikon: solen går upp över banan medan tre bilar tävlar om kronan.
-- Ny pekstyrning: håll var som helst för att gasa, dra i sidled för att svänga, släpp för att bromsa. De gamla knapparna finns kvar under Inställningar.
-- Två stora knappar längst ner i menyerna: röd TILLBAKA och grön KÖR.
-- Ny musik: tre snabba arkadlåtar till loppen, nattbanorna och menyerna.
-- Spelet uppdaterar sig nu självt med nyheter och rättningar, utan ny nedladdning.
+- Ny värld: Mars. Tre nya banor i låg gravitation – Marsbasen, Röda kanjonen och Olympus – var och en även baklänges och på natten.
+- Två nya Grand Prix högst upp i stegen: Mars GP och Röda planetens GP, med två nya bilar att vinna.
+- Marssamlingen: fyra nya lacker. Samla alla fyra och få 300 guld.
+- Marspaketet i butiken: Stjärnbussen, alla fyra Marslacker på alla bilar och 200 guld.
+- Marsveckan 22 dec – 5 jan: en gåva varje dag och ett dagligt uppdrag på Marsbanorna.
+- Game Center: topplistor och tio prestationer.
+- Fler spel från 8bitcat, och delningen skickar nu länken till App Store.
+- Spelet finns nu på 15 språk.
 ```
 
 **Description**
@@ -31,7 +34,10 @@ Vinn ett Grand Prix, vinn en ny bil. Tolv Grand Prix från Sjöviken till Kungen
 Kurvkungen är snabb isometrisk pixelracing i samma anda som de gamla handhållna klassikerna.
 
 VINN ETT GRAND PRIX, VINN EN NY BIL
-Tolv Grand Prix i rad, från Sjöviken till Kungens GP. Vinner du ett är dess bil din: traktorn, polisbilen, skolbussen, monstertrucken, svävaren, pansarvagnen – och Kronan, som bara kan vinnas. Topp tre öppnar nästa Grand Prix.
+Fjorton Grand Prix i rad, från Sjöviken till Kungens GP och vidare till Mars. Vinner du ett är dess bil din: traktorn, polisbilen, skolbussen, monstertrucken, svävaren, pansarvagnen – och Kronan, som bara kan vinnas. Topp tre öppnar nästa Grand Prix.
+
+NY VÄRLD: MARS
+Tre banor på den röda planeten i låg gravitation – Marsbasen, Röda kanjonen och Olympus – med Mars GP och Röda planetens GP. Samla de fyra Marslackerna för en guldbonus.
 
 RACING MED VAPEN
 Raketer, minor, oljefläckar, nitro och bakvapen. Knuffa av motståndarna från vägen, väj för djuren som går över banan och slåss dig upp på pallen.
@@ -45,7 +51,9 @@ En hel säsong utan vapen: däckslitage, depåstopp, DRS, slipstream, skadade fr
 SPELA MED KOMPISAR
 Lägg till vänner med din vänkod, se vem som är online och bjud in dem till ditt rum. Kör mot dem i samma lopp eller ett Grand Prix tillsammans. Att köra med vänner ger extra pengar.
 
-I butiken finns frivilliga köp: startpaket, dubbla pengar, hela garaget, guld och Kungapasset. Allt i spelet kan också vinnas genom att köra. Ingen reklam, inga lootboxar, ingen energi.
+I butiken finns frivilliga köp: startpaket, dubbla pengar, hela garaget, Marspaketet, guld och Kungapasset. Allt i spelet kan också vinnas genom att köra. Ingen reklam, inga lootboxar, ingen energi.
+
+Topplistor och prestationer i Game Center. Spelet finns på 15 språk.
 
 Gjort av 8bitcat Productions.
 ```

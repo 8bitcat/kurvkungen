@@ -56,3 +56,13 @@ Förtydliganden (servern 2026-12-10):
 
 Topic `io.eightbitcat.kurvkungen`, produktion (`api.push.apple.com`). Varje push har `aps.alert {title:'Kurvkungen', body}`,
 `sound: 'default'`, `apns-collapse-id` per typ+avsändare och egna fält `typ` och `rum`/`bana`.
+
+Texterna finns i `src/text.js` på spelets 15 språk (telefonen skickar sitt språk med `/token`; saknas språket blir det engelska).
+
+## Nyhetsnotis (engångs, bara med testnyckeln)
+
+`POST /test/nyhet {nyckel, typ, dagar = 7, torr = true, koder?}`. Skickar `typ` (en text i `text.js` med `nyhet: true`, i dag
+`nyvarld` = «Ny värld öppen: Mars!») till alla telefoner vars spelare inte varit inne på `dagar` dagar, eller bara till `koder`.
+`torr: true` (standard) räknar bara: `{ok, torr, antal, sprak: {lang: n}}`. `torr: false` skickar i omgångar om 50 och svarar
+`{ok, antal, sprak, ok200, fel: [...]}`. Pushen har `typ` och `open: 'gp'` (spelet öppnar GP-stegen). Fel nyckel → 403,
+okänd nyhet → 400.

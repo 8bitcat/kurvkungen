@@ -10,6 +10,19 @@
 	<array>
 		<string>en</string>
 		<string>sv</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>es</string>
+		<string>it</string>
+		<string>pt-BR</string>
+		<string>nl</string>
+		<string>nb</string>
+		<string>da</string>
+		<string>fi</string>
+		<string>pl</string>
+		<string>tr</string>
+		<string>id</string>
+		<string>cs</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>

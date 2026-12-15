@@ -216,6 +216,15 @@ try {
   ok(false, 'relä-undantag: ' + (e.stack || e));
 }
 
+// ---------- nyhetsnotisen (bara torrkörning, och bara testspelarna) ----------
+console.log('\n— Nyhetsnotis');
+ok((await api('/test/nyhet', { nyckel: 'fel', typ: 'nyvarld' })).status === 403, '/test/nyhet med fel nyckel → 403');
+if (NYCKEL) {
+  ok((await api('/test/nyhet', { nyckel: NYCKEL, typ: 'van' })).status === 400, '/test/nyhet med en vanlig notistyp → 400');
+  const r = await api('/test/nyhet', { nyckel: NYCKEL, typ: 'nyvarld', koder, torr: true });
+  ok(r.status === 200 && r.j.torr === true && typeof r.j.antal === 'number', `nyvarld torrkörd för testspelarna: ${JSON.stringify(r.j)}`);
+}
+
 // ---------- städa ----------
 console.log('\n— Städning');
 if (NYCKEL && koder.length) {

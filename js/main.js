@@ -494,6 +494,73 @@ function tab(ic, label, extra) {
   };
 }
 const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; };
+// ---------- guiden (grundregel 1c): spelaren trycker på de riktiga knapparna för att komma vidare ----------
+// Visas första gången startskärmen öppnas för en ny spelare (inte för den som redan kört lopp). Steg med `mal` går
+// vidare först när spelaren trycker på just den knappen; resten av skärmen är nedtonad och tar inte emot tryck.
+// «HOPPA ÖVER» finns alltid, och INSTÄLLNINGAR → VISA GUIDEN startar den igen.
+const GUIDE = [
+  { text: 'VÄLKOMMEN TILL KURVKUNGEN!', sub: 'VINN GRAND PRIX OCH VINN NYA BILAR. TRYCK VAR SOM HELST.' },
+  { mal: 'garage', text: 'TRYCK PÅ GARAGET', sub: 'HÄR UPPGRADERAR OCH LACKAR DU BILARNA' },
+  { mal: 'gear', text: 'TRYCK PÅ KUGGHJULET', sub: 'LJUD, STYRNING OCH SPRÅK – OCH DEN HÄR GUIDEN' },
+  { mal: 'play', text: 'TRYCK PÅ SPELA', sub: 'DITT FÖRSTA GRAND PRIX STARTAR DIREKT' },
+];
+if (save.guide == null) save.guide = (save.coach || 0) > 0 ? { steg: GUIDE.length } : { steg: 0 };
+const guideSteg = () => (G.state === 'menu' && G.menu instanceof Grid && save.guide && save.guide.steg < GUIDE.length ? GUIDE[save.guide.steg] : null);
+const guideHoppa = () => ({ x: Math.round(VW / 2 - 36), y: 4, w: 72, h: 16 });
+function guideMal(g) { const it = g && g.mal && G.menu.items.find((x) => x.id === g.mal); return it ? it.hit || it.r : null; }
+function guideNasta() { save.guide.steg++; persist(); if (save.guide.steg >= GUIDE.length) st8en('guide_klar'); }
+function guideStart() { save.guide = { steg: 0 }; persist(); st8('guide_start'); backToMain(); }
+// true = trycket hanterat av guiden (ska inte gå vidare till menyn)
+function guideHandle(a) {
+  const g = guideSteg(); if (!g) return false;
+  const tap = a && a.tap;
+  if (tap && inRect(tap, guideHoppa())) { sfx('back'); save.guide.steg = GUIDE.length; persist(); st8en('guide_hoppad'); return true; }
+  if (!g.mal) { if (a === 'ok' || tap) { sfx('ok'); guideNasta(); } return true; }
+  const r = guideMal(g);
+  if (tap) { if (r && inRect(tap, r)) { guideNasta(); return false; } sfx('deny'); return true; }
+  if (a === 'ok') { const i = G.menu.items.findIndex((x) => x.id === g.mal); if (i >= 0) G.menu.sel = i; guideNasta(); return false; }
+  return true;   // pilar och bakåt gör inget medan guiden visar en knapp
+}
+const inRect = (p, r) => p[0] >= r.x && p[0] < r.x + r.w && p[1] >= r.y && p[1] < r.y + r.h;
+function drawGuide(t) {
+  const g = guideSteg(); if (!g) return;
+  const r = guideMal(g);
+  const i = G.menu.items.findIndex((x) => x.id === g.mal); if (i >= 0) G.menu.sel = i;
+  // nedtonat runt den utpekade knappen
+  ctx.fillStyle = 'rgba(8,6,20,0.72)';
+  if (r) {
+    const L = -60, Rr = VW + 60, B = VH + 10;
+    ctx.fillRect(L, -10, Rr - L, r.y + 10); ctx.fillRect(L, r.y + r.h, Rr - L, B - r.y - r.h);
+    ctx.fillRect(L, r.y, r.x - L, r.h); ctx.fillRect(r.x + r.w, r.y, Rr - r.x - r.w, r.h);
+    const pulse = 2 + Math.round((Math.sin(t * 6) + 1) * 1.5);
+    ctx.fillStyle = '#fff2a0';
+    ctx.fillRect(r.x - pulse, r.y - pulse, r.w + pulse * 2, 1); ctx.fillRect(r.x - pulse, r.y + r.h + pulse - 1, r.w + pulse * 2, 1);
+    ctx.fillRect(r.x - pulse, r.y - pulse, 1, r.h + pulse * 2); ctx.fillRect(r.x + r.w + pulse - 1, r.y - pulse, 1, r.h + pulse * 2);
+  } else ctx.fillRect(-60, -10, VW + 120, VH + 20);
+  // textkortet: ovanför knappen om den sitter långt ned, annars under; mitt på skärmen för förklarande steg
+  const w = Math.min(VW - 16, Math.max(tw(g.text, { big: true }), tw(g.sub)) + 20), h = 30;
+  const ned = r && r.y + r.h / 2 > VH / 2;
+  const y = !r ? Math.round(VH / 2 - h / 2) : ned ? r.y - h - 16 : r.y + r.h + 16;
+  const x = Math.max(8, Math.min(VW - 8 - w, Math.round((r ? r.x + r.w / 2 : VW / 2) - w / 2)));
+  card(ctx, x, y, w, h, { fill: 'rgba(14,10,30,0.95)', border: '#f2c21c' });
+  drawText(ctx, g.text, x + w / 2, y + 6, { big: true, grad: GRAD.gold, align: 'c' });
+  drawText(ctx, tw(g.sub) > w - 8 ? wrap(g.sub, w - 8)[0] : g.sub, x + w / 2, y + 19, { color: 0xd8d4e8, align: 'c' });
+  // pilen från kortet mot knappen (studsar)
+  if (r) {
+    const ax = Math.round(Math.max(r.x + 4, Math.min(r.x + r.w - 4, r.x + r.w / 2))), b = Math.round(Math.sin(t * 6) * 2);
+    ctx.fillStyle = '#f2c21c';
+    for (let k = 0; k < 5; k++) {
+      const yy = ned ? r.y - 12 + k + b : r.y + r.h + 11 - k - b;
+      ctx.fillRect(ax - (4 - k), yy, (4 - k) * 2 + 1, 1);
+    }
+  }
+  // stegräknare och HOPPA ÖVER
+  drawText(ctx, `${save.guide.steg + 1}/${GUIDE.length}`, x + w - 4, y + h + 3, { color: 0x9a94b0, align: 'r' });
+  const hb = guideHoppa();
+  btn(ctx, hb, 'dark', {});
+  drawText(ctx, 'HOPPA ÖVER', hb.x + hb.w / 2, hb.y + 5, { color: 0xffffff, align: 'c' });
+}
+
 function startChamp(cup, quiet = false) {
   const opp = makeOpponents(cup, cup.cars || 5);
   save.champ = { cup: cup.id, race: 0, opp, pts: Object.fromEntries([...opp.map((o) => [o.name, 0]), ['Du', 0]]), grid: [...opp.map((o) => o.name), 'Du'] };
@@ -552,6 +619,7 @@ function settingsMenu() {
     { label: 'PEKSTYRNING', value: () => TOUCH_NAMES[touchKey()], ok: () => cycTouch(1), left: () => cycTouch(-1), right: () => cycTouch(1), info: () => TOUCH_INFO[touchKey()] },
     { label: 'NOTISER  >', ok: () => { sfx('ok'); G.menu = notisMenu(); }, info: () => 'VÄLJ VILKA PÅMINNELSER DU VILL HA' },
     ...(gcState().available ? [{ label: 'GAME CENTER', ok: () => { sfx('ok'); gcShow('dashboard'); }, info: () => 'TOPPLISTOR OCH PRESTATIONER' }] : []),
+    { label: 'VISA GUIDEN', ok: () => { sfx('ok'); guideStart(); }, info: () => 'GÅ IGENOM STARTSKÄRMEN IGEN' },
     { label: 'BETYGSÄTT', ok: () => { sfx('ok'); betygsatt(); }, info: () => 'SKRIV ETT OMDÖME I APP STORE' },
     { label: 'FLER SPEL  >', ok: () => { sfx('ok'); openFlerspel(() => { G.menu = settingsMenu(); G.state = 'sub'; layoutTouch(); }); }, info: () => 'VÅRA ANDRA SPEL I APP STORE' },
     { label: 'ÅTERSTÄLL KÖP', ok: () => { sfx('ok'); doRestore(); }, info: () => 'HÄMTAR KÖP DU GJORT TIDIGARE FRÅN APP STORE' },
@@ -1991,7 +2059,7 @@ function startServices() {
   startVanner({ namn: myName, rum: () => (NET.role === 'host' ? NET.code : null) }).then(() => { if (q.van && q.van !== V.kod) laggTill(q.van).then((v) => v && toast(`${v.namn} ÄR NU DIN VÄN!`, GRAD.green)); }).catch(() => {});
   startShop((k) => { toast(k ? PRODUCTS[k].name + ' ÄR KLART!' : 'KÖPEN ÄR ÅTERSTÄLLDA', GRAD.green); });
   startNotiser(openFromNotis);
-  try { window.Capacitor?.Plugins?.App?.addListener?.('appUrlOpen', (e) => { const l = parseLink(e && e.url); if (l.van && l.van !== V.kod) laggTill(l.van); if (l.rum) openFromNotis({ typ: 'bjud', rum: l.rum }); }); } catch { /* webben */ }
+  try { window.Capacitor?.Plugins?.App?.addListener?.('appUrlOpen', (e) => { const l = parseLink(e && e.url); if (l.van && l.van !== V.kod) laggTill(l.van); if (l.rum) openFromNotis({ typ: 'bjud', rum: l.rum }); else if (l.mars) openFromNotis({ open: 'gp' }); }); } catch { /* webben */ }
   if (q.rum) openFromNotis({ typ: 'bjud', rum: q.rum });
   try { window.Capacitor?.Plugins?.App?.getLaunchUrl?.().then((r) => { const l = parseLink(r && r.url); if (l.van && l.van !== V.kod) laggTill(l.van); if (l.rum) openFromNotis({ typ: 'bjud', rum: l.rum }); }).catch(() => {}); } catch { /* webben */ }
   if (pendingOpen) { const p = pendingOpen; pendingOpen = null; openFromNotis(p); }
@@ -2000,7 +2068,7 @@ function startServices() {
 function parseLink(url) {
   const s = String(url || '');
   const rum = (s.match(/[?&/]rum[=/]([A-Za-z]{4})\b/) || [])[1], van = (s.match(/[?&]van=([A-Za-z0-9]{6})\b/) || [])[1];
-  return { rum: rum && rum.toUpperCase(), van: van && van.toUpperCase() };
+  return { rum: rum && rum.toUpperCase(), van: van && van.toUpperCase(), mars: /^kurvkungen:\/\/(mars|gp)\b/i.test(s) };
 }
 // ett tryck på en notis eller en länk
 function openFromNotis(d) {
@@ -2010,7 +2078,7 @@ function openFromNotis(d) {
   if (d.typ === 'bjud' && d.rum) { if (NET.role) leaveOnline(); joinRoom(String(d.rum).toUpperCase()); return; }
   if (d.typ === 'rekord' && d.bana) { const base = String(d.bana).replace(/_r|_n/g, ''); qTrack = Math.max(0, BASE_TRACKS.indexOf(base)); qRev = /_r/.test(d.bana); qNight = /_n/.test(d.bana); G.menu = timeMenu(); G.state = 'sub'; toast('SLÅ TIDEN PÅ ' + trackName(d.bana), GRAD.gold); return; }
   if (d.typ === 'vecka') { openWeekly(); return; }
-  if (d.typ) { openFriends(); return; }
+  if (d.typ && !d.open) { openFriends(); return; }
   const o = d.open;
   if (o === 'snabb') { G.menu = quickMenu(); G.state = 'sub'; }
   else if (o === 'gp') openLadder();
@@ -2155,7 +2223,7 @@ function drawFade(dt) {
 function drawUI(t, dt) {
   {
     if (G.state === 'title') drawTitle(t);
-    else if (G.state === 'menu' && G.menu instanceof Grid) drawHub(t);
+    else if (G.state === 'menu' && G.menu instanceof Grid) { drawHub(t); drawGuide(t); }
     else if (G.state === 'menu' || G.state === 'sub') { dimBg(0.5); ctx.fillStyle = 'rgba(14,10,30,0.45)'; ctx.fillRect(-60, 0, VW + 120, 24); drawTopBar(VW - 6); G.menu.draw(ctx, VW, VH, t, null, null, null, 26); }
     else if (G.state === 'ladder') drawLadder(t);
     else if (G.state === 'daily') drawDaily(t);
@@ -2184,6 +2252,7 @@ function handle(a) {
   if (st === 'title') { if (a === 'ok' || (a && a.tap)) { sfx('ok'); if (!openDaily()) { G.menu = mainMenu(); G.state = 'menu'; } } return; }
   if (st === 'code') { codeAction(a); return; }
   if (st === 'lobby') { if (a !== 'pause') G.menu.action(a); return; }
+  if (guideHandle(a)) return;
   if (MENU_STATES.has(st)) { if (a === 'pause' && st === 'pause') { G.state = 'race'; layoutTouch(); return; } if (a !== 'pause') G.menu.action(a); return; }
   if (st === 'race' && G.race.f1) {
     const P = G.race.player;
@@ -2215,6 +2284,6 @@ boot().catch((e) => { console.error(e); G.msg = 'FEL: ' + e.message; });
 requestAnimationFrame(frame);
 
 // testkrokar
-window.KK = { G, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE };
+window.KK = { G, handle, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE };
 void onlineMenu; void SHOP_LEGENDS; void dayKey; void payGuld; void carGP; void notisApp; void CAR_ORDER;
 void THEMES; void TRACKS; void carSprite; void tw; void stopMusic; void REAR;

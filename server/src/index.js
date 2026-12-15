@@ -13,6 +13,7 @@
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC, APNS_HOST (bara test).
 import { DurableObject } from 'cloudflare:workers';
 
+import { TEXT, tidText } from './text.js';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 const svar = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS } });
 
@@ -35,23 +36,9 @@ const dagSv = (t = Date.now()) => fmtDag.format(new Date(t));
 const igar = (dag) => new Date(Date.parse(dag + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
 const natt = (t = Date.now()) => { const h = +fmtTim.format(new Date(t)); return h >= 21 || h < 8; };   // ingen push 21–08 (utom bjud/vän)
 
-// 1:41,8 (sv) eller 1:41.8 (övriga)
-export function tidText(ms, lang = 'sv') {
-  const tiondel = Math.round(ms / 100), m = Math.floor(tiondel / 600), s = Math.floor((tiondel % 600) / 10);
-  return `${m}:${String(s).padStart(2, '0')}${lang === 'sv' ? ',' : '.'}${tiondel % 10}`;
-}
+export { tidText };
 
-// Notistexterna (svenska och engelska; övriga språk får engelska)
-const TEXT = {
-  van: { sv: (n) => `${n} lade till dig som vän`, en: (n) => `${n} added you as a friend` },
-  inne: { sv: (n) => `${n} kör Kurvkungen just nu. Hoppa in?`, en: (n) => `${n} is playing Kurvkungen right now. Jump in?` },
-  bjud: { sv: (n, b, r) => `${n} bjuder in dig till ett lopp på ${b}. Rum ${r}.`, en: (n, b, r) => `${n} invites you to a race on ${b}. Room ${r}.` },
-  present: { sv: (n) => `${n} skickade 300 KR. Skicka tillbaka och få 300 själv.`, en: (n) => `${n} sent you 300 KR. Send some back and get 300 yourself.` },
-  rekord: {
-    sv: (n, b, a, d) => `${n} slog din tid på ${b}: ${tidText(a, 'sv')} mot din ${tidText(d, 'sv')}.`,
-    en: (n, b, a, d) => `${n} beat your time on ${b}: ${tidText(a, 'en')} vs your ${tidText(d, 'en')}.`,
-  },
-};
+// Notistexterna ligger i text.js (15 språk; saknas språket blir det engelska)
 const text = (typ, lang, ...a) => (TEXT[typ][lang] || TEXT[typ].en)(...a);
 
 // ---------- APNs (samma upplägg som Earn Your Time och Pixelcity) ----------
@@ -112,6 +99,19 @@ export default {
     if (url.pathname === '/test/stada') {
       if (!env.TEST_NYCKEL || String(d.nyckel || '') !== env.TEST_NYCKEL) return svar({ ok: false, fel: 'fel nyckel' }, 403);
       return svar({ ok: true, ...(await hub.stada((Array.isArray(d.koder) ? d.koder : []).map(kodRen).filter((k) => KOD_RE.test(k)))) });
+    }
+    // engångsnotis till spelare som inte varit inne på `dagar` dagar (t.ex. «Ny värld öppen»). torr: true = bara räkna.
+    if (url.pathname === '/test/nyhet') {
+      if (!env.TEST_NYCKEL || String(d.nyckel || '') !== env.TEST_NYCKEL) return svar({ ok: false, fel: 'fel nyckel' }, 403);
+      const typ = String(d.typ || '');
+      if (!TEXT[typ] || TEXT[typ].nyhet !== true) return svar({ ok: false, fel: 'okänd nyhet' }, 400);
+      const lista = await hub.nyhet(typ, Math.max(0, Number(d.dagar ?? 7)), Date.now(), Array.isArray(d.koder) ? d.koder.map(kodRen) : null);
+      const sprak = {};
+      for (const p of lista) sprak[p.lang] = (sprak[p.lang] || 0) + 1;
+      if (d.torr !== false) return svar({ ok: true, torr: true, antal: lista.length, sprak });
+      const res = [];
+      for (let i = 0; i < lista.length; i += 50) res.push(...(await skickaAlla(env, hub, lista.slice(i, i + 50))));
+      return svar({ ok: true, antal: lista.length, sprak, ok200: res.filter((r) => r.status === 200).length, fel: res.filter((r) => r.status !== 200).slice(0, 20) });
     }
     if (!VAGAR.has(url.pathname)) return svar({ ok: false, fel: 'okänd adress' }, 404);
     const r = await hub.anrop(url.pathname, d, Date.now());
@@ -357,6 +357,14 @@ export class Hub extends DurableObject {
   // token som Apple inte känner igen
   glom(tokens) {
     for (const t of tokens) this.sql.exec('DELETE FROM tokens WHERE token = ?', t);
+  }
+
+  // telefoner för en nyhetsnotis: spelare som inte varit inne på `dagar` dagar (eller bara `koder`, för prov)
+  nyhet(typ, dagar, nu, koder) {
+    const rader = koder
+      ? this.rader(`SELECT t.token, t.lang, t.kod FROM tokens t WHERE t.kod IN (${koder.map(() => '?').join(', ') || "''"})`, ...koder)
+      : this.rader('SELECT t.token, t.lang, t.kod FROM tokens t JOIN spelare s ON s.kod = t.kod WHERE s.inne_t IS NULL OR s.inne_t < ?', nu - dagar * 86400000);
+    return rader.map((r) => ({ till: r.kod, token: r.token, lang: r.lang || 'en', body: (TEXT[typ][r.lang] || TEXT[typ].en)(), collapse: typ, data: { typ, open: 'gp' } }));
   }
 
   // testspelare bort (bara via /test/stada med TEST_NYCKEL)
