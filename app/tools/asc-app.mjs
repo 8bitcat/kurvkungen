@@ -48,6 +48,7 @@ async function asfetch(url, opt) {
     }
     const v = senastAnrop + 1500 - Date.now(); if (v > 0) await new Promise((res) => setTimeout(res, v));
     senastAnrop = Date.now();
+    if (opt && opt.headers && opt.headers.Authorization) opt.headers.Authorization = `Bearer ${jwt()}`;   // ny token efter lång väntan
     const r = await fetch(url, opt);
     if (r.status !== 429 || forsok >= 40) return r;
     console.log('ASC svarar 429 (för många anrop) – väntar 60 s och försöker igen');
