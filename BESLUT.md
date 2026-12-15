@@ -4,3 +4,13 @@
 - 2026-12-14 · Ljudeffekter: 31 AI-ljud (Stable Audio, 3 varianter var) valda utan avlyssning efter spektrogram och mått (tools/sfx_valj.py, val i audio/sfx/val.json). UI-pipen (count, go, light, lap, final, menu, ok, back, deny) och motorslingorna är kvar som synt: pipen passar chiptune-stilen och motorernas tonhöjd styrs av spelet – de väntar på att Carl lyssnar. Släpps som OTA 0.9.4.
 - 2026-12-14 · Kurvkungen 1.1 (bygge 5, hembyggt i WSL) skickad till App Review 12-13 med AFTER_APPROVAL. TestFlight: IN_BETA_TESTING, Carl INSTALLED.
 - 2026-12-15 (Kontrolltornet «Dela + Fler spel»): Kurvkungen hade ingen Fler spel-ruta men är ett spel (grundregel 9), så rutan lades till under INSTÄLLNINGAR (SPELMENYER.md: «nås från start eller inställningar»). Delningen går via flerspel8.dela (kopierad oförändrad); inget @capacitor/share-plugin behövs eftersom navigator.share redan fungerar i appen, så det blev en självuppdatering (0.9.5) i stället för ett nytt bygge. Inbjudningslänken till webbspelet (?van=) togs bort; kompisen skriver in koden under LÄGG TILL VÄN.
+- 2026-12-15 (Kontrolltornet «Bygg om och skicka in», 1.2): rekommenderade val utan att fråga Carl.
+  - Expansionen: världen Mars (3 banor, GP 13–14, 2 vinstbilar), 4 Marslacker med samlingsbonus 300 guld, Dammstormen 750 guld,
+    nytt köp Marspaketet $2.99 = samma nivå som Startpaketet (befintliga köp oförändrade).
+  - Händelsen Marsveckan 22 dec–5 jan (svensk tid), In-App Event «Mars Week 2026» (MAJOR_UPDATE, länken kurvkungen://mars), 15 språk, ej Kina.
+  - Mars-banorna kommer med i dagens utmaning från 22 dec och i veckans GP från 2026-W53, så att alla tävlar på samma banor.
+  - Guiden (regel 1c) visas bara för nya spelare (save.coach = 0); befintliga spelare kan öppna den under INSTÄLLNINGAR.
+  - Översättningen gjordes av sju agenter (två språk var) och kollades med tools/langkoll.mjs. Valutan heter CR eller KR beroende på språk.
+  - Servernotisen «Ny värld öppen» skickas med /test/nyhet (torrkörning som standard) till spelare som inte varit inne på 7 dagar, efter att 1.2 är ute.
+  - PPO (test av produktsidan) skjuts till efter godkännandet: den kräver att 1.2 är ute.
+

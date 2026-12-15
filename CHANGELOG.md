@@ -1,5 +1,15 @@
 # Ändringar
 
+## 1.2 – 2026-12-15 (App Store, bygge 6)
+- Ny värld: Mars. Tre banor i låg gravitation – Marsbasen, Röda kanjonen och Olympus med vulkanen – också baklänges och på natten.
+- Två nya Grand Prix efter Kungens GP: Mars GP (vinn Marsrovern) och Röda planetens GP (vinn Röda raketen).
+- Marssamlingen: fyra nya lacker (Stjärnhimmel, Kratrar, Stoftstorm, Kretskort). Alla fyra ger 300 guld och en prestation.
+- Nya bilar i butiken: Dammstormen (750 guld) och köpet Marspaketet (Stjärnbussen, alla Marslacker på alla bilar och 200 guld).
+- Marsveckan 22 dec–5 jan: en gåva varje dag och dagens uppdrag (vinn på en Marsbana: 1 500 KR och 15 guld). Märket NYTT på GP-kortet.
+- Guiden på startskärmen för nya spelare: tryck på GARAGET, kugghjulet och SPELA. HOPPA ÖVER och INSTÄLLNINGAR → VISA GUIDEN.
+- Game Center: tre topplistor och tio prestationer. Betygsfrågan efter glada ögonblick.
+- 15 språk i spelet, i notiserna och i App Store.
+
 ## 0.9.5 – 2026-12-15
 - DELA INBJUDAN och DELA LÄNK delar nu Kurvkungens App Store-länk (apps.apple.com/app/id6845627013) med vänkoden eller rumskoden i texten, i stället för webbspelets adress. Utan delningsruta kopieras texten och länken.
 - Ny skärm FLER SPEL under INSTÄLLNINGAR: alla våra andra spel som är ute i App Store, med Apples ikon och namn. Ett tryck öppnar App Store. Listan hämtas från appar.8bitcat.io och uppdateras av sig själv; utan nät visas den sparade listan eller en inbyggd reservlista.
