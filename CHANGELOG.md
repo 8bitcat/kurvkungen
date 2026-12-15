@@ -1,5 +1,9 @@
 # Ändringar
 
+## 0.9.5 – 2026-12-15
+- DELA INBJUDAN och DELA LÄNK delar nu Kurvkungens App Store-länk (apps.apple.com/app/id6845627013) med vänkoden eller rumskoden i texten, i stället för webbspelets adress. Utan delningsruta kopieras texten och länken.
+- Ny skärm FLER SPEL under INSTÄLLNINGAR: alla våra andra spel som är ute i App Store, med Apples ikon och namn. Ett tryck öppnar App Store. Listan hämtas från appar.8bitcat.io och uppdateras av sig själv; utan nät visas den sparade listan eller en inbyggd reservlista.
+
 ## 0.9.4 – 2026-12-14
 - Nya ljudeffekter gjorda med AI: krockar, knuffar, skrap mot räcket, nitro, explosioner, landningar, alla vapen och fällor, djuren, plaskar, depåns mutterdragare, signalhornet, kassan och målfanfaren (31 ljud). De korta pipen i menyerna och vid starten är kvar som förut.
 

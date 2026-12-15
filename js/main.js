@@ -21,7 +21,8 @@ import { Mirror } from './mirror.js?v=7';
 import { makeAI } from './ai.js?v=7';
 import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=7';
 import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=7';
-import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, inbjudanLank, bytNamn } from './vanner.js?v=7';
+import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, bytNamn } from './vanner.js?v=7';
+import { FLERSPEL_RESERV } from './flerspel-lista.js?v=7';
 import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=7';
 import { startaAppuppdatering } from './appuppdatering.js?v=7';
 import { t as tr, LANG, setLang } from './lang.js?v=7';
@@ -527,6 +528,7 @@ function settingsMenu() {
     { label: 'LJUDEFFEKTER', value: () => (audio.sfx ? 'PÅ' : 'AV'), ok: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, left: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, right: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); } },
     { label: 'PEKSTYRNING', value: () => TOUCH_NAMES[touchKey()], ok: () => cycTouch(1), left: () => cycTouch(-1), right: () => cycTouch(1), info: () => TOUCH_INFO[touchKey()] },
     { label: 'NOTISER  >', ok: () => { sfx('ok'); G.menu = notisMenu(); }, info: () => 'VÄLJ VILKA PÅMINNELSER DU VILL HA' },
+    { label: 'FLER SPEL  >', ok: () => { sfx('ok'); openFlerspel(() => { G.menu = settingsMenu(); G.state = 'sub'; layoutTouch(); }); }, info: () => 'VÅRA ANDRA SPEL I APP STORE' },
     { label: 'ÅTERSTÄLL KÖP', ok: () => { sfx('ok'); doRestore(); }, info: () => 'HÄMTAR KÖP DU GJORT TIDIGARE FRÅN APP STORE' },
     { label: 'NOLLSTÄLL SPELET', value: () => (confirm ? 'SÄKER?' : ''), ok: () => { if (!confirm) { confirm = true; sfx('deny'); return; } resetSave(); location.reload(); }, info: () => 'RADERAR PENGAR, BILAR OCH REKORD.' },
     { label: 'TILLBAKA', ok: backToMain },
@@ -1452,7 +1454,7 @@ function drawLobby(t) {
 const fmtKr = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const MANAD = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
 const dateText = (d) => `${d.getDate()} ${MANAD[d.getMonth()]}`;
-const MENU_STATES = new Set(['menu', 'sub', 'garage', 'pause', 'gp', 'ladder', 'shop', 'pass', 'vanner', 'daily', 'weekly']);
+const MENU_STATES = new Set(['menu', 'sub', 'garage', 'pause', 'gp', 'ladder', 'shop', 'pass', 'vanner', 'daily', 'weekly', 'flerspel']);
 const toasts = [];
 function toast(text, grad = GRAD.gold, dur = 2.8) { toasts.push({ text: String(text).toUpperCase(), grad, t: dur }); if (toasts.length > 3) toasts.shift(); }
 function drawToasts(dt) {
@@ -1740,7 +1742,7 @@ let friendsRoot = null;
 function openFriends() {
   const items = [
     { label: 'DIN VÄNKOD', value: () => V.kod || (V.online ? '…' : 'OFFLINE'), vcol: () => 0xffcc33, info: () => 'GE KODEN TILL EN KOMPIS – ELLER DELA INBJUDAN' },
-    { label: 'DELA INBJUDAN', ok: () => { sfx('ok'); shareInvite(); }, info: () => 'LÄNKEN ÖPPNAR SPELET OCH GÖR ER TILL VÄNNER' },
+    { label: 'DELA INBJUDAN', ok: () => { sfx('ok'); shareInvite(); }, info: () => 'KOMPISEN FÅR APP STORE-LÄNKEN OCH DIN KOD' },
     { label: 'LÄGG TILL VÄN', ok: () => { sfx('ok'); openCode('van'); } },
     { label: 'SKAPA RUM', ok: () => { sfx('ok'); hostRoom(); }, info: () => 'DU BLIR VÄRD OCH KAN BJUDA IN VÄNNER' },
     { label: 'GÅ MED I RUM', ok: () => { sfx('ok'); openCode('rum'); }, info: () => 'SKRIV KODEN DU FÅTT AV VÄRDEN' },
@@ -1773,17 +1775,90 @@ function friendMenu(v) {
   ], { w: 230, back });
   G.menu.van = v;
 }
+// delar appens App Store-länk (js/flerspel8.js) med vänkoden eller rumskoden i texten – aldrig en webbadress
+const APP_ID = '6845627013';
 async function shareInvite() {
-  const url = inbjudanLank(NET.role === 'host' ? NET.code : null);
-  const text = LANG === 'sv' ? (NET.role === 'host' ? `Kör mot mig i Kurvkungen! Rum ${NET.code}` : `Bli min vän i Kurvkungen! Min kod: ${V.kod}`) : (NET.role === 'host' ? `Race me in Kurvkungen! Room ${NET.code}` : `Be my friend in Kurvkungen! My code: ${V.kod}`);
-  try { if (navigator.share) { await navigator.share({ title: 'Kurvkungen', text, url }); return; } } catch (e) { if (String(e && e.name) === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text + ' ' + url); toast('LÄNKEN ÄR KOPIERAD', GRAD.green); } catch { toast(url, GRAD.white, 6); }
+  const host = NET.role === 'host' && NET.code, sv = LANG === 'sv';
+  const text = host
+    ? (sv ? `Kör mot mig i Kurvkungen! Gå med i rum ${NET.code}${V.kod ? ` – min vänkod: ${V.kod}` : ''}` : `Race me in Kurvkungen! Join room ${NET.code}${V.kod ? ` – my friend code: ${V.kod}` : ''}`)
+    : V.kod ? (sv ? `Bli min vän i Kurvkungen! Min kod: ${V.kod}` : `Be my friend in Kurvkungen! My code: ${V.kod}`)
+      : (sv ? 'Kör mot mig i Kurvkungen!' : 'Race me in Kurvkungen!');
+  const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Kurvkungen' }) : 'avbruten';
+  if (r === 'kopierad') toast('LÄNKEN ÄR KOPIERAD', GRAD.green);
+  else if (r === 'avbruten' && !navigator.share && !window.Capacitor?.Plugins?.Share) toast(`APPS.APPLE.COM/APP/ID${APP_ID}`, GRAD.white, 6);
+}
+
+// ---------- fler spel från 8bitcat ----------
+// listan från appar.8bitcat.io (App Store direkt, bara spel som är ute, utan Kurvkungen); utan nät den sparade eller reservlistan
+const FS = { appar: null, ikoner: new Map() };
+function hamtaFlerspel() {
+  if (!window.flerspel8) { FS.appar = FLERSPEL_RESERV; return Promise.resolve(FS.appar); }
+  return window.flerspel8.hamta({ app: 'kurvkungen', bundle: 'io.eightbitcat.kurvkungen', reserv: FLERSPEL_RESERV })
+    .then((a) => { FS.appar = a && a.length ? a : FLERSPEL_RESERV; return FS.appar; })
+    .catch(() => { FS.appar = FLERSPEL_RESERV; return FS.appar; });
+}
+// Apples ikon nedskalad en gång per storlek, med avfasade pixelhörn; null tills den laddats (eller utan nät)
+function fsIkon(a, s) {
+  if (!a || !a.ikon) return null;
+  let e = FS.ikoner.get(a.ikon);
+  if (!e) {
+    e = { img: null, dukar: {} }; FS.ikoner.set(a.ikon, e);
+    const im = new Image();
+    im.onload = () => { e.img = im; };
+    im.src = a.ikon;
+  }
+  if (!e.img) return null;
+  if (!e.dukar[s]) {
+    const c = document.createElement('canvas'); c.width = c.height = s;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(e.img, 0, 0, s, s);
+    const k = s >= 32 ? [3, 2, 1] : s >= 16 ? [2, 1] : [1];
+    k.forEach((w, y) => { x.clearRect(0, y, w, 1); x.clearRect(s - w, y, w, 1); x.clearRect(0, s - 1 - y, w, 1); x.clearRect(s - w, s - 1 - y, w, 1); });
+    e.dukar[s] = c;
+  }
+  return e.dukar[s];
+}
+// typsnittet har bara versaler, siffror och några tecken
+const fsNamn = (n) => String(n || '').toUpperCase().replace(/&/g, '+').normalize('NFD').replace(/([AO])̈/g, (m, b) => (b === 'A' ? 'Ä' : 'Ö')).replace(/Å/g, 'Å').replace(/É/g, 'É').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9ÅÄÖÉ \-+!.:,?/%'()]/g, '');
+const oppnaApp = (a) => { sfx('ok'); st8('flerspel_oppna'); try { window.open(a.url, '_blank'); } catch { location.href = a.url; } };
+let fsBack = null;
+function openFlerspel(back) {
+  fsBack = back || fsBack;
+  const bygg = () => {
+    const appar = FS.appar || FLERSPEL_RESERV;
+    const keep = G.state === 'flerspel' && G.menu ? G.menu.sel : 0;
+    const items = appar.map((a) => ({ label: fsNamn(a.namn).slice(0, 34), app: a, img: (s) => fsIkon(a, s), ok: () => oppnaApp(a) }));
+    items.push({ label: 'TILLBAKA', ok: () => { sfx('back'); fsBack(); } });
+    G.menu = new Menu('FLER SPEL', items, { w: 230, back: () => fsBack(), rowH: 18 });
+    G.menu.sel = Math.min(keep, items.length - 1); G.menu.fix();
+    G.state = 'flerspel';
+    layoutTouch();
+  };
+  bygg();
+  hamtaFlerspel().then(() => { if (G.state === 'flerspel') bygg(); });
+}
+function drawFlerspel(t) {
+  dimBg(0.55);
+  const m = G.menu, r = m.draw(ctx, VW, VH, t, VW - 238, 6, 230);
+  const { LW, LH, cx } = leftPanel(r, 170);
+  drawText(ctx, 'FLER SPEL', cx, 14, { big: true, grad: GRAD.gold, align: 'c' });
+  drawText(ctx, 'FRÅN 8BITCAT', cx, 26, { color: 0xd8d4e8, align: 'c' });
+  const a = m.items[m.sel] && m.items[m.sel].app;
+  if (!a) return;
+  const s = 48, im = fsIkon(a, s), ix = cx - s / 2, iy = 40;
+  rrect(ctx, ix - 2, iy - 2, s + 4, s + 4, 'rgba(6,4,14,0.6)', 4);
+  if (im) ctx.drawImage(im, ix, iy);
+  else { rrect(ctx, ix, iy, s, s, 'rgba(255,255,255,0.08)', 4); drawText(ctx, fsNamn(a.namn).slice(0, 1), cx, iy + 20, { big: true, scale: 1, grad: GRAD.gold, align: 'c' }); }
+  let y = iy + s + 8;
+  for (const l of wrap(fsNamn(a.namn), LW - 16).slice(0, 2)) { drawText(ctx, l, cx, y, { color: 0xffe080, align: 'c' }); y += 9; }
+  if (a.genre) drawText(ctx, fsNamn(a.genre), cx, y + 1, { color: 0x9a94b0, align: 'c' });
+  drawText(ctx, 'TRYCK FÖR ATT ÖPPNA APP STORE', cx, 8 + LH - 14, { color: 0x7ae06a, align: 'c' });
 }
 // rummets inbjudningsrader (värden)
 function inviteItems() {
   return [
     { label: 'BJUD IN VÄNNER', value: () => (V.vanner.length ? V.vanner.length + ' ST' : 'INGA ÄN'), ok: async () => { if (!V.vanner.length) { sfx('deny'); toast('LÄGG TILL VÄNNER UNDER SPELA MED KOMPISAR', GRAD.gold); return; } sfx('ok'); const j = await bjud(V.vanner.map((v) => v.kod), NET.code, trackName(lobbyTrack())); toast(j ? `INBJUDAN SKICKAD TILL ${j.skickade ?? V.vanner.length} VÄNNER` : 'INBJUDAN GICK INTE FRAM', j ? GRAD.green : GRAD.red); }, info: () => 'ALLA DINA VÄNNER FÅR EN NOTIS' },
-    { label: 'DELA LÄNK', ok: () => { sfx('ok'); shareInvite(); }, info: () => 'KOMPISAR UTAN APPEN KÖR I WEBBLÄSAREN' },
+    { label: 'DELA LÄNK', ok: () => { sfx('ok'); shareInvite(); }, info: () => 'KOMPISEN FÅR APP STORE-LÄNKEN OCH RUMSKODEN' },
   ];
 }
 function drawFriends(t) {
@@ -2060,6 +2135,7 @@ function drawUI(t, dt) {
     else if (G.state === 'shop') drawShop(t);
     else if (G.state === 'pass') drawPass(t);
     else if (G.state === 'vanner') drawFriends(t);
+    else if (G.state === 'flerspel') drawFlerspel(t);
     else if (G.state === 'weekly') drawWeekly(t);
     else if (G.state === 'garage') drawGarage(t);
     else if (G.state === 'gp') drawGP(t);
@@ -2112,6 +2188,6 @@ boot().catch((e) => { console.error(e); G.msg = 'FEL: ' + e.message; });
 requestAnimationFrame(frame);
 
 // testkrokar
-window.KK = { G, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE };
+window.KK = { G, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE };
 void onlineMenu; void SHOP_LEGENDS; void dayKey; void payGuld; void carGP; void notisApp; void CAR_ORDER;
 void THEMES; void TRACKS; void carSprite; void tw; void stopMusic; void REAR;

@@ -63,5 +63,3 @@ export const veckotid = (bana, vecka, tid) => api('/veckotid', { bana, vecka, ti
 export async function topplista(bana, vecka) { const j = await api('/topplista', { bana, vecka }); return j?.rader || null; }
 export const pushToken = (token, lang = 'sv') => api('/token', { token, lang });
 export const vanMed = (kod) => V.vanner.find((v) => v.kod === kod);
-// länk som öppnar rummet (appen via ?rum=, annars webbspelet) och lägger till avsändaren som vän
-export const inbjudanLank = (rum) => `https://8bitcat.github.io/kurvkungen/?${rum ? 'rum=' + rum + '&' : ''}van=${V.kod || ''}`;

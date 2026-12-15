@@ -175,7 +175,15 @@ export class Menu {
       if (on) btn(ctx, r, 'primary', { pressed });
       else rrect(ctx, r.x, r.y + (pressed ? 1 : 0), r.w, r.h, pressed ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.045)', 3);
       const col = dis ? 0x6a6478 : on ? 0xffffff : it.danger ? 0xff8a78 : 0xd8d4e8;
-      drawText(ctx, it.label, X + 11, ty, { color: col });
+      let lx = X + 11;
+      // liten bild före texten (Fler spel: appens ikon); it.img(storlek) → duk eller null
+      if (it.img) {
+        const s = r.h - 2, im = it.img(s), iy = r.y + 1 + (pressed ? 1 : 0);
+        if (im) ctx.drawImage(im, r.x + 3, iy, s, s);
+        else rrect(ctx, r.x + 3, iy, s, s, 'rgba(255,255,255,0.1)', 3);
+        lx = r.x + 3 + s + 5;
+      }
+      drawText(ctx, it.label, lx, ty, { color: col });
       let rx = X + W - 10;
       if (this.armed(it)) drawText(ctx, 'TRYCK IGEN', rx, ty, { color: on ? 0xffffff : 0xff8a78, align: 'r' });
       if (it.chev) { icon(ctx, 'chev', rx - 3, ty, 1, on ? '#ffffff' : '#8a84a0'); rx -= 10; }
