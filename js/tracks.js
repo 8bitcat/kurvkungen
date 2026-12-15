@@ -83,6 +83,19 @@ export const THEMES = {
     hillAmp: 6, detAmp: 3, cliffShore: 1, beach: 10, forest: 2, treeDensity: 0.2, trees: ['sten', 'sten', 'lampa'],
     rocks: 0.8, fill: 2.2, cut: 0.8, outside: 0x07070e, ground: 'moon', craters: true, grav: 0.42, lamps: true, animals: ['alien'],
   },
+  // Mars (1.2): rostrött damm, mörk basalt, sjöar av frusen koldioxid (is som på fjället), lägre tyngd än jorden.
+  // ground 'moon' ger kratrar och månens markmönster; stone och dust färgar stenarna och dammet.
+  mars: {
+    name: 'Mars',
+    grass: 0xc4663c, grass2: 0xd8844e, grass3: 0xa44e32, dirt: 0x8a3e2a, sand: 0xe0a46a, sand2: 0xcc8a52,
+    road: 0x4c484e, line: 0x5ee0f0, edge: 0xf6ece2, shoulder: 0x7c4c3a, curbR: 0xe8742a, curbW: 0xf6ece2,
+    rock: 0x4e3c40, rock2: 0x664e4c, rockDk: 0x2a2026, deck: 0x8c7c78,
+    water: 0xead8d8, water2: 0xfff4ee, waterDeep: 0xc8acb4, foam: 0xfff8f2, ice: true,
+    leaf: 0x6a4a40, leaf2: 0x7a5a4c, leafDk: 0x3a2a2a, trunk: 0x4a3a3a,
+    hillAmp: 9, detAmp: 3, cliffShore: 0.55, beach: 12, forest: 2, treeDensity: 0.16, trees: ['sten', 'sten', 'sten', 'sten', 'sten', 'lampa'],
+    rocks: 0.55, mesa: 0.63, mesaH: 26, fill: 2.2, cut: 0.8, outside: 0xdcae96, ground: 'moon', craters: true, grav: 0.6, lamps: true,
+    stone: 0x5a4246, dust: 0xd88a5a, animals: ['alien'],
+  },
 };
 
 export const TRACKS = {
@@ -181,6 +194,44 @@ export const TRACKS = {
     ],
     lakes: [], rivers: [],
   },
+  // ---------- Mars (1.2): tre banor med stigande svårighet ----------
+  marsbasen: {
+    id: 'marsbasen', name: 'Marsbasen', theme: 'mars', size: [2048, 2048], seed: 211, hw: 28,
+    points: [
+      [560, 1700, 18], [980, 1750, 18], [1380, 1690, 20, { jump: 9 }], [1700, 1540, 22], [1790, 1300, 24],
+      [1700, 1080, 26], [1450, 980, 26], [1240, 860, 26], [1300, 640, 28], [1560, 560, 28],
+      [1760, 420, 28], [1640, 240, 28], [1360, 250, 26], [1100, 380, 24], [860, 300, 24],
+      [600, 260, 22], [360, 360, 22], [280, 600, 20], [480, 780, 20], [700, 900, 20],
+      [620, 1120, 20], [380, 1180, 20], [260, 1400, 18], [340, 1600, 18],
+    ],
+    lakes: [{ x: 1050, y: 1260, rx: 240, ry: 160, rot: 0.25 }],
+    rivers: [],
+  },
+  rodakanjonen: {
+    id: 'rodakanjonen', name: 'Röda kanjonen', theme: 'mars', size: [2048, 2048], seed: 223, hw: 28,
+    points: [
+      [520, 1720, 16], [900, 1760, 16], [1240, 1720, 18], [1420, 1580, 20], [1300, 1400, 22],
+      [1480, 1240, 22], [1740, 1200, 24], [1800, 980, 26], [1620, 820, 26], [1760, 620, 28],
+      [1700, 380, 30], [1460, 260, 30], [1220, 400, 28], [1000, 300, 26], [760, 420, 26],
+      [900, 640, 24], [1100, 780, 24], [1000, 1000, 22], [760, 1080, 22], [560, 900, 22],
+      [380, 700, 20], [240, 900, 20], [300, 1180, 18], [500, 1300, 18], [380, 1520, 16],
+    ],
+    lakes: [],
+    rivers: [{ w: 50, pts: [[2100, 1060], [1600, 1060], [1300, 1180], [1100, 1240], [800, 1240], [500, 1120], [-60, 1060]] }],
+  },
+  olympus: {
+    id: 'olympus', name: 'Olympus', theme: 'mars', size: [2048, 2048], seed: 239, hw: 28,
+    points: [
+      [560, 1740, 14], [960, 1770, 14], [1320, 1730, 16], [1640, 1640, 20], [1790, 1460, 24],
+      [1600, 1330, 28], [1340, 1330, 30], [1200, 1200, 33], [1390, 1080, 36], [1650, 1060, 40],
+      [1800, 900, 44], [1620, 760, 47], [1420, 760, 50], [1300, 620, 53], [1400, 470, 56],
+      [1560, 320, 58], [1360, 220, 58], [1080, 260, 56], [900, 420, 52], [700, 330, 48],
+      [460, 260, 44], [280, 420, 40], [420, 620, 36], [640, 700, 32], [560, 900, 28],
+      [320, 980, 24], [250, 1240, 20], [360, 1500, 16],
+    ],
+    volcano: { x: 900, y: 980, r: 500, h: 150, crater: 120 },
+    lakes: [], rivers: [],
+  },
 };
 // Varje bana finns även baklänges och på natten (samma terräng)
 for (const id of Object.keys(TRACKS)) {
@@ -271,7 +322,7 @@ for (const id of Object.keys(GP_TRACKS)) {
   TRACKS[id + '_n'] = { ...GP_TRACKS[id], id: id + '_n', base: id, night: true };
 }
 export const GP_ORDER = ['kungsringen', 'okenringen', 'hamnslingan', 'fjallringen', 'hostringen', 'palmringen'];
-export const BASE_TRACKS = ['sjoviken', 'kanjonen', 'fjallet', 'hostgarden', 'hamnstaden', 'palmon', 'vulkanen', 'manbasen'];
+export const BASE_TRACKS = ['sjoviken', 'kanjonen', 'fjallet', 'hostgarden', 'hamnstaden', 'palmon', 'vulkanen', 'manbasen', 'marsbasen', 'rodakanjonen', 'olympus'];
 export const TRACK_ORDER = BASE_TRACKS.flatMap((b) => [b, b + '_r', b + '_n', b + '_r_n']);
 export const trackName = (id) => {
   const t = TRACKS[id], base = TRACKS[t.base || id];

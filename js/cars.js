@@ -42,8 +42,13 @@ export const PATTERNS = {
   enfarg: { name: 'Enfärgad', price: 0 }, rander: { name: 'Ränder', price: 0 }, flammor: { name: 'Flammor', price: 1500 },
   rutor: { name: 'Rutflagga', price: 1000 }, kamo: { name: 'Kamouflage', price: 1200 }, blixtar: { name: 'Blixtar', price: 1400 },
   prickar: { name: 'Prickar', price: 800 }, tiger: { name: 'Tiger', price: 1600 },
+  // 1.2: Marssamlingen – alla fyra (på vilka bilar som helst) ger 300 guld och prestationen Marssamlaren
+  stjarnor: { name: 'Stjärnhimmel', price: 1800, mars: true }, kratrar: { name: 'Kratrar', price: 2000, mars: true },
+  stoftstorm: { name: 'Stoftstorm', price: 2200, mars: true }, kretskort: { name: 'Kretskort', price: 2500, mars: true },
 };
-export const PATTERN_ORDER = ['rander', 'enfarg', 'flammor', 'rutor', 'kamo', 'blixtar', 'prickar', 'tiger'];
+export const PATTERN_ORDER = ['rander', 'enfarg', 'flammor', 'rutor', 'kamo', 'blixtar', 'prickar', 'tiger', 'stjarnor', 'kratrar', 'stoftstorm', 'kretskort'];
+export const MARS_PATTERNS = ['stjarnor', 'kratrar', 'stoftstorm', 'kretskort'];
+export const MARS_BONUS = 300;
 
 export const FRONT = {
   kulspruta: { name: 'Kulspruta', short: 'KULSPRUTA', price: 0, ammo: 60, perLvl: 20, prices: [800, 1600, 2800], desc: 'Snabba skott rakt fram.' },

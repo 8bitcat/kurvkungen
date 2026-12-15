@@ -154,6 +154,19 @@ export function generateWorld(def) {
     }
     craterF = (x, y) => { const gx = Math.min(CW - 1, x >> 1), gy = Math.min(CH - 1, y >> 1); return cg[gy * CW + gx]; };
   }
+  // vulkanberg (Olympus): sköldvulkan med kaldera, def.volcano = { x, y, r, h, crater }
+  let volcF = null;
+  if (def.volcano) {
+    const V = def.volcano, c = V.crater / V.r, rimH = V.h * (1 - c) ** 1.3;
+    volcF = (x, y) => {
+      const dx = x - V.x, dy = y - V.y, d = Math.hypot(dx, dy) / V.r;
+      if (d >= 1) return 0;
+      // raviner nerför sidorna och en ojämn kraterkant
+      const l = Math.hypot(dx, dy) + 1e-6, rav = 1 + (vnoise(dx / l * 6 + 9 + d * 2, dy / l * 6 + 9 - d * 2, seed + 13) - 0.5) * 0.4;
+      if (d > c) return V.h * (1 - d) ** 1.3 * rav;
+      return rimH * (1 + (rav - 1) * (d / c) ** 4) - V.h * 0.12 * (1 - (d / c) ** 2);
+    };
+  }
 
   // Broar: där vatten finns under vägen
   for (let i = 0; i < T.n; i++) {
@@ -191,6 +204,7 @@ export function generateWorld(def) {
         land += th.mesaH * (sm(th.mesa, th.mesa + 0.018, mv) + 0.6 * sm(th.mesa + 0.1, th.mesa + 0.118, mv)) * sm(60, 110, dist);
       }
       if (craterF) land += craterF(x, y) * sm(hw + 14, hw + 60, dist);
+      if (volcF) land += volcF(X, Y);
       if (land < 3) land = 3;
       const wob = wobF(X, Y);
       const wd = water(X, Y, wob);
@@ -407,7 +421,7 @@ export function generateWorld(def) {
     const kinds = th.trees;
     let kind = kinds[Math.floor(hash(gx, gy, seed + 34) * kinds.length)];
     const g = Hm[ci];
-    if (g + TREE_H[kind] > C[ci] + 5) { kind = th.ground === 'sand' ? 'buske' : 'buske'; if (g + 10 > C[ci] + 3) continue; }
+    if (g + TREE_H[kind] > C[ci] + 5) { kind = th.ground === 'moon' ? 'sten' : 'buske'; if (g + 10 > C[ci] + 3) continue; }
     const v = Math.floor(hash(gx, gy, seed + 35) * 4);
     objects.push({ k: kind, x, y, z: g, v });
     const th2 = TREE_H[kind];

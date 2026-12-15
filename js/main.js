@@ -10,7 +10,7 @@ import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from '
 import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches, driveTouch, DRAG_R } from './input.js?v=7';
 import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=9';
 import { save, persist, resetSave, hadSave } from './save.js?v=7';
-import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats } from './cars.js?v=7';
+import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats, MARS_PATTERNS, MARS_BONUS } from './cars.js?v=7';
 import { TRACKS, TRACK_ORDER, BASE_TRACKS, trackName, THEMES, GP_ORDER } from './tracks.js?v=7';
 import { TEAMS, COMPOUNDS, COMPOUND_ORDER, POINTS as F1_POINTS, LAP_OPTIONS, teamById, f1Stats } from './f1.js?v=7';
 import { lapEstimate } from './gp.js?v=7';
@@ -19,7 +19,8 @@ import { css } from './pix.js?v=7';
 import { Host, Client, snapshot } from './net.js?v=7';
 import { Mirror } from './mirror.js?v=7';
 import { makeAI } from './ai.js?v=7';
-import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey } from './prog.js?v=7';
+import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey, marsHar, marsSamling } from './prog.js?v=7';
+import { HANDELSE, aktiv as handelseAktiv, taGava, uppdragVunnet, uppdragKlart, dagNr, dagar as handelseDagar, isMars } from './handelse.js?v=7';
 import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=7';
 import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, bytNamn } from './vanner.js?v=7';
 import { FLERSPEL_RESERV } from './flerspel-lista.js?v=7';
@@ -33,7 +34,8 @@ startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på w
 // anonym statistik till stats.8bitcat.io (js/stats8.js): slumpat id, vilka dagar och vilka steg nedan
 try { window.stats8?.start('kurvkungen', { version: VERSION, befintlig: hadSave }); } catch { /* utan statistik */ }
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ok */ } };
-gcLogin(); // Game Center: tyst inloggning i appen, ingenting på webben – spelet väntar aldrig
+gcLogin();
+setTimeout(() => kollaMars(), 3000);   // Marssamlingen för den som redan har lackerna // Game Center: tyst inloggning i appen, ingenting på webben – spelet väntar aldrig
 // steg som bara räknas första gången (sparas i profilen)
 function st8en(h) { save.st8 = save.st8 || []; if (save.st8.includes(h)) return; save.st8.push(h); persist(); st8(h); }
 // ett lopp i mål (alla lägen): första loppet, introduktionen (de tre första loppen med knapptips), första vinsten
@@ -49,6 +51,8 @@ function malLopp(place) {
     save.vinstVecka.n++;
     gcScore('vinstvecka', save.vinstVecka.n);
     betygOgonblick('vinst', { ny: save.loppN < 8 });
+    const u = uppdragVunnet(cfg.track);
+    if (u) toast(`${HANDELSE.namn}: DAGENS UPPDRAG KLART! +${fmtKr(u.kr)} KR +${u.guld} GULD`, GRAD.gold, 4);
   }
   gcAchieve('lopp100', Math.min(100, save.loppN));
   if ((save.streak?.n || 0) >= 7) gcAchieve('streak7');
@@ -452,6 +456,9 @@ function drawHeroGP(c, r0, st) {
   drawText(c, 'ALLA GP', r.x + r.w - 14 - aw, r.y + 8 + d, { color: 0xd8d4e8 });
   icon(c, 'chev', r.x + r.w - 10, r.y + 8 + d, 1, '#d8d4e8');
   drawText(c, cur ? `LOPP ${save.champ.race + 1} AV ${cur.tracks.length} · ${g.name}` : g.name, r.x + 8, r.y + 20 + d, { color: 0xffe080 });
+  // E6: «NYTT» tills spelaren har öppnat GP-stegen efter uppdateringen, och Marsveckan medan den pågår
+  if (!save.sagMars) badge(c, r.x + 8 + tw('GRAND PRIX', { big: true }) + 20, r.y + 11 + d, 'NYTT', '#d83a2a');
+  if (handelseAktiv()) drawText(c, uppdragKlart() ? `${HANDELSE.namn} · DAGENS UPPDRAG KLART` : `${HANDELSE.namn} · VINN PÅ MARS: +${fmtKr(HANDELSE.kr)} KR`, r.x + 8, r.y + 31 + d, { color: uppdragKlart() ? 0x7ae06a : 0xff8a5a });
   const car = g.car, own = !!save.garage[car];
   const py = r.y + Math.round(r.h * 0.5) - 18 + d;
   spinCar(car, cx, py, t, !own && !gpOpen(i));
@@ -493,7 +500,9 @@ function tab(ic, label, extra) {
     if (e) drawText(c, e, x + iw + 6 + lw + 8, ty, { color: 0xffe080 });
   };
 }
-const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; };
+const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; handelseGava(); };
+// Marsveckan (js/handelse.js): dagens gåva när startskärmen visas
+function handelseGava() { const n = taGava(); if (n) { sfx('buy'); toast(`${HANDELSE.namn} DAG ${dagNr()} AV ${handelseDagar()}: +${n} GULD`, GRAD.gold, 4); } }
 // ---------- guiden (grundregel 1c): spelaren trycker på de riktiga knapparna för att komma vidare ----------
 // Visas första gången startskärmen öppnas för en ny spelare (inte för den som redan kört lopp). Steg med `mal` går
 // vidare först när spelaren trycker på just den knappen; resten av skärmen är nedtonad och tar inte emot tryck.
@@ -703,8 +712,8 @@ function openGarage(back) {
       value: () => PATTERNS[pat].name.toUpperCase() + (owned() && !g().patterns.includes(pat) ? '  ' + PATTERNS[pat].price + ' KR' : ''),
       left: () => { const i = PATTERN_ORDER.indexOf(pat); pat = PATTERN_ORDER[(i + PATTERN_ORDER.length - 1) % PATTERN_ORDER.length]; if (g().patterns.includes(pat)) { g().pattern = pat; persist(); } },
       right: () => { const i = PATTERN_ORDER.indexOf(pat); pat = PATTERN_ORDER[(i + 1) % PATTERN_ORDER.length]; if (g().patterns.includes(pat)) { g().pattern = pat; persist(); } },
-      ok: () => { if (g().patterns.includes(pat)) return; if (pay(PATTERNS[pat].price)) { g().patterns.push(pat); g().pattern = pat; persist(); } },
-      info: () => (owned() && !g().patterns.includes(pat) ? `KÖP LACKEN FÖR ${PATTERNS[pat].price} KR (ENTER)` : 'BLÄDDRA MED VÄNSTER/HÖGER'),
+      ok: () => { if (g().patterns.includes(pat)) return; if (pay(PATTERNS[pat].price)) { g().patterns.push(pat); g().pattern = pat; persist(); kollaMars(); } },
+      info: () => { const a = owned() && !g().patterns.includes(pat) ? `KÖP LACKEN FÖR ${PATTERNS[pat].price} KR (ENTER)` : 'BLÄDDRA MED VÄNSTER/HÖGER'; return PATTERNS[pat].mars ? [a, save.marsSamling ? 'MARSSAMLINGEN KLAR' : `MARSSAMLINGEN ${marsHar().length}/${MARS_PATTERNS.length} · ALLA FYRA = ${MARS_BONUS} GULD`] : a; },
     },
     { label: 'UPPGRADERINGAR  >', dis: () => !owned(), ok: () => { sfx('ok'); G.menu = sub('UPPGRADERINGAR', UPG_ORDER.map(upItem)); }, info: () => 'MOTOR, DÄCK, PANSAR, NITRO, RAMBOCK, STRÅLKASTARE' },
     { label: 'TILLBEHÖR  >', dis: () => !owned(), ok: () => { sfx('ok'); G.menu = sub('TILLBEHÖR', ACC_ORDER.map(accItem)); }, info: () => 'SPOILER, SPIKDÄCK, SJÄLVLAGNING, NEON, TUTA, TURBO' },
@@ -907,7 +916,7 @@ function afterRace() {
   // tillbaka till menyn med loppets bana som bakgrund
   G.results = null;
   startAttract();
-  G.menu = mainMenu(); G.state = 'menu';
+  backToMain();
   startMusic('menu');
 }
 
@@ -1553,6 +1562,8 @@ const MANAD = ['JAN', 'FEB', 'MARS', 'APR', 'MAJ', 'JUNI', 'JULI', 'AUG', 'SEP',
 const dateText = (d) => `${d.getDate()} ${MANAD[d.getMonth()]}`;
 const MENU_STATES = new Set(['menu', 'sub', 'garage', 'pause', 'gp', 'ladder', 'shop', 'pass', 'vanner', 'daily', 'weekly', 'flerspel']);
 const toasts = [];
+// Marssamlingen klar? → toast + prestation (efter köp av lack och köp i butiken, och vid start)
+function kollaMars() { const b = marsSamling(); if (b) { sfx('buy'); toast(`MARSSAMLINGEN KLAR! +${b} GULD`, GRAD.gold, 4); gcAchieve('marssamling'); } }
 function toast(text, grad = GRAD.gold, dur = 2.8) { toasts.push({ text: String(text).toUpperCase(), grad, t: dur }); if (toasts.length > 3) toasts.shift(); }
 function drawToasts(dt) {
   let y = 30 + (toasts.length - 1) * 18;
@@ -1611,6 +1622,7 @@ const leftPanel = (r, minH = 168) => { const LW = Math.max(150, VW - r.W - 24), 
 
 // ---------- Grand Prix-stegen ----------
 function openLadder() {
+  if (!save.sagMars) { save.sagMars = true; persist(); }
   const items = GPS.map((g, i) => ({
     label: `${i + 1}. ${g.name}`, gi: i,
     value: () => (gpWon(i) ? 'VUNNEN' : save.cups[g.id] ? ordinal(save.cups[g.id].best) : gpOpen(i) ? 'ÖPPEN' : 'LÅST'),
@@ -1662,7 +1674,7 @@ function openDaily() {
   if (!r) return false;
   if (r.tillbaka && !r.dag && !r.hot) { toast('VÄLKOMMEN TILLBAKA! +2 000 KR', GRAD.green); return false; }
   G.daily = r;
-  const done = () => { G.daily = null; G.menu = mainMenu(); G.state = 'menu'; };
+  const done = () => { G.daily = null; backToMain(); };
   if (r.hot) {
     G.menu = new Menu(null, [
       { label: `RÄDDA STREAKEN – ${FRYS_PRIS} GULD`, value: () => `${save.guld} GULD`, ok: () => { const x = saveStreak(true); if (!x) { sfx('deny'); toast('FÖR LITE GULD – SE BUTIKEN', GRAD.red); return; } sfx('buy'); G.daily = x; G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); done(); } }], { w: 200 }); } },
@@ -1674,8 +1686,8 @@ function openDaily() {
   return true;
 }
 function dailyMenuHot() { G.daily = { hot: true, n: save.streak.n }; openDaily.hotMenu = true; const x = G.menu; void x; return new Menu(null, [
-  { label: `RÄDDA STREAKEN – ${FRYS_PRIS} GULD`, value: () => `${save.guld} GULD`, ok: () => { const r = saveStreak(true); if (!r) { sfx('deny'); toast('FÖR LITE GULD', GRAD.red); return; } sfx('buy'); G.daily = r; G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); G.daily = null; G.menu = mainMenu(); G.state = 'menu'; } }], { w: 200 }); } },
-  { label: 'BÖRJA OM PÅ DAG 1', ok: () => { sfx('back'); G.daily = saveStreak(false); G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); G.daily = null; G.menu = mainMenu(); G.state = 'menu'; } }], { w: 200 }); } },
+  { label: `RÄDDA STREAKEN – ${FRYS_PRIS} GULD`, value: () => `${save.guld} GULD`, ok: () => { const r = saveStreak(true); if (!r) { sfx('deny'); toast('FÖR LITE GULD', GRAD.red); return; } sfx('buy'); G.daily = r; G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); G.daily = null; backToMain(); } }], { w: 200 }); } },
+  { label: 'BÖRJA OM PÅ DAG 1', ok: () => { sfx('back'); G.daily = saveStreak(false); G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); G.daily = null; backToMain(); } }], { w: 200 }); } },
 ], { w: 240 }); }
 function drawDaily(t) {
   dimBg(0.6);
@@ -1723,7 +1735,7 @@ function openShop(back = backToMain, tab = null) {
     vcol: () => (PRODUCTS[k].once && save.kop[k] ? 0x7ae06a : 0xffe080),
     ok: () => buyIAP(k),
   });
-  const offers = () => sub('ERBJUDANDEN', ['start', 'dubbla', 'allabilar', 'pass'].map(iap));
+  const offers = () => sub('ERBJUDANDEN', ['marspaket', 'start', 'dubbla', 'allabilar', 'pass'].map(iap));
   const gold = () => sub('GULD', ['guld120', 'guld650', 'guld1400', 'guld3000'].map(iap));
   const legends = () => sub('LEGENDBILAR', SHOP_LEGENDS.map((id) => ({
     label: CARS[id].name.toUpperCase(), shop: { kind: 'legend', id },
@@ -1753,7 +1765,7 @@ async function buyIAP(k) {
   shopBusy = true;
   const r = await buy(k);
   shopBusy = false;
-  if (r === 'ok') { sfx('buy'); toast(PRODUCTS[k].guld ? `+${PRODUCTS[k].guld} GULD!` : PRODUCTS[k].name + ' ÄR DITT!', GRAD.green); }
+  if (r === 'ok') { sfx('buy'); toast(PRODUCTS[k].guld ? `+${PRODUCTS[k].guld} GULD!` : PRODUCTS[k].name + ' ÄR DITT!', GRAD.green); kollaMars(); }
   else if (r === 'har') toast('DET HAR DU REDAN', GRAD.gold);
   else if (r === 'vantar') toast('KÖPET VÄNTAR PÅ GODKÄNNANDE', GRAD.gold);
   else if (r !== 'avbrutet') { sfx('deny'); toast('KÖPET GICK INTE IGENOM', GRAD.red); }
@@ -1765,7 +1777,7 @@ async function doRestore() {
   else toast(r ? `${r} KÖP ÅTERSTÄLLDA` : 'INGA KÖP ATT ÅTERSTÄLLA', GRAD.green);
 }
 const SHOP_DESC = {
-  offers: 'STARTPAKETET, DUBBLA PENGAR, HELA GARAGET OCH KUNGAPASSET.',
+  offers: 'MARSPAKETET, STARTPAKETET, DUBBLA PENGAR, HELA GARAGET OCH KUNGAPASSET.',
   gold: 'GULD KÖPER LEGENDBILAR, STREAKFRYSNINGAR OCH KAN VÄXLAS TILL KRONOR.',
   legends: 'LEGENDBILAR HAR SAMMA VÄRDEN SOM SIN VANLIGA MODELL – BARA ETT EGET UTSEENDE.',
   swap: 'VÄXLA GULD TILL KRONOR, ELLER KÖP EN FRYSNING SOM RÄDDAR STREAKEN.',
@@ -2249,7 +2261,7 @@ function handle(a) {
   if (G.state === 'code') { codeAction(a); return; }
   if (a === 'music') { toggleMusic(); return; }
   const st = G.state;
-  if (st === 'title') { if (a === 'ok' || (a && a.tap)) { sfx('ok'); if (!openDaily()) { G.menu = mainMenu(); G.state = 'menu'; } } return; }
+  if (st === 'title') { if (a === 'ok' || (a && a.tap)) { sfx('ok'); if (!openDaily()) { backToMain(); } } return; }
   if (st === 'code') { codeAction(a); return; }
   if (st === 'lobby') { if (a !== 'pause') G.menu.action(a); return; }
   if (guideHandle(a)) return;

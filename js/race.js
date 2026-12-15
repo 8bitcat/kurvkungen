@@ -466,7 +466,7 @@ export class Race {
       const ry = c.wid / 2 - 1, rf = c.len / 2 - 3;
       if (sliding && onRoad) for (const side of [-ry, ry]) for (const o of [-rf, rf - 1]) W.mark(c.x + fx * o - fy * side, c.y + fy * o + fx * side, c.z, '#2a2630', 0.32);
       if (!onRoad && c.speed > 40 && Math.random() < 0.7) {
-        const col = c.surf === 'snow' ? 0xf4f6ff : c.surf === 'sand' ? (W.th.ground === 'moon' ? 0xb8b8c0 : 0xe8c48a) : c.surf === 'ice' ? 0xdff0ff : 0x9a7a4a;
+        const col = c.surf === 'snow' ? 0xf4f6ff : c.surf === 'sand' ? (W.th.dust || (W.th.ground === 'moon' ? 0xb8b8c0 : 0xe8c48a)) : c.surf === 'ice' ? 0xdff0ff : 0x9a7a4a;
         this.fx.dust(c.x - fx * (back - 1), c.y - fy * (back - 1), c.z, col, 1);
         if (c.surf !== 'ice' && c.surf !== 'rock') for (const side of [-ry, ry]) W.mark(c.x - fx * rf - fy * side, c.y - fy * rf + fx * side, c.z, c.surf === 'snow' ? '#b8c4dc' : '#5a4a32', 0.18);
       }

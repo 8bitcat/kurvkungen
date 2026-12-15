@@ -1,11 +1,11 @@
 // Progressionen (Carl 2026-12-10: «vinner ny bil efter att man har vunnit ett grandprix … lås ner bilarna … drivet av
 // pengar och vinster … streaks»). Plan: https://claude.ai/artifact/5CaHdLSN3mpdpaimzM8UB2
-//   • Grand Prix-stegen: 12 GP. Etta totalt vinner GP:ts bil, topp 3 öppnar nästa GP. Bilen kan köpas för KR när GP:t är öppet.
+//   • Grand Prix-stegen: 14 GP (13–14 på Mars sedan 1.2). Etta totalt vinner GP:ts bil, topp 3 öppnar nästa GP. Bilen kan köpas för KR när GP:t är öppet.
 //   • Två valutor: KR (lopp) och guld (köp, streak, vänner). Guld växlas till KR, aldrig tvärtom.
 //   • Legendbilar: samma värden som sin modell, bara utseende (man betalar aldrig för att vinna mot kompisar).
 //   • Dagbonus + streak med frysning, Kungapasset (säsong om 4 veckor), dubbla pengar, dagens första vinst ×2.
 import { save, persist } from './save.js?v=7';
-import { CARS, CAR_ORDER } from './cars.js?v=7';
+import { CARS, CAR_ORDER, MARS_PATTERNS, MARS_BONUS } from './cars.js?v=7';
 import { trackName } from './tracks.js?v=7';
 
 // ---------- Grand Prix-stegen ----------
@@ -23,6 +23,9 @@ export const GPS = [
   { id: 'gp10', name: 'KUNGSRINGENS GP', tracks: ['hamnstaden_r_n', 'sjoviken_r', 'fjallet_r_n'], car: 'formeln', prize: 4, skill: [0.7, 0.96], laps: 4, cars: 7, models: ['raket', 'formeln', 'svavaren', 'muskel', 'monstret'], upg: 3 },
   { id: 'gp11', name: 'KAOS-GP', tracks: ['hostgarden_n', 'manbasen_n', 'vulkanen_r', 'palmon_r_n'], car: 'pansarvagn', prize: 4.5, skill: [0.72, 0.98], laps: 3, cars: 8, models: ['pansarvagn', 'skolbussen', 'traktorn', 'monstret', 'formeln'], upg: 3 },
   { id: 'gp12', name: 'KUNGENS GP', tracks: ['sjoviken_n', 'kanjonen_r', 'fjallet_r_n', 'hamnstaden_r', 'vulkanen_r_n', 'hostgarden_r_n', 'palmon_n', 'manbasen_r_n'], car: 'kronan', prize: 5, skill: [0.78, 1.0], laps: 4, cars: 8, models: ['formeln', 'raket', 'pansarvagn', 'svavaren', 'monstret'], upg: 3 },
+  // Mars (1.2): två GP efter Kungens GP, svårast i stegen
+  { id: 'gp13', name: 'MARS GP', tracks: ['marsbasen', 'rodakanjonen', 'olympus'], car: 'marsrovern', prize: 5.5, skill: [0.8, 1.0], laps: 3, cars: 8, models: ['raket', 'formeln', 'monstret', 'svavaren', 'pansarvagn'], upg: 3 },
+  { id: 'gp14', name: 'RÖDA PLANETENS GP', tracks: ['marsbasen_r_n', 'rodakanjonen_r', 'olympus_n', 'olympus_r'], car: 'rodaraketen', prize: 6, skill: [0.82, 1.0], laps: 4, cars: 8, models: ['formeln', 'raket', 'pansarvagn', 'svavaren', 'monstret'], upg: 3 },
 ];
 export const gpById = (id) => GPS.find((g) => g.id === id);
 export const gpIndex = (id) => GPS.findIndex((g) => g.id === id);
@@ -36,6 +39,11 @@ export const GP_BONUS = [2000, 1000, 500];
 // look-fält: color (lack), pattern (mönster), neon. Läggs in i CARS så att race/online/garage hittar dem.
 export const LEGENDS = {
   kronan: { base: 'raket', name: 'Kronan', color: 0xffcc33, pattern: 'blixtar', neon: true, how: 'gp', desc: 'Kurvkungens guldbil. Bara för den som vinner Kungens GP.' },
+  marsrovern: { base: 'monstret', name: 'Marsrovern', color: 0xb8482a, pattern: 'rutor', neon: false, how: 'gp', desc: 'Roströd rover med stora hjul. Bara för den som vinner Mars GP.' },
+  rodaraketen: { base: 'raket', name: 'Röda raketen', color: 0xc01e26, pattern: 'blixtar', neon: true, how: 'gp', desc: 'Raketen från den röda planeten. Bara för den som vinner Röda planetens GP.' },
+  // 1.2 (E2): Stjärnbussen ingår i Marspaketet (butiken), Dammstormen köps för guld
+  stjarnbussen: { base: 'skolbussen', name: 'Stjärnbussen', color: 0x23306e, pattern: 'stjarnor', neon: true, how: 'kop', desc: 'Skolbussen under stjärnhimlen. Ingår i Marspaketet.' },
+  dammstormen: { base: 'buffel', name: 'Dammstormen', color: 0xc8662a, pattern: 'stoftstorm', neon: false, guld: 750, desc: 'Bufflen som kör rakt genom stoftstormen.' },
   guldbubblan: { base: 'bubblan', name: 'Guldbubblan', color: 0xf2c21c, pattern: 'prickar', neon: true, guld: 400, desc: 'Bubblan i guld med prickar och neon.' },
   spokbussen: { base: 'skolbussen', name: 'Spökbussen', color: 0xe8e8ee, pattern: 'rander', neon: true, guld: 600, desc: 'Skolbussen som lyser i mörkret.' },
   neonsvavaren: { base: 'svavaren', name: 'Neonsvävaren', color: 0xe2609e, pattern: 'blixtar', neon: true, guld: 700, desc: 'Svävaren i rosa neon. Lyser på mörkerbanorna.' },
@@ -56,7 +64,8 @@ export const PASS_CARS = ['snoplogen', 'glidaren', 'tigerbussen', 'natthoken'];
 export function giveCar(id) {
   if (save.garage[id]) return false;
   const L = LEGENDS[id];
-  save.garage[id] = { color: L ? L.color : CARS[id].color, upg: { motor: 0, dack: 0, pansar: 0, nitro: 0, ramm: 0, ljus: 0 }, acc: L && L.neon ? { neon: true } : {}, patterns: ['rander', 'enfarg', ...(L ? [L.pattern] : [])], pattern: L ? L.pattern : 'rander' };
+  const mars = save.kop && save.kop.marspaket ? MARS_PATTERNS : [];
+  save.garage[id] = { color: L ? L.color : CARS[id].color, upg: { motor: 0, dack: 0, pansar: 0, nitro: 0, ramm: 0, ljus: 0 }, acc: L && L.neon ? { neon: true } : {}, patterns: [...new Set(['rander', 'enfarg', ...(L ? [L.pattern] : []), ...mars])], pattern: L ? L.pattern : 'rander' };
   persist();
   return true;
 }
@@ -73,7 +82,7 @@ export function carState(id) {
 }
 export function carLockText(id) {
   const L = LEGENDS[id], i = carGP(id);
-  if (L) return L.how === 'gp' ? 'VINN KUNGENS GP' : L.how === 'streak' ? 'SPELA 30 DAGAR I RAD' : L.how === 'pass' ? 'KUNGAPASSET, NIVÅ 30' : `${L.guld} GULD I BUTIKEN`;
+  if (L) return L.how === 'gp' ? `VINN ${GPS[i]?.name || 'KUNGENS GP'}` : L.how === 'streak' ? 'SPELA 30 DAGAR I RAD' : L.how === 'pass' ? 'KUNGAPASSET, NIVÅ 30' : L.how === 'kop' ? 'INGÅR I MARSPAKETET' : `${L.guld} GULD I BUTIKEN`;
   if (i < 0) return '';
   return gpOpen(i) ? `VINN ${GPS[i].name} ELLER KÖP FÖR ${CARS[id].price} KR` : `TOPP 3 I ${GPS[i - 1].name} ÖPPNAR ${GPS[i].name}`;
 }
@@ -219,7 +228,11 @@ export function activatePass() {
 export const raceXP = (place) => 40 + Math.max(0, 7 - place) * 5;
 
 // ---------- dagens utmaning: samma för alla, slumpad ur datumet ----------
-const BASE = ['sjoviken', 'kanjonen', 'fjallet', 'hamnstaden', 'vulkanen', 'hostgarden', 'palmon', 'manbasen'];
+const BASE = ['sjoviken', 'kanjonen', 'fjallet', 'hamnstaden', 'vulkanen', 'hostgarden', 'palmon', 'manbasen', 'marsbasen', 'rodakanjonen', 'olympus'];
+// Marsbanorna kommer med i dagens utmaning och veckans GP först från MARS_FRAN, så att alla som spelar samma
+// vecka (veckans topplista är per bana) får samma bana medan uppdateringen rullar ut. Före det: de 8 gamla.
+const MARS_FRAN = '2026-12-22', MARS_VECKA = '2026-W53';   // Marsveckan (js/handelse.js) / första hela veckan
+const baseFor = (dag) => (dag >= MARS_FRAN ? BASE : BASE.slice(0, 8));
 const KIND = [
   { id: 'vinn', txt: (c) => `VINN MED ${c}` },
   { id: 'topp3', txt: (c) => `KOM TOPP 3 MED ${c}` },
@@ -228,7 +241,7 @@ const KIND = [
 function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 export function dailyChallenge(day = dayKey()) {
   const r = rng(dayNum(day) * 7919);
-  const track = BASE[(r() * BASE.length) | 0] + (r() < 0.4 ? '_r' : '') + (r() < 0.3 ? '_n' : '');
+  const B = baseFor(day), track = B[(r() * B.length) | 0] + (r() < 0.4 ? '_r' : '') + (r() < 0.3 ? '_n' : '');
   const car = CAR_ORDER[2 + ((r() * (CAR_ORDER.length - 2)) | 0)];
   const kind = KIND[(r() * KIND.length) | 0];
   return { day, track, car, kind: kind.id, text: kind.txt(CARS[car].name.toUpperCase()), trackName: trackName(track), laps: 3, level: Math.min(GPS.length - 1, 2 + ((r() * 5) | 0)) };
@@ -245,8 +258,17 @@ export function challengeCheck(ch, res) {
 
 // ---------- veckans GP: tidsjakt på veckans bana bland vännerna ----------
 export function weeklyTrack(week = isoWeek()) {
-  const n = parseInt(week.replace(/\D/g, ''), 10);
-  return BASE[n % BASE.length] + (n % 3 === 1 ? '_r' : '') + (n % 4 === 2 ? '_n' : '');
+  const n = parseInt(week.replace(/\D/g, ''), 10), B = week >= MARS_VECKA ? BASE : BASE.slice(0, 8);
+  return B[n % B.length] + (n % 3 === 1 ? '_r' : '') + (n % 4 === 2 ? '_n' : '');
+}
+
+// ---------- Marssamlingen (E3): alla fyra Marslacker, på vilka bilar som helst → MARS_BONUS guld en gång ----------
+export const marsHar = () => MARS_PATTERNS.filter((m) => Object.values(save.garage).some((g) => g.patterns.includes(m)));
+// → guldet om samlingen just blev komplett, annars 0
+export function marsSamling() {
+  if (save.marsSamling || marsHar().length < MARS_PATTERNS.length) return 0;
+  save.marsSamling = true; save.guld += MARS_BONUS; persist();
+  return MARS_BONUS;
 }
 
 // ---------- köpen (butik.js anropar) ----------
@@ -256,6 +278,11 @@ export function grantProduct(id) {
     case 'start': if (s.kop.start) return false; s.kop.start = true; giveCar('komet'); s.money += 5000; s.guld += 150; if (save.garage.komet) { const g = save.garage.komet; if (!g.patterns.includes('flammor')) g.patterns.push('flammor'); } break;
     case 'dubbla': if (s.kop.dubbla) return false; s.kop.dubbla = true; break;
     case 'allabilar': if (s.kop.allabilar) return false; s.kop.allabilar = true; for (const g of GPS) if (!LEGENDS[g.car]) giveCar(g.car); break;
+    case 'marspaket':
+      if (s.kop.marspaket) return false;
+      s.kop.marspaket = true; giveCar('stjarnbussen'); s.guld += 200;
+      for (const g of Object.values(save.garage)) for (const m of MARS_PATTERNS) if (!g.patterns.includes(m)) g.patterns.push(m);
+      break;
     case 'guld120': s.guld += 120; break;
     case 'guld650': s.guld += 650; break;
     case 'guld1400': s.guld += 1400; break;

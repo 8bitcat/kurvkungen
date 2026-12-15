@@ -12,6 +12,8 @@ export const PRODUCTS = {
   dubbla: { name: 'DUBBLA PENGAR', desc: 'ALLA KRONOR FRÅN LOPP × 2, FÖR ALLTID', usd: '$4.99', once: true },
   allabilar: { name: 'HELA GARAGET', desc: 'ALLA 11 VINSTBILAR DIREKT (KRONAN INGÅR INTE)', usd: '$9.99', once: true },
   pass: { name: 'KUNGAPASSET', desc: '30 NIVÅER, SÄSONGENS BIL OCH 500 GULD', usd: '$3.99', pass: true },
+  // 1.2: utbyggnaden Mars (E4) – samma pris som STARTPAKETET
+  marspaket: { name: 'MARSPAKETET', desc: 'STJÄRNBUSSEN, ALLA FYRA MARSLACKER PÅ ALLA BILAR OCH 200 GULD', usd: '$2.99', once: true },
   guld120: { name: 'GULDPÅSE', desc: '120 GULD', usd: '$0.99', guld: 120 },
   guld650: { name: 'GULDKISTA', desc: '650 GULD – MEST KÖPT', usd: '$4.99', guld: 650 },
   guld1400: { name: 'GULDVALV', desc: '1 400 GULD', usd: '$9.99', guld: 1400 },

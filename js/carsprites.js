@@ -370,6 +370,30 @@ function paintColor(M, look, lp, n) {
     if (Math.sin(lp[0] * 1.5 + Math.sin(lp[1] * 0.9 + lp[2] * 0.7) * 1.6) > 0.55) return 0x1c1a20;
     return pal.paint;
   }
+  // Marssamlingen (1.2)
+  if (pat === 'stjarnor') {
+    const h = hash(Math.floor(lp[0] / 1.5), Math.floor((lp[1] + (nz > 0.5 ? 0 : lp[2])) / 1.5), 97);
+    if (h > 0.9) return 0xfff2a0; if (h > 0.84) return 0xb8d8ff;
+    return mul(pal.paint, 0.55);
+  }
+  if (pat === 'kratrar') {
+    const u = lp[1] + (nz > 0.5 ? 0 : lp[2]), gx = Math.round(lp[0] / 3.6) * 3.6, gy = Math.round(u / 3.6) * 3.6;
+    const d = Math.hypot(lp[0] - gx, u - gy) * (0.8 + hash(Math.round(lp[0] / 3.6), Math.round(u / 3.6), 13) * 0.6);
+    if (d < 0.7) return mul(pal.paint, 0.72); if (d < 1.15) return mul(pal.paint, 0.5); if (d < 1.4) return mix(pal.paint, 0xfff8ec, 0.3);
+    return pal.paint;
+  }
+  if (pat === 'stoftstorm') {
+    const w = Math.sin(lp[2] * 2.1 + lp[1] * 0.5 + Math.sin(lp[0] * 0.55) * 1.6);
+    if (w > 0.62) return mix(pal.paint, 0xf0a060, 0.65); if (w > 0.25) return mix(pal.paint, 0xc85a2a, 0.45);
+    return pal.paint;
+  }
+  if (pat === 'kretskort') {
+    const u = lp[1] + (nz > 0.5 ? 0 : lp[2]), cx = ((lp[0] % 3 + 3) % 3), cy = ((u % 3 + 3) % 3);
+    const cell = hash(Math.floor(lp[0] / 3), Math.floor(u / 3), 41);
+    if (Math.hypot(cx - 1.5, cy - 1.5) < 0.45 && cell > 0.5) return 0xa8f4ff;
+    if ((cx < 0.32 && cell > 0.35) || (cy < 0.32 && cell < 0.65)) return 0x40d0f0;
+    return mul(pal.paint, 0.7);
+  }
   return pal.paint;
 }
 

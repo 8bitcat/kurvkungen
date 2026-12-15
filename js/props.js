@@ -165,7 +165,7 @@ const TREES = {
     return { cv, ox: 13, oy: 15, w: 26, h: 22 };
   },
   sten: (v, th) => sprite(24, 16, 12, 13, (P) => {
-    const base = th.ground === 'sand' ? 0xa45a3c : th.ground === 'snow' ? 0x767c90 : 0x8a8890;
+    const base = th.stone || (th.ground === 'sand' ? 0xa45a3c : th.ground === 'snow' ? 0x767c90 : 0x8a8890);
     const list = [{ x: 0, y: 0, z: 2.4, r: 5 + v * 0.4, zs: 0.62 }, { x: 2.4, y: -1.8, z: 2, r: 3.4, zs: 0.7 }, { x: -2, y: 2.2, z: 1.6, r: 3, zs: 0.7 }];
     clumps(P, 12, 13, list, { hi: mix(mul(base, 1.25), 0xfff4e0, 0.15), base, lo: mul(base, 0.72), dk: mix(mul(base, 0.48), 0x1a1426, 0.25) }, 41 + v, 0.55);
     if (th.ground === 'snow') for (let y = 0; y < 16; y++) for (let x = 0; x < 24; x++) if (P.alpha(x, y) && !P.alpha(x, y - 2) && hash(x, y, 7) > 0.3) P.px(x, y, 0xeef2fa);
@@ -198,7 +198,7 @@ function pine(v, th, snowy) {
 
 const cache = new Map();
 export function treeSprite(kind, v, th) {
-  const key = kind + v + th.ground;
+  const key = kind + v + th.ground + (th.stone || '');
   if (!cache.has(key)) cache.set(key, TREES[kind](v, th));
   return cache.get(key);
 }

@@ -257,6 +257,7 @@ export const CUPS = [
   { id: 'guld', name: 'GULDCUPEN', tracks: ['vulkanen', 'palmon_r', 'hamnstaden_n', 'fjallet_r', 'manbasen'], skill: [0.55, 0.85], laps: 3, prize: 2.6, cars: 6, models: ['muskel', 'monstret', 'raket', 'svavaren', 'polisen'], upg: 2, unlock: 'silver' },
   { id: 'platina', name: 'PLATINACUPEN', tracks: ['manbasen_r', 'vulkanen_n', 'sjoviken_r_n', 'hamnstaden_r', 'kanjonen_n', 'fjallet_n'], skill: [0.7, 0.98], laps: 4, prize: 3.6, cars: 7, models: ['raket', 'formeln', 'pansarvagn', 'svavaren', 'monstret'], upg: 3, unlock: 'guld' },
   { id: 'kaos', name: 'KAOSCUPEN', tracks: ['hostgarden_n', 'palmon_n', 'vulkanen_r', 'manbasen_n'], skill: [0.5, 0.9], laps: 3, prize: 3, cars: 8, models: ['pansarvagn', 'skolbussen', 'traktorn', 'monstret', 'buffel'], upg: 3, unlock: 'silver' },
+  { id: 'mars', name: 'MARSCUPEN', tracks: ['marsbasen', 'rodakanjonen_r', 'olympus', 'marsbasen_n', 'rodakanjonen_r_n', 'olympus_r'], skill: [0.75, 1.0], laps: 3, prize: 4, cars: 7, models: ['raket', 'formeln', 'monstret', 'svavaren', 'pansarvagn'], upg: 3, unlock: 'platina' },
 ];
 export const PRIZES = [1000, 700, 500, 350, 250, 150];
 export const POINTS = [10, 7, 5, 3, 2, 1];

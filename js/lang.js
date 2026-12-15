@@ -27,7 +27,10 @@ function startLang() {
   for (const l of navs) { const id = norm(l); if (IDS.includes(id)) return id; }
   return 'en';
 }
-const toRx = (list) => list.map(([re, out]) => [new RegExp('^' + re + '$'), out]);
+// mönster med gemener (notis- och delningstexter) provas först: de träffar bara text med gemener, och annars kan ett
+// allmänt mönster som «(.+?), (.+)» ta notisen först
+const gemen = (re) => /[a-zåäö]/.test(re.replace(/\\./g, ''));
+const toRx = (list) => [...list.filter(([re]) => gemen(re)), ...list.filter(([re]) => !gemen(re))].map(([re, out]) => [new RegExp('^' + re + '$'), out]);
 const EN_RX = toRx(PAT);
 const DICT = { en: { T: EN, RX: EN_RX } };
 async function load(id) {
@@ -72,6 +75,14 @@ function look(s) {
   let r = D && D !== DICT.en ? lookIn(D, s) : null;
   if (r == null) r = lookIn(DICT.en, s);
   if (r != null) return r;
+  // namn i blandade gemener (bilar och GP i notistexterna: «Traktorn», «Sjövikens GP») slås upp i versaler och
+  // skrivs tillbaka med stor bokstav först i varje ord
+  if (/[a-zåäö]/.test(s) && s.length < 40) {
+    const u = s.toUpperCase();
+    let v = D && D !== DICT.en ? lookIn(D, u) : null;
+    if (v == null) v = lookIn(DICT.en, u);
+    if (v != null) return v.toLowerCase().replace(/(^|[\s\-'(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Gp|F1|Kr|Cr)\b/g, (x) => x.toUpperCase());
+  }
   if (MISS && SV.test(s) && !window.__miss.has(s)) { window.__miss.add(s); console.log('LANGMISS:' + s); }
   return s;
 }
