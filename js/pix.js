@@ -172,15 +172,71 @@ export const BIG = {
   '·': g(['..', '..', '..', '##', '##', '..', '..']),
 };
 
-const glyph = (F, ch) => F[ch] || F[ch.toUpperCase()] || (ch === '–' || ch === '—' ? F['-'] : ch === '■' ? F['#'] || F['?'] : F['?']);
+// Bokstäver med accent (de 15 språken): grundbokstaven + tecknet ovanför eller under, byggt en gång per typsnitt.
+// Tecknen ritas 3 breda (litet typsnitt, en rad) eller 5 breda (stort, två rader) och centreras över bokstaven.
+const MARK = {
+  5: {
+    '́': { up: ['..#'] }, '̀': { up: ['#..'] }, '̂': { up: ['.#.'] }, '̃': { up: ['##.'] },
+    '̈': { up: ['#.#'] }, '̊': { up: ['.#.'] }, '̌': { up: ['.#.'] }, '̇': { up: ['.#.'] },
+    '̆': { up: ['#.#'] }, '̋': { up: ['#.#'] }, '̄': { up: ['###'] },
+    '̧': { down: ['.#.'] }, '̨': { down: ['..#'] },
+  },
+  7: {
+    '́': { up: ['...#.', '..#..'] }, '̀': { up: ['.#...', '..#..'] }, '̂': { up: ['..#..', '.#.#.'] },
+    '̃': { up: ['.##.#', '#..#.'] }, '̈': { up: ['.#.#.', '.....'] }, '̊': { up: ['..#..', '.#.#.'] },
+    '̌': { up: ['.#.#.', '..#..'] }, '̇': { up: ['..#..', '.....'] }, '̆': { up: ['.#.#.', '..#..'] },
+    '̋': { up: ['..#.#', '.#.#.'] }, '̄': { up: ['.###.', '.....'] },
+    '̧': { down: ['..#..', '.##..'] }, '̨': { down: ['...#.', '....#'] },
+  },
+};
+// bokstäver som inte är grundbokstav + tecken
+const EXTRA = {
+  5: { 'Ł': ['#..', '##.', '#..', '#..', '###'], 'Ø': ['.##', '#.#', '###', '#.#', '##.'], 'Æ': ['.###', '#.#.', '####', '#.#.', '#.##'], 'Đ': ['##.', '#.#', '###', '#.#', '##.'], '¡': ['#', '.', '#', '#', '#'], '¿': ['.#.', '...', '.#.', '#..', '.##'] },
+  7: {
+    'Ł': ['#....', '#....', '#.#..', '##...', '#....', '#....', '#####'], 'Ø': ['.###.', '#..##', '#.#.#', '#.#.#', '#.#.#', '##..#', '.###.'],
+    'Æ': ['.#####', '#..#..', '#..#..', '######', '#..#..', '#..#..', '#..###'], 'Đ': ['####.', '#...#', '#...#', '###.#', '#...#', '#...#', '####.'],
+    '¡': ['#', '.', '#', '#', '#', '#', '#'], '¿': ['..#..', '.....', '..#..', '.#...', '#....', '#...#', '.###.'],
+  },
+};
+const SAME = { '’': "'", '‘': "'", '´': "'", '`': "'", '«': "'", '»': "'", '„': "'", '“': "'", '”': "'", '"': "'", '&': '+', 'Œ': 'OE', '…': '.', '‹': "'", '›': "'", '−': '-' };
+const built = new WeakMap();
+function buildGlyph(F, ch) {
+  const ex = EXTRA[F.h] && EXTRA[F.h][ch];
+  if (ex) return g(ex);
+  const d = ch.normalize('NFD');
+  if (d.length < 2) return null;
+  const base = F[d[0]] || F[d[0].toUpperCase()];
+  if (!base) return null;
+  let up = [], down = [];
+  for (const m of d.slice(1)) {
+    const mk = MARK[F.h] && MARK[F.h][m];
+    if (!mk) continue;
+    const fit = (r) => { const pad = Math.floor((base.w - r.length) / 2); return pad >= 0 ? '.'.repeat(pad) + r + '.'.repeat(base.w - r.length - pad) : r.slice(-pad, -pad + base.w); };
+    if (mk.up) up = mk.up.map(fit);
+    if (mk.down) down = mk.down.map(fit);
+  }
+  return { rows: [...base.rows, ...down], up: up.length ? up : base.up, w: base.w };
+}
+function glyph(F, ch) {
+  const f = F[ch] || F[ch.toUpperCase()];
+  if (f) return f;
+  if (ch === '–' || ch === '—') return F['-'];
+  if (ch === '■') return F['#'] || F['?'];
+  let c = built.get(F);
+  if (!c) { c = new Map(); built.set(F, c); }
+  if (!c.has(ch)) c.set(ch, SAME[ch] && SAME[ch].length === 1 && SAME[ch] !== ch ? glyph(F, SAME[ch]) : buildGlyph(F, ch) || F['?']);
+  return c.get(ch);
+}
+// text som ska ritas: versaler, och tecken som blir två (Œ → OE, ß → SS via toUpperCase)
+const prep = (s) => String(s).toUpperCase().replace(/Œ/g, 'OE');
 export function textW(F, s, scale = 1) {
   let w = 0;
-  for (const ch of String(s).toUpperCase()) w += glyph(F, ch).w + 1;
+  for (const ch of prep(s)) w += glyph(F, ch).w + 1;
   return Math.max(0, w - 1) * scale;
 }
 export function eachTextPixel(F, s, x, y, scale, fn) {
   let cx = Math.round(x);
-  for (const ch of String(s).toUpperCase()) {
+  for (const ch of prep(s)) {
     const G = glyph(F, ch);
     const rows = G.up.length ? [...G.up, ...G.rows] : G.rows, y0 = Math.round(y) - G.up.length * scale;
     for (let j = 0; j < rows.length; j++) {

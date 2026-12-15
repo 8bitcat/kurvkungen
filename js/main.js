@@ -25,7 +25,7 @@ import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, f
 import { FLERSPEL_RESERV } from './flerspel-lista.js?v=7';
 import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=7';
 import { startaAppuppdatering } from './appuppdatering.js?v=7';
-import { t as tr, LANG, setLang } from './lang.js?v=7';
+import { t as tr, LANG, setLang, nextLang, langName } from './lang.js?v=7';
 startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på webben gör den ingenting
 
 // anonym statistik till stats.8bitcat.io (js/stats8.js): slumpat id, vilka dagar och vilka steg nedan
@@ -521,9 +521,9 @@ function timeMenu() {
 }
 function settingsMenu() {
   let confirm = false;
-  const bytSprak = () => { sfx('ok'); setLang(LANG === 'sv' ? 'en' : 'sv'); if (save.settings.notis?.vanner !== false) setFriendPush(true); };
+  const bytSprak = (d) => { sfx('ok'); setLang(nextLang(d)).then(() => { if (save.settings.notis?.vanner !== false) setFriendPush(true); }); };
   return new Menu('INSTÄLLNINGAR', [
-    { label: 'SPRÅK', value: () => (LANG === 'sv' ? 'SVENSKA' : 'ENGLISH'), ok: bytSprak, left: bytSprak, right: bytSprak },
+    { label: 'SPRÅK', value: () => langName(), ok: () => bytSprak(1), left: () => bytSprak(-1), right: () => bytSprak(1) },
     { label: 'MUSIK', value: () => (audio.music ? 'PÅ' : 'AV'), ok: () => toggleMusic(), left: () => toggleMusic(), right: () => toggleMusic() },
     { label: 'LJUDEFFEKTER', value: () => (audio.sfx ? 'PÅ' : 'AV'), ok: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, left: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, right: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); } },
     { label: 'PEKSTYRNING', value: () => TOUCH_NAMES[touchKey()], ok: () => cycTouch(1), left: () => cycTouch(-1), right: () => cycTouch(1), info: () => TOUCH_INFO[touchKey()] },
@@ -1778,11 +1778,9 @@ function friendMenu(v) {
 // delar appens App Store-länk (js/flerspel8.js) med vänkoden eller rumskoden i texten – aldrig en webbadress
 const APP_ID = '6845627013';
 async function shareInvite() {
-  const host = NET.role === 'host' && NET.code, sv = LANG === 'sv';
-  const text = host
-    ? (sv ? `Kör mot mig i Kurvkungen! Gå med i rum ${NET.code}${V.kod ? ` – min vänkod: ${V.kod}` : ''}` : `Race me in Kurvkungen! Join room ${NET.code}${V.kod ? ` – my friend code: ${V.kod}` : ''}`)
-    : V.kod ? (sv ? `Bli min vän i Kurvkungen! Min kod: ${V.kod}` : `Be my friend in Kurvkungen! My code: ${V.kod}`)
-      : (sv ? 'Kör mot mig i Kurvkungen!' : 'Race me in Kurvkungen!');
+  const host = NET.role === 'host' && NET.code;
+  const text = host ? `${tr('Kör mot mig i Kurvkungen! Rumskod:')} ${NET.code}${V.kod ? ` · ${tr('Min kod:')} ${V.kod}` : ''}`
+    : V.kod ? `${tr('Bli min vän i Kurvkungen! Min kod:')} ${V.kod}` : tr('Kör mot mig i Kurvkungen!');
   const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Kurvkungen' }) : 'avbruten';
   if (r === 'kopierad') toast('LÄNKEN ÄR KOPIERAD', GRAD.green);
   else if (r === 'avbruten' && !navigator.share && !window.Capacitor?.Plugins?.Share) toast(`APPS.APPLE.COM/APP/ID${APP_ID}`, GRAD.white, 6);

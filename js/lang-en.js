@@ -576,7 +576,11 @@ export const EN = {
 "KAOSCUPEN": "CHAOS CUP",
 "DET ÄR DIN EGEN KOD": "THAT'S YOUR OWN CODE",
 "KURVKUNGEN  START  MÅL": "KURVKUNGEN  START  FINISH",
-"SPRÅK": "LANGUAGE"
+"SPRÅK": "LANGUAGE",
+"Kör mot mig i Kurvkungen! Rumskod:": "Race me in Kurvkungen! Room code:",
+"Min kod:": "My code:",
+"Bli min vän i Kurvkungen! Min kod:": "Be my friend in Kurvkungen! My code:",
+"Kör mot mig i Kurvkungen!": "Race me in Kurvkungen!"
 };
 export const PAT = [
 [

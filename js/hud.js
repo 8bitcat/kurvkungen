@@ -10,6 +10,8 @@ import { relS, idxAt } from './trackgeo.js?v=7';
 
 // engelska: suffixet bredvid den stora siffran och kortare vapennamn i vapenrutan
 const enSuffix = (n) => (n % 100 >= 11 && n % 100 <= 13 ? 'TH' : ['TH', 'ST', 'ND', 'RD'][n % 10] || 'TH');
+// placeringens ändelse per språk (1:A, 1ST, 1ER, 1.)
+const placeSuffix = (n) => (LANG === 'sv' ? (n === 1 || n === 2 ? ':A' : ':E') : LANG === 'en' ? enSuffix(n) : LANG === 'fr' ? (n === 1 ? 'ER' : 'E') : LANG === 'nl' ? 'E' : LANG === 'id' ? '' : '.');
 const hs = (s) => (LANG === 'sv' ? s : { KULSPRUTA: 'GUN', BAKRAKET: 'R-ROCKET' }[s] || s);
 export const ordinal = (n) => n + (n === 1 || n === 2 ? ':A' : ':E');
 export const fmtTime = (t) => { if (!(t >= 0)) return '-:--.--'; const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
@@ -61,7 +63,7 @@ export class Hud {
       if (R.mode !== 'time') {
         const n = car.place || 1;
         const w = drawText(ctx, String(n), 6, 6, { big: true, scale: 3, grad: n === 1 ? GRAD.gold : GRAD.white });
-        drawText(ctx, LANG === 'sv' ? (n === 1 || n === 2 ? ':A' : ':E') : enSuffix(n), 8 + w, 6, { big: true, scale: 1, grad: GRAD.gold });
+        drawText(ctx, placeSuffix(n), 8 + w, 6, { big: true, scale: 1, grad: GRAD.gold });
         drawText(ctx, 'AV ' + R.cars.length, 8 + w, 16, { color: 0xd8d4e0 });
       }
       // skada

@@ -31,27 +31,29 @@ const usualHour = () => { const s = P().sessions.filter((h) => h >= 8 && h < 21)
 // alla notiser som borde ligga i kö just nu: [{ id, kat, t, title, body, data, prio }]
 export function plan(now = Date.now()) {
   const s = P(), st = s.streak, out = [], N = s.settings.notis;
-  const title = 'Kurvkungen', sv = LANG === 'sv';
-  if (N.streak && st.n >= 2) out.push({ id: IDS.streak, kat: 'streak', prio: 1, t: at(1, 19), body: sv ? `Din streak på ${st.n} dagar tar slut vid midnatt. Ett lopp räcker.` : `Your ${st.n}-day streak ends at midnight. One race is enough.`, data: { open: 'snabb' } });
-  if (N.streak) { const dag = (st.n % 7) + 1, R = DAILY[dag - 1]; out.push({ id: IDS.bonus, kat: 'streak', prio: 2, t: at(1, usualHour()), body: sv ? `Dagens bonus väntar: ${R.txt.toLowerCase().replace('kr', 'KR')} och dag ${dag} av 7.` : `Today's bonus is waiting: ${t(R.txt).toLowerCase().replace(/\bcr\b/, 'CR')} and day ${dag} of 7.`, data: { open: 'bonus' } }); }
-  if (N.gp && s.champ) { const g = gpById(s.champ.cup); if (g) { const pts = Object.entries(s.champ.pts).sort((a, b) => b[1] - a[1]), me = s.champ.pts.Du, lead = pts[0][1]; out.push({ id: IDS.gp, kat: 'gp', prio: 3, t: now + DAY, body: sv ? `${CARS[g.car].name} väntar i ${cap(g.name)}. ${me >= lead ? 'Du leder.' : `Du är ${lead - me} poäng från ledningen.`}` : `The ${nm(g.car)} awaits in the ${tc(t(g.name))}. ${me >= lead ? 'You lead.' : `You are ${lead - me} points off the lead.`}`, data: { open: 'gp' } }); } }
+  const title = 'Kurvkungen';
+  if (N.streak && st.n >= 2) out.push({ id: IDS.streak, kat: 'streak', prio: 1, t: at(1, 19), body: tx(`Din streak på ${st.n} dagar tar slut vid midnatt. Ett lopp räcker.`, `Your ${st.n}-day streak ends at midnight. One race is enough.`), data: { open: 'snabb' } });
+  if (N.streak) { const dag = (st.n % 7) + 1, R = DAILY[dag - 1]; out.push({ id: IDS.bonus, kat: 'streak', prio: 2, t: at(1, usualHour()), body: tx(`Dagens bonus väntar: ${R.txt.toLowerCase().replace('kr', 'KR')} och dag ${dag} av 7.`, `Today's bonus is waiting: ${t(R.txt).toLowerCase().replace(/\bcr\b/, 'CR')} and day ${dag} of 7.`), data: { open: 'bonus' } }); }
+  if (N.gp && s.champ) { const g = gpById(s.champ.cup); if (g) { const pts = Object.entries(s.champ.pts).sort((a, b) => b[1] - a[1]), me = s.champ.pts.Du, lead = pts[0][1]; out.push({ id: IDS.gp, kat: 'gp', prio: 3, t: now + DAY, body: tx(`${CARS[g.car].name} väntar i ${cap(g.name)}. ${me >= lead ? 'Du leder.' : `Du är ${lead - me} poäng från ledningen.`}`, `The ${nm(g.car)} awaits in the ${tc(t(g.name))}. ${me >= lead ? 'You lead.' : `You are ${lead - me} points off the lead.`}`), data: { open: 'gp' } }); } }
   if (N.gp) {
     const car = GPS.map((g) => g.car).find((id) => carState(id) === 'buy' && carGP(id) >= 0 && CARS[id].price <= s.money);
-    if (car) out.push({ id: IDS.garage, kat: 'gp', prio: 4, t: now + 20 * H, body: sv ? `Du har råd med ${CARS[car].name} nu. ${fmt(s.money)} KR i garaget.` : `You can afford the ${nm(car)} now. ${fmt(s.money)} CR in the garage.`, data: { open: 'garage' } });
+    if (car) out.push({ id: IDS.garage, kat: 'gp', prio: 4, t: now + 20 * H, body: tx(`Du har råd med ${CARS[car].name} nu. ${fmt(s.money)} KR i garaget.`, `You can afford the ${nm(car)} now. ${fmt(s.money)} CR in the garage.`), data: { open: 'garage' } });
   }
   if (N.tillbaka) {
-    out.push({ id: IDS.tillbaka3, kat: 'tillbaka', prio: 5, t: at(3, 17), body: sv ? 'Gas-Gunnar har tagit Sjöviken. Visa vem som är kung.' : "Gas-Gunnar has taken Lake Bay. Show who's king.", data: { open: 'snabb' } });
-    out.push({ id: IDS.tillbaka7, kat: 'tillbaka', prio: 5, t: at(7, 17), body: sv ? 'Vi har sparat 2 000 KR åt dig. De finns kvar i 48 timmar.' : "We've saved 2 000 CR for you. It's here for 48 hours.", data: { open: 'bonus' } });
-    out.push({ id: IDS.tillbaka14, kat: 'tillbaka', prio: 6, t: at(14, 17), body: sv ? 'Garaget står kvar. Kurvkungen väntar på dig.' : 'Your garage is still here. Kurvkungen is waiting for you.', data: { open: 'meny' } });
+    out.push({ id: IDS.tillbaka3, kat: 'tillbaka', prio: 5, t: at(3, 17), body: tx('Gas-Gunnar har tagit Sjöviken. Visa vem som är kung.', "Gas-Gunnar has taken Lake Bay. Show who's king."), data: { open: 'snabb' } });
+    out.push({ id: IDS.tillbaka7, kat: 'tillbaka', prio: 5, t: at(7, 17), body: tx('Vi har sparat 2 000 KR åt dig. De finns kvar i 48 timmar.', "We've saved 2 000 CR for you. It's here for 48 hours."), data: { open: 'bonus' } });
+    out.push({ id: IDS.tillbaka14, kat: 'tillbaka', prio: 6, t: at(14, 17), body: tx('Garaget står kvar. Kurvkungen väntar på dig.', 'Your garage is still here. Kurvkungen is waiting for you.'), data: { open: 'meny' } });
   }
   const p = passState(), end = seasonEnds().getTime();
-  if (N.gp && p.agd && p.niva < 30 && end - 2 * DAY > now) out.push({ id: IDS.pass, kat: 'gp', prio: 3, t: end - 2 * DAY, body: sv ? `Kungapasset slutar om 2 dagar – ${30 - p.niva} nivåer kvar till ${CARS[passCarName()]?.name || 'säsongsbilen'}.` : `The King's Pass ends in 2 days – ${30 - p.niva} levels left to the ${CARS[passCarName()] ? nm(passCarName()) : 'season car'}.`, data: { open: 'pass' } });
+  if (N.gp && p.agd && p.niva < 30 && end - 2 * DAY > now) out.push({ id: IDS.pass, kat: 'gp', prio: 3, t: end - 2 * DAY, body: tx(`Kungapasset slutar om 2 dagar – ${30 - p.niva} nivåer kvar till ${CARS[passCarName()]?.name || 'säsongsbilen'}.`, `The King's Pass ends in 2 days – ${30 - p.niva} levels left to the ${CARS[passCarName()] ? nm(passCarName()) : 'season car'}.`), data: { open: 'pass' } });
   for (const n of out) { n.t = allowed(n.t); n.title = title; }
   // högst 2 per dag: viktigast först
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), c = perDay.get(d) || 0; if (c < 2) { perDay.set(d, c + 1); keep.push(n); } }
   return keep.filter((n) => n.t > now).sort((a, b) => a.t - b.t);
 }
+// svenska och engelska står här; övriga språk översätter den svenska texten (mönster i js/lang/<id>.js), annars engelska
+const tx = (svText, enText) => (LANG === 'sv' ? svText : LANG === 'en' ? enText : ((r) => (r === svText ? enText : r))(t(svText)));
 function passCarName() { const id = ['snoplogen', 'glidaren', 'tigerbussen', 'natthoken'][passState().sasong % 4]; return id; }
 const nm = (id) => t(CARS[id].name.toUpperCase()).toLowerCase(); // engelskt bilnamn i löptext: «police car»
 const tc = (s) => s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()).replace(/\bGp\b/, 'GP');

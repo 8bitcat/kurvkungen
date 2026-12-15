@@ -1,37 +1,77 @@
-// Språk: spelet är skrivet på svenska i koden, men engelska är originalspråket i appen (Carl 2026-12-10:
-// «gör spelet på engelska som originalspråk»). All text går genom drawText/tw i text.js, och där översätts den här:
-//   1. exakt uppslag i EN (svensk sträng → engelsk)
-//   2. mönster i PAT för ihopbyggd text («VINN: POLISEN», «3 AV 12 VUNNA»); fångade delar översätts i sin tur
-// Svenska används när telefonen står på svenska eller när spelaren väljer det i INSTÄLLNINGAR → SPRÅK.
+// Språk (15): spelet är skrivet på svenska i koden, engelska är originalspråket i appen (Carl 2026-12-10).
+// All text går genom drawText/tw i text.js, och där översätts den här:
+//   1. exakt uppslag i språkets T (svensk sträng → översättning)
+//   2. mönster i språkets PAT för ihopbyggd text («VINN: POLISEN», «3 AV 12 VUNNA»); fångade delar översätts i sin tur
+//   3. saknas texten på språket visas engelskan (EN/PAT i lang-en.js), och annars svenskan
+// Engelskan ligger i lang-en.js, övriga språk i js/lang/<id>.js:
+//   export const T = { 'SVENSK TEXT': 'ÖVERSÄTTNING', … };   samma nycklar som EN
+//   export const PAT = [['<samma regex som i lang-en.js>', 'översättning med $1 $2'], …];
+// Språket: ?lang=de, annars det sparade valet (INSTÄLLNINGAR → SPRÅK), annars telefonens språk, annars engelska.
 // ?langmiss loggar text som saknar översättning i window.__miss (tools/langmiss.mjs samlar dem).
 import { EN, PAT } from './lang-en.js?v=7';
 
+export const LANGS = [
+  ['en', 'ENGLISH'], ['sv', 'SVENSKA'], ['de', 'DEUTSCH'], ['fr', 'FRANÇAIS'], ['es', 'ESPAÑOL'], ['it', 'ITALIANO'],
+  ['pt', 'PORTUGUÊS'], ['nl', 'NEDERLANDS'], ['nb', 'NORSK'], ['da', 'DANSK'], ['fi', 'SUOMI'], ['pl', 'POLSKI'],
+  ['tr', 'TÜRKÇE'], ['id', 'BAHASA INDONESIA'], ['cs', 'ČEŠTINA'],
+];
+const IDS = LANGS.map((l) => l[0]);
 const KEY = 'kurvkungen.lang';
 const Q = new URLSearchParams(location.search);
+const norm = (l) => { const b = String(l || '').toLowerCase().split(/[-_]/)[0]; return b === 'no' || b === 'nn' ? 'nb' : b === 'in' ? 'id' : b; };
 function startLang() {
-  const q = Q.get('lang');
-  if (q === 'sv' || q === 'en') return q;
-  try { const s = localStorage.getItem(KEY); if (s === 'sv' || s === 'en') return s; } catch { /* ok */ }
-  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
-  return /^sv/i.test(nav) ? 'sv' : 'en';
+  const q = norm(Q.get('lang'));
+  if (IDS.includes(q)) return q;
+  try { const s = localStorage.getItem(KEY); if (IDS.includes(s)) return s; } catch { /* ok */ }
+  const navs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]) || [];
+  for (const l of navs) { const id = norm(l); if (IDS.includes(id)) return id; }
+  return 'en';
 }
+const toRx = (list) => list.map(([re, out]) => [new RegExp('^' + re + '$'), out]);
+const EN_RX = toRx(PAT);
+const DICT = { en: { T: EN, RX: EN_RX } };
+async function load(id) {
+  if (DICT[id] || id === 'sv') return;
+  try {
+    const m = await import(`./lang/${id}.js?v=7`);
+    DICT[id] = { T: m.T || {}, RX: toRx(m.PAT || []) };
+  } catch (e) { console.warn('språket saknas:', id, e && e.message); DICT[id] = { T: {}, RX: [] }; }
+}
+
 export let LANG = startLang();
-export function setLang(l) { LANG = l === 'sv' ? 'sv' : 'en'; memo.clear(); try { localStorage.setItem(KEY, LANG); } catch { /* ok */ } try { document.documentElement.lang = LANG; } catch { /* ok */ } }
+await load(LANG);
+const memo = new Map();
+// byter språk (laddar språkfilen först). Texterna ritas om direkt, eftersom text.js cachar per översatt sträng.
+export async function setLang(l) {
+  const id = IDS.includes(l) ? l : 'en';
+  await load(id);
+  LANG = id; memo.clear();
+  try { localStorage.setItem(KEY, LANG); } catch { /* ok */ }
+  try { document.documentElement.lang = LANG; } catch { /* ok */ }
+}
+// nästa/förra språket i listan (INSTÄLLNINGAR → SPRÅK)
+export const nextLang = (d) => IDS[(IDS.indexOf(LANG) + d + IDS.length) % IDS.length];
+export const langName = (id = LANG) => (LANGS.find((l) => l[0] === id) || LANGS[0])[1];
 try { document.documentElement.lang = LANG; } catch { /* ok */ }
 
-const RX = PAT.map(([re, en]) => [new RegExp('^' + re + '$'), en]);
-const memo = new Map();
 const MISS = Q.has('langmiss') || (() => { try { return !!localStorage.getItem('kurvkungen.langmiss'); } catch { return false; } })();
 if (MISS) window.__miss = window.__miss || new Set();
-const SV = /[ÅÄÖ]|\b(OCH|DU|DIN|DITT|ATT|FÖR|MED|SOM|INTE|ÄR|PÅ|AV|TILL|LOPP|BIL|BILAR|VARV|KÖP|VÄNNER|TILLBAKA)\b/;
+const SV = /[ÅÄÖ]|\b(OCH|DU|DIN|DITT|ATT|FÖR|MED|SOM|INTE|ÄR|PÅ|AV|TILL|LOPP|BIL|BILAR|VARV|KÖP|VÄNNER|TILLBAKA)\b/i;
 
-function look(s) {
-  const d = EN[s];
+function lookIn(D, s) {
+  const d = D.T[s];
   if (d != null) return d;
-  for (const [re, en] of RX) {
+  for (const [re, out] of D.RX) {
     const m = re.exec(s);
-    if (m) return en.replace(/\$(\d)/g, (_, i) => (m[+i] == null ? '' : look(m[+i])));
+    if (m) return out.replace(/\$(\d)/g, (_, i) => (m[+i] == null ? '' : look(m[+i])));
   }
+  return null;
+}
+function look(s) {
+  const D = DICT[LANG];
+  let r = D && D !== DICT.en ? lookIn(D, s) : null;
+  if (r == null) r = lookIn(DICT.en, s);
+  if (r != null) return r;
   if (MISS && SV.test(s) && !window.__miss.has(s)) { window.__miss.add(s); console.log('LANGMISS:' + s); }
   return s;
 }
