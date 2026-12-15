@@ -42,7 +42,7 @@ export function plan(now = Date.now()) {
   if (N.tillbaka) {
     out.push({ id: IDS.tillbaka3, kat: 'tillbaka', prio: 5, t: at(3, 17), body: tx('Gas-Gunnar har tagit Sjöviken. Visa vem som är kung.', "Gas-Gunnar has taken Lake Bay. Show who's king."), data: { open: 'snabb' } });
     out.push({ id: IDS.tillbaka7, kat: 'tillbaka', prio: 5, t: at(7, 17), body: tx('Vi har sparat 2 000 KR åt dig. De finns kvar i 48 timmar.', "We've saved 2 000 CR for you. It's here for 48 hours."), data: { open: 'bonus' } });
-    out.push({ id: IDS.tillbaka14, kat: 'tillbaka', prio: 6, t: at(14, 17), body: tx('Garaget står kvar. Kurvkungen väntar på dig.', 'Your garage is still here. Kurvkungen is waiting for you.'), data: { open: 'meny' } });
+    out.push({ id: IDS.tillbaka14, kat: 'tillbaka', prio: 6, t: at(14, 17), body: tx('Ny värld öppen: Mars! Tre nya banor väntar på dig.', 'New world open: Mars! Three new tracks are waiting for you.'), data: { open: 'gp' } });
   }
   const p = passState(), end = seasonEnds().getTime();
   if (N.gp && p.agd && p.niva < 30 && end - 2 * DAY > now) out.push({ id: IDS.pass, kat: 'gp', prio: 3, t: end - 2 * DAY, body: tx(`Kungapasset slutar om 2 dagar – ${30 - p.niva} nivåer kvar till ${CARS[passCarName()]?.name || 'säsongsbilen'}.`, `The King's Pass ends in 2 days – ${30 - p.niva} levels left to the ${CARS[passCarName()] ? nm(passCarName()) : 'season car'}.`), data: { open: 'pass' } });

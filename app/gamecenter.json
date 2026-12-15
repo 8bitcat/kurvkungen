@@ -1,0 +1,55 @@
+{
+  "_om": "Game Center för Kurvkungen (1.2). Läses av app/tools/asc-gamecenter.mjs (koll | allt | version | inskick), samma format som Frostline Angler. id blir vendorIdentifier kurvkungen.<id> i App Store Connect och i spelet (js/gamecenter.js, tabellen GC). Texter per språk: sv, en (= en-US) och övriga spelspråk. Bilderna ritas av tools/gcbilder.mjs (app/gc/<id>.png, 512×512).",
+  "leaderboards": [
+    {
+      "id": "gpvinster", "referens": "Vunna Grand Prix (antal)",
+      "namn": { "sv": "Vunna Grand Prix", "en": "Grands Prix Won" },
+      "format": "INTEGER", "sort": "DESC", "typ": "BEST_SCORE", "min": 1, "max": 50,
+      "enhet": { "sv": " GP", "en": " GPs" }, "enhetEtt": { "sv": " GP", "en": " GP" }
+    },
+    {
+      "id": "olympus", "referens": "Bästa varvet på Olympus (hundradelar)",
+      "namn": { "sv": "Snabbaste varvet på Olympus", "en": "Fastest Lap on Olympus" },
+      "format": "ELAPSED_TIME_CENTISECOND", "sort": "ASC", "typ": "BEST_SCORE", "min": 1500, "max": 60000
+    },
+    {
+      "id": "vinstvecka", "referens": "Vunna lopp den här veckan",
+      "namn": { "sv": "Veckans vinster", "en": "Wins This Week" },
+      "format": "INTEGER", "sort": "DESC", "typ": "MOST_RECENT_SCORE", "min": 1, "max": 2000,
+      "enhet": { "sv": " vinster", "en": " wins" }, "enhetEtt": { "sv": " vinst", "en": " win" },
+      "recurring": { "start": "2026-12-20T23:00:00Z", "duration": "PT168H", "rule": "FREQ=DAILY;INTERVAL=7" }
+    }
+  ],
+  "achievements": [
+    { "id": "forsta_vinst", "poang": 10, "bild": "gc/forsta_vinst.png",
+      "namn": { "sv": "Första segern", "en": "First Victory" },
+      "fore": { "sv": "Vinn ett lopp.", "en": "Win a race." }, "efter": { "sv": "Du vann ditt första lopp.", "en": "You won your first race." } },
+    { "id": "gp_vunnen", "poang": 30, "bild": "gc/gp_vunnen.png",
+      "namn": { "sv": "Grand Prix-vinnare", "en": "Grand Prix Winner" },
+      "fore": { "sv": "Vinn ett Grand Prix i stegen.", "en": "Win a Grand Prix on the ladder." }, "efter": { "sv": "Du vann ett Grand Prix.", "en": "You won a Grand Prix." } },
+    { "id": "f1_vinst", "poang": 40, "bild": "gc/f1_vinst.png",
+      "namn": { "sv": "Formelsegrare", "en": "Formula Winner" },
+      "fore": { "sv": "Vinn ett lopp i Formel 1.", "en": "Win a Formula 1 race." }, "efter": { "sv": "Du vann ett Formel 1-lopp.", "en": "You won a Formula 1 race." } },
+    { "id": "lopp100", "poang": 50, "bild": "gc/lopp100.png",
+      "namn": { "sv": "Hundra lopp", "en": "A Hundred Races" },
+      "fore": { "sv": "Kör 100 lopp till mål.", "en": "Finish 100 races." }, "efter": { "sv": "Du har kört 100 lopp.", "en": "You have finished 100 races." } },
+    { "id": "streak7", "poang": 40, "bild": "gc/streak7.png",
+      "namn": { "sv": "En hel vecka", "en": "A Whole Week" },
+      "fore": { "sv": "Spela sju dagar i rad.", "en": "Play seven days in a row." }, "efter": { "sv": "Du spelade sju dagar i rad.", "en": "You played seven days in a row." } },
+    { "id": "garaget", "poang": 50, "bild": "gc/garaget.png",
+      "namn": { "sv": "Fullt garage", "en": "Full Garage" },
+      "fore": { "sv": "Äg tio bilar.", "en": "Own ten cars." }, "efter": { "sv": "Du äger tio bilar.", "en": "You own ten cars." } },
+    { "id": "kungens_gp", "poang": 100, "bild": "gc/kungens_gp.png",
+      "namn": { "sv": "Kurvkungen", "en": "King of the Curves" },
+      "fore": { "sv": "Vinn Kungens GP.", "en": "Win the King's GP." }, "efter": { "sv": "Du vann Kungens GP och fick Kronan.", "en": "You won the King's GP and the Crown." } },
+    { "id": "mars_gp", "poang": 100, "bild": "gc/mars_gp.png",
+      "namn": { "sv": "Röd mästare", "en": "Red Champion" },
+      "fore": { "sv": "Vinn Mars GP.", "en": "Win the Mars GP." }, "efter": { "sv": "Du vann Mars GP.", "en": "You won the Mars GP." } },
+    { "id": "roda_planeten", "poang": 100, "bild": "gc/roda_planeten.png",
+      "namn": { "sv": "Den röda planetens kung", "en": "King of the Red Planet" },
+      "fore": { "sv": "Vinn Röda planetens GP.", "en": "Win the Red Planet GP." }, "efter": { "sv": "Du vann Röda planetens GP.", "en": "You won the Red Planet GP." } },
+    { "id": "marssamling", "poang": 80, "bild": "gc/marssamling.png",
+      "namn": { "sv": "Marssamlaren", "en": "Mars Collector" },
+      "fore": { "sv": "Samla alla fyra Marslackerna.", "en": "Collect all four Mars paint jobs." }, "efter": { "sv": "Du har alla fyra Marslackerna.", "en": "You have all four Mars paint jobs." } }
+  ]
+}

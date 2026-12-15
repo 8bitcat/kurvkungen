@@ -580,7 +580,10 @@ export const EN = {
 "Kör mot mig i Kurvkungen! Rumskod:": "Race me in Kurvkungen! Room code:",
 "Min kod:": "My code:",
 "Bli min vän i Kurvkungen! Min kod:": "Be my friend in Kurvkungen! My code:",
-"Kör mot mig i Kurvkungen!": "Race me in Kurvkungen!"
+"Kör mot mig i Kurvkungen!": "Race me in Kurvkungen!",
+"TOPPLISTOR OCH PRESTATIONER": "LEADERBOARDS AND ACHIEVEMENTS",
+"BETYGSÄTT": "RATE THE GAME",
+"SKRIV ETT OMDÖME I APP STORE": "WRITE A REVIEW ON THE APP STORE"
 };
 export const PAT = [
 [

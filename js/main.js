@@ -23,6 +23,8 @@ import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LE
 import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=7';
 import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, bytNamn } from './vanner.js?v=7';
 import { FLERSPEL_RESERV } from './flerspel-lista.js?v=7';
+import { gcLogin, gcScore, gcAchieve, gcShow, gcState } from './gamecenter.js?v=7';
+import { betygOgonblick, betygsatt } from './betyg.js?v=7';
 import { startNotiser, askOnce, setFriendPush, notisApp } from './notiser.js?v=7';
 import { startaAppuppdatering } from './appuppdatering.js?v=7';
 import { t as tr, LANG, setLang, nextLang, langName } from './lang.js?v=7';
@@ -31,13 +33,34 @@ startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på w
 // anonym statistik till stats.8bitcat.io (js/stats8.js): slumpat id, vilka dagar och vilka steg nedan
 try { window.stats8?.start('kurvkungen', { version: VERSION, befintlig: hadSave }); } catch { /* utan statistik */ }
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ok */ } };
+gcLogin(); // Game Center: tyst inloggning i appen, ingenting på webben – spelet väntar aldrig
 // steg som bara räknas första gången (sparas i profilen)
 function st8en(h) { save.st8 = save.st8 || []; if (save.st8.includes(h)) return; save.st8.push(h); persist(); st8(h); }
 // ett lopp i mål (alla lägen): första loppet, introduktionen (de tre första loppen med knapptips), första vinsten
+// Game Center och betygsfrågan efter varje lopp i mål (grundregel 8, bonus 12)
+function malLopp(place) {
+  save.loppN = (save.loppN || 0) + 1;
+  const R = G.race, cfg = G.cfg || {};
+  if (place === 1) {
+    gcAchieve('forsta_vinst');
+    if (R && R.f1) gcAchieve('f1_vinst');
+    const v = isoWeek();
+    if (!save.vinstVecka || save.vinstVecka.v !== v) save.vinstVecka = { v, n: 0 };
+    save.vinstVecka.n++;
+    gcScore('vinstvecka', save.vinstVecka.n);
+    betygOgonblick('vinst', { ny: save.loppN < 8 });
+  }
+  gcAchieve('lopp100', Math.min(100, save.loppN));
+  if ((save.streak?.n || 0) >= 7) gcAchieve('streak7');
+  if (Object.keys(save.garage || {}).length >= 10) gcAchieve('garaget');
+  const bl = R && R.player && R.player.bestLap;
+  if (bl && String(cfg.track || '').startsWith('olympus')) gcScore('olympus', Math.round(bl * 100));
+}
 function statsLopp(place) {
   st8en('lopp1_klar');
   if (G.coach && (save.coach || 0) >= 3) st8en('intro_klar');
   if (place === 1) st8en('forsta_vinst');
+  malLopp(place);
 }
 
 const Q = new URLSearchParams(location.search);
@@ -528,6 +551,8 @@ function settingsMenu() {
     { label: 'LJUDEFFEKTER', value: () => (audio.sfx ? 'PÅ' : 'AV'), ok: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, left: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); }, right: () => { setSfx(!audio.sfx); save.settings.sfx = audio.sfx; persist(); } },
     { label: 'PEKSTYRNING', value: () => TOUCH_NAMES[touchKey()], ok: () => cycTouch(1), left: () => cycTouch(-1), right: () => cycTouch(1), info: () => TOUCH_INFO[touchKey()] },
     { label: 'NOTISER  >', ok: () => { sfx('ok'); G.menu = notisMenu(); }, info: () => 'VÄLJ VILKA PÅMINNELSER DU VILL HA' },
+    ...(gcState().available ? [{ label: 'GAME CENTER', ok: () => { sfx('ok'); gcShow('dashboard'); }, info: () => 'TOPPLISTOR OCH PRESTATIONER' }] : []),
+    { label: 'BETYGSÄTT', ok: () => { sfx('ok'); betygsatt(); }, info: () => 'SKRIV ETT OMDÖME I APP STORE' },
     { label: 'FLER SPEL  >', ok: () => { sfx('ok'); openFlerspel(() => { G.menu = settingsMenu(); G.state = 'sub'; layoutTouch(); }); }, info: () => 'VÅRA ANDRA SPEL I APP STORE' },
     { label: 'ÅTERSTÄLL KÖP', ok: () => { sfx('ok'); doRestore(); }, info: () => 'HÄMTAR KÖP DU GJORT TIDIGARE FRÅN APP STORE' },
     { label: 'NOLLSTÄLL SPELET', value: () => (confirm ? 'SÄKER?' : ''), ok: () => { if (!confirm) { confirm = true; sfx('deny'); return; } resetSave(); location.reload(); }, info: () => 'RADERAR PENGAR, BILAR OCH REKORD.' },
@@ -713,6 +738,10 @@ function showResults() {
           if (!save.forstaGPsent) { save.forstaGPsent = true; forstaGP(); }
           passXP(100);
           if (cup.car === 'kronan') save.titel = 'KURVKUNGEN';
+          gcScore('gpvinster', GPS.filter((x, k) => gpWon(k)).length);
+          gcAchieve('gp_vunnen');
+          const gpAch = { gp12: 'kungens_gp', gp13: 'mars_gp', gp14: 'roda_planeten' }[cup.id];
+          if (gpAch) gcAchieve(gpAch);
         }
         if (next && !wasOpen && gpOpen(gi + 1)) res.champEnd.opened = next.name;
         save.champ = null;
@@ -1547,7 +1576,7 @@ function drawLadder(t) {
   const yy = 8 + LH - 30;
   drawText(ctx, `ETTA I ETT LOPP ${fmtKr(PRIZES[0] * g.prize)} KR · GP-BONUS ${fmtKr(GP_BONUS[0] * g.prize)} KR`, cx, yy, { color: 0xffe080, align: 'c' });
   const st = carState(car);
-  drawText(ctx, it.cont ? `LOPP ${save.champ.race + 1} AV ${g.tracks.length} · DU HAR ${save.champ.pts.Du} P` : st === 'owned' ? 'BILEN STÅR I DITT GARAGE' : !open ? `TOPP 3 I ${GPS[i - 1].name} ÖPPNAR` : car === 'kronan' ? 'KRONAN GÅR INTE ATT KÖPA' : `ELLER KÖP DEN FÖR ${fmtKr(CARS[car].price)} KR I GARAGET`, cx, yy + 10, { color: 0xd8d4e8, align: 'c' });
+  drawText(ctx, it.cont ? `LOPP ${save.champ.race + 1} AV ${g.tracks.length} · DU HAR ${save.champ.pts.Du} P` : st === 'owned' ? 'BILEN STÅR I DITT GARAGE' : !open ? `TOPP 3 I ${GPS[i - 1].name} ÖPPNAR` : car === 'kronan' ? 'KRONAN GÅR INTE ATT KÖPA' : LEGENDS[car] ? 'BILEN GÅR INTE ATT KÖPA' : `ELLER KÖP DEN FÖR ${fmtKr(CARS[car].price)} KR I GARAGET`, cx, yy + 10, { color: 0xd8d4e8, align: 'c' });
   drawText(ctx, `${GPS.filter((x, k) => gpWon(k)).length} AV ${GPS.length} VUNNA`, cx, yy + 20, { color: 0x9a94b0, align: 'c' });
   void LX;
 }

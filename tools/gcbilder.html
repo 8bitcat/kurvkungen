@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><body style="background:#222">
+<script type="module">
+// Prestationsbilderna till Game Center (512×512): spelets egna ikoner och typsnitt, 32×32 bildpunkter × 16.
+// Körs av tools/gcbilder.mjs, som sparar dukarna i app/gc/<id>.png.
+import { icon, iconSize } from '../js/gui.js?v=7';
+import { drawText } from '../js/text.js?v=7';
+const B = [
+  ['forsta_vinst', 'trophy', '#2f6a3a', '#5aa04a', null, '#ffcc33'],
+  ['gp_vunnen', 'flag', '#2a3a7a', '#4a64c0', 'GP', null],
+  ['f1_vinst', 'watch', '#7a1a20', '#c0383a', 'F1', null],
+  ['lopp100', 'flag', '#3a2a6a', '#6a54b0', '100', null],
+  ['streak7', 'star', '#8a3a12', '#d8702a', '7', '#ffe070'],
+  ['garaget', 'car', '#2a4a5a', '#4a8aa0', '10', null],
+  ['kungens_gp', 'crown', '#5a3a0a', '#b07a1a', null, '#ffe680'],
+  ['mars_gp', 'trophy', '#6a1e10', '#c2502a', 'MARS', '#ffb070'],
+  ['roda_planeten', 'crown', '#4a0e10', '#a0242a', null, '#ff7a48'],
+  ['marssamling', 'gem', '#5a2414', '#b8582e', '4/4', '#ffcc33'],
+];
+const out = {};
+for (const [id, ic, dk, lt, txt, col] of B) {
+  const N = 32, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d');
+  // platt bakgrund med ljus överkant och mörk nederkant (ljus uppifrån vänster), avfasade hörn
+  g.fillStyle = dk; g.fillRect(0, 0, N, N);
+  g.fillStyle = lt; g.fillRect(2, 2, N - 4, N - 4);
+  g.fillStyle = dk; g.fillRect(2, N - 5, N - 4, 3); g.fillRect(N - 5, 2, 3, N - 4);
+  g.fillStyle = 'rgba(255,248,236,0.35)'; g.fillRect(2, 2, N - 6, 1); g.fillRect(2, 2, 1, N - 6);
+  for (const [x, y] of [[0, 0], [N - 1, 0], [0, N - 1], [N - 1, N - 1]]) g.clearRect(x, y, 1, 1);
+  const sc = 2, [w, h] = iconSize(ic, sc);
+  const iy = txt ? Math.max(3, Math.round((N - 9 - h) / 2)) : Math.round((N - h) / 2);
+  icon(g, ic, Math.round((N - w) / 2), iy, sc, col);
+  if (txt) drawText(g, txt, N / 2, N - 9, { color: 0xfff8ec, align: 'c' });
+  const big = document.createElement('canvas'); big.width = big.height = 512;
+  const bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, 512, 512);
+  document.body.appendChild(big);
+  out[id] = big.toDataURL('image/png');
+}
+window.__bilder = out;
+</script>

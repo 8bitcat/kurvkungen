@@ -34,8 +34,15 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+// 429 RATE_LIMIT_EXCEEDED: alla sessioner delar ASC-nyckeln (12-13) – vänta och försök igen i stället för att stoppa
+async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 429 && forsok < 8) {
+    const vant = 60 + 30 * forsok;
+    console.log(`ASC svarar 429 (för många anrop) – väntar ${vant} s och försöker igen`);
+    await new Promise((res) => setTimeout(res, vant * 1000));
+    return call(method, p, body, forsok + 1);
+  }
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 1500)}`); e.status = r.status; throw e; }
   return j;
@@ -61,19 +68,42 @@ async function signering(ut) {
 
   const bid = (await call('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}&limit=5`)).data.find((b) => b.attributes.identifier === BUNDLE);
   if (!bid) throw new Error(`inget App ID ${BUNDLE}`);
+  // App ID:ts förmågor styr vad profilen tillåter: push (aps-environment i App.entitlements) och köp i appen.
+  // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (Frostline Angler bygge 1, 13 dec).
+  // 1.1: GAME_CENTER (com.apple.developer.game-center i App.entitlements, Game Center-pluginen). Gratis förmåga.
+  const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
+  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE', 'GAME_CENTER']) {
+    if (har.has(typ)) continue;
+    await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
+    console.log(`förmåga påslagen på App ID: ${typ}`);
+  }
+  // nycklarna som profilen måste tillåta (paketera.sh stoppar annars, Apple svarar ITMS-90163)
+  const KRAV = ['aps-environment', 'com.apple.developer.game-center'];
   const profiler = await alla(`/v1/bundleIds/${bid.id}/profiles?limit=50`);
   let prof = null;
   for (const p of profiler) {
     if (p.attributes.profileType !== 'IOS_APP_STORE' || p.attributes.profileState !== 'ACTIVE') continue;
+    // en profil gjord innan förmågan slogs på saknar nyckeln → ta bort den, en ny skapas nedan
+    const inne = Buffer.from(p.attributes.profileContent || '', 'base64').toString('latin1');
+    const saknas = KRAV.filter((k) => !inne.includes(`<key>${k}</key>`));
+    if (saknas.length) {
+      await call('DELETE', `/v1/profiles/${p.id}`);
+      console.log(`profil utan ${saknas.join(', ')} borttagen: ${p.attributes.name} (${p.id})`);
+      continue;
+    }
     const cs = await call('GET', `/v1/profiles/${p.id}/certificates?limit=50`);
     if (cs.data.some((c) => c.id === cert.id)) { prof = p; break; }
   }
   if (!prof) {
     console.log('ingen aktiv App Store-profil med certifikatet – skapar en');
-    prof = (await call('POST', '/v1/profiles', { data: { type: 'profiles', attributes: { name: `${BUNDLE} xtool ${new Date().toISOString().slice(0, 10)}`, profileType: 'IOS_APP_STORE' }, relationships: { bundleId: rel('bundleIds', bid.id), certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
+    prof = (await call('POST', '/v1/profiles', { data: { type: 'profiles', attributes: { name: `${BUNDLE} xtool ${new Date().toISOString().slice(0, 16).replace(":", "")}`, profileType: 'IOS_APP_STORE' }, relationships: { bundleId: rel('bundleIds', bid.id), certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
   }
   fs.writeFileSync(path.join(ut, 'profil.mobileprovision'), Buffer.from(prof.attributes.profileContent, 'base64'));
   console.log(`profil: ${prof.attributes.name} (${prof.id}) ${prof.attributes.profileType} giltig till ${prof.attributes.expirationDate}`);
+  // vilka entitlements profilen tillåter (bara nyckelnamnen; inget hemligt)
+  const plist = Buffer.from(prof.attributes.profileContent, 'base64').toString('latin1');
+  const ent = (plist.match(/<key>Entitlements<\/key>\s*<dict>([\s\S]*?)<\/dict>/) || [])[1] || '';
+  console.log('profilens entitlements:', [...ent.matchAll(/<key>([^<]+)<\/key>/g)].map((m) => m[1]).join(', '));
   // App ID:ts förmågor (push m.m.) styr vad profilen tillåter
   const caps = await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`);
   console.log('förmågor på App ID:', caps.map((c) => c.attributes.capabilityType).join(', '));
@@ -104,20 +134,20 @@ async function laddaUpp(ipa, version, bygge) {
 }
 
 async function uppladdning(id, vanta = false) {
-  for (let i = 0; i < (vanta ? 60 : 1); i++) {
+  for (let i = 0; i < (vanta ? 25 : 1); i++) {
     const a = (await call('GET', `/v1/buildUploads/${id}`)).data.attributes;
     const s = a.state || {};
     console.log(`${new Date().toISOString().slice(11, 19)} ${s.state} fel=${JSON.stringify(s.errors || [])} varningar=${JSON.stringify(s.warnings || [])}`);
     if (vanta && s.state === 'FAILED') throw new Error(`uppladdningen misslyckades: ${JSON.stringify(s.errors || [])}`);
     if (!vanta || s.state === 'COMPLETE') return;
-    await new Promise((r) => setTimeout(r, 20000));
+    await new Promise((r) => setTimeout(r, 60000));   // minst 60 s mellan anropen (delad nyckel)
   }
-  if (vanta) throw new Error('uppladdningen blev inte klar på 20 minuter');
+  if (vanta) throw new Error('uppladdningen blev inte klar på 25 minuter');
 }
 
 async function bygge(version, nr, vanta = false) {
   // Apple behöver ofta några minuter innan bygget ens syns; vänta upp till 45 min på VALID
-  for (let i = 0; i < (vanta ? 90 : 1); i++) {
+  for (let i = 0; i < (vanta ? 45 : 1); i++) {
     const b = await call('GET', `/v1/builds?filter[app]=${APPID}&filter[version]=${nr}&filter[preReleaseVersion.version]=${version}&limit=5`);
     for (const x of b.data) console.log(`${new Date().toISOString().slice(11, 19)} bygge ${x.id} (${x.attributes.version}) ${x.attributes.processingState} utgår ${x.attributes.expirationDate} ${x.attributes.uploadedDate}`);
     if (!b.data.length) console.log(`${new Date().toISOString().slice(11, 19)} inget bygge än`);
@@ -125,7 +155,7 @@ async function bygge(version, nr, vanta = false) {
     if (!vanta) return;
     if (st === 'VALID') return;
     if (['INVALID', 'FAILED'].includes(st)) throw new Error(`bygget ${version} (${nr}) är ${st}`);
-    await new Promise((r) => setTimeout(r, 30000));
+    await new Promise((r) => setTimeout(r, 60000));   // minst 60 s mellan anropen (delad nyckel)
   }
   throw new Error(`bygget ${version} (${nr}) blev inte VALID på 45 minuter`);
 }
