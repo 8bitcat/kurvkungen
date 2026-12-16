@@ -14,3 +14,11 @@
   - Servernotisen «Ny värld öppen» skickas med /test/nyhet (torrkörning som standard) till spelare som inte varit inne på 7 dagar, efter att 1.2 är ute.
   - PPO (test av produktsidan) skjuts till efter godkännandet: den kräver att 1.2 är ute.
 
+- 2026-12-16 (LJUDFIX, superprio): Kurvkungen stod som «inte drabbad» i LJUDFIX-16-DEC.md men var det. js/audio.js
+  kastade AI-effektljuden på iPhone (Capacitor svarar med status 0), så syntpipet spelades i stället. Musiken går via
+  <audio> och fungerade hela tiden. Rättat (`r.ok || r.status === 0`), och tools/ljudprov.mjs efterliknar status 0
+  (före 0/31 avkodade, efter 31/31).
+  - 1.1-spelarna får rättningen direkt via OTA 0.9.6: v0.9.5 + rättningen, grenen ljud-0.9.6, tag v0.9.6, 791790f.
+    Det är inte 0.10.0, eftersom 1.1 saknar GC-pluginen.
+  - 1.2 skickas in med bygge 7 (med rättningen) i stället för bygge 6.
+  - Lyssnat på iPhone: väntar på Carl i TestFlight (bygge 7).
