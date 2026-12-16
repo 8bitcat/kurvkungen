@@ -1,6 +1,6 @@
 {
-  "version": "0.9.5",
-  "title": "Delning med App Store-länken och Fler spel",
-  "zip": "app-paket/kurvkungen-0.9.5.zip",
-  "sha256": "2448a5d5ac1f44e40f896f7031af3b76d8d9f2451c438db6a300bc719bccb220"
+  "version": "0.9.6",
+  "title": "Ljudeffekterna spelas nu på iPhone",
+  "zip": "app-paket/kurvkungen-0.9.6.zip",
+  "sha256": "ce9d6bcc5883210300f7e9faa90010abb482288124f117ce3ec7fcf7f4758f5f"
 }

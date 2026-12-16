@@ -93,7 +93,8 @@ let sfxLaddad = false;
 function laddaSfx() {
   if (sfxLaddad || !ac) return; sfxLaddad = true;
   for (const n of Object.keys(AI_SFX)) {
-    fetch(`audio/sfx/${n}.m4a`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+    // iPhone: Capacitors filserver svarar utan HTTP-status (status 0, ok=false) fast filen kom – släpp igenom status 0.
+    fetch(`audio/sfx/${n}.m4a`).then((r) => ((r.ok || r.status === 0) ? r.arrayBuffer() : Promise.reject(r.status)))
       .then((b) => new Promise((ok, fel) => ac.decodeAudioData(b, ok, fel))).then((buf) => { sfxBuf[n] = buf; }).catch(() => {});
   }
 }
