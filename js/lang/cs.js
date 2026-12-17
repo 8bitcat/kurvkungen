@@ -638,6 +638,8 @@ export const T = {
 "NY VÄRLD: MARS · GP 13–14": "NOVÝ SVĚT: MARS · GP 13–14",
 "TRYCK PÅ MENY": "ŤUKNI NA MENU",
 "PAUSA": "PAUZA",
+"KÖR IGEN": "ZNOVU",
+"ALLA ERBJUDANDEN": "VŠECHNY NABÍDKY",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRÁLOVSKÝ PAS +$1 XP  ·  ÚROVEŇ $2!  ·  DENNÍ VÝZVA SPLNĚNA! +1 000 KR +5 ZLATA"],
@@ -818,5 +820,6 @@ export const PAT = [
 ["MARSSAMLINGEN (\\d)/(\\d) · ALLA FYRA = (\\d+) GULD", "SBÍRKA MARS $1/$2 · VŠECHNY ČTYŘI = $3 ZLATA"],
 ["MARSVECKAN: DAGENS UPPDRAG KLART! \\+(\\d[\\d ]*) KR \\+(\\d+) GULD", "TÝDEN MARSU: DENNÍ ÚKOL SPLNĚN! +$1 KR +$2 ZLATA"],
 ["MARSVECKAN DAG (\\d+) AV (\\d+): \\+(\\d+) GULD", "TÝDEN MARSU DEN $1 Z $2: +$3 ZLATA"],
-["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "TÝDEN MARSU · VYHRAJ NA MARSU: +$1 KR"]
+["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "TÝDEN MARSU · VYHRAJ NA MARSU: +$1 KR"],
+["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "TIP: $1 ÚROVEŇ $2 ZA $3 KR = RYCHLEJŠÍ KOLA"]
 ];

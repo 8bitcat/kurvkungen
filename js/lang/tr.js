@@ -638,6 +638,8 @@ export const T = {
 "NY VÄRLD: MARS · GP 13–14": "YENİ DÜNYA: MARS · GP 13–14",
 "TRYCK PÅ MENY": "MENÜYE DOKUN",
 "PAUSA": "DURAKLAT",
+"KÖR IGEN": "TEKRAR",
+"ALLA ERBJUDANDEN": "TÜM FIRSATLAR",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRAL PASI +$1 XP  ·  SEVİYE $2!  ·  GÜNLÜK MÜCADELE TAMAM! +1 000 KR +5 ALTIN"],
@@ -818,5 +820,6 @@ export const PAT = [
 ["MARSSAMLINGEN (\\d)/(\\d) · ALLA FYRA = (\\d+) GULD", "MARS KOLEKSİYONU $1/$2 · DÖRDÜ BİRDEN = $3 ALTIN"],
 ["MARSVECKAN: DAGENS UPPDRAG KLART! \\+(\\d[\\d ]*) KR \\+(\\d+) GULD", "MARS HAFTASI: GÜNÜN GÖREVİ TAMAM! +$1 KR +$2 ALTIN"],
 ["MARSVECKAN DAG (\\d+) AV (\\d+): \\+(\\d+) GULD", "MARS HAFTASI GÜN $1/$2: +$3 ALTIN"],
-["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "MARS HAFTASI · MARS'TA KAZAN: +$1 KR"]
+["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "MARS HAFTASI · MARS'TA KAZAN: +$1 KR"],
+["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "İPUCU: $1 SEVİYE $2, $3 KR = DAHA HIZLI TURLAR"]
 ];

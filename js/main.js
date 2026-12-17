@@ -662,7 +662,7 @@ function settingsMenu() {
     { label: 'ÅTERSTÄLL KÖP', ok: () => { sfx('ok'); doRestore(); }, info: () => 'HÄMTAR KÖP DU GJORT TIDIGARE FRÅN APP STORE' },
     { label: 'NOLLSTÄLL SPELET', value: () => (confirm ? 'SÄKER?' : ''), ok: () => { if (!confirm) { confirm = true; sfx('deny'); return; } resetSave(); location.reload(); }, info: () => 'RADERAR PENGAR, BILAR OCH REKORD.' },
     { label: 'TILLBAKA', ok: backToMain },
-  ], { w: 230, back: backToMain });
+  ], { w: 380, back: backToMain, cols: 2 });   // u5: två spalter, så att allt syns utan rullning
 }
 // pekstyrning: DRA (håll = gas, dra = styr, släpp = broms), KNAPPAR, AUTOGAS (knappar, bilen gasar själv)
 const TOUCH_KEYS = ['peka', 'dra', 'knappar', 'auto'], TOUCH_NAMES = { peka: 'SPAK', dra: 'DRA', knappar: 'KNAPPAR', auto: 'AUTOGAS' };
@@ -786,8 +786,9 @@ function drawGarage(t) {
     ctx.fillStyle = '#f2c21c'; ctx.fillRect(LX + 68, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 6);
     ctx.fillStyle = '#fff2a0'; ctx.fillRect(LX + 68, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 1);
   });
-  const gp = pill(ctx, VW - 6, VH - 20 - SAFE.b, 'gem', fmtKr(save.guld), 0xffcc33);
-  pill(ctx, gp.x - 4, VH - 20 - SAFE.b, 'coin', fmtKr(save.money) + ' KR', 0xe8e4f0);
+  // u6: pengarna i menyns rubrikrad, så att de inte ligger över beskrivningen av bilen nere till höger
+  const gp = pill(ctx, r.X + r.W - 5, r.Y + 4, 'gem', fmtKr(save.guld), 0xffcc33);
+  pill(ctx, gp.x - 3, r.Y + 4, 'coin', fmtKr(save.money) + ' KR', 0xe8e4f0);
 }
 
 // ---------- resultat ----------
@@ -861,6 +862,7 @@ function showResults() {
 }
 function drawResults(t) {
   const res = G.results;
+  RESB.list = [];
   dimBg(0.6);
   if (res.gpQuali) return drawGPQuali(t);
   if (res.gpRace) return drawGPResults(t);
@@ -876,14 +878,17 @@ function drawResults(t) {
     if (res.record && ((t * 3) | 0) % 2) drawText(ctx, 'NYTT REKORD!', VW / 2, 132, { big: true, scale: 2, grad: GRAD.fire, align: 'c' });
     if (res.cfg.weekly) drawText(ctx, res.weeklyPlace ? `VECKANS GP: ${ordinal(res.weeklyPlace)} BLAND DINA VÄNNER` : 'VECKANS GP: TIDEN SKICKAS…', VW / 2, 154, { color: 0xffe080, align: 'c' });
   } else {
-    const extra = (res.bonus ? res.bonus.length : 0) * 9 + 10;
-    const H = 44 + res.rows.length * 12 + 52 + extra;
+    const tip = resTips(res);
+    const extra = (res.bonus ? res.bonus.length : 0) * 9 + 10 + (tip ? 11 : 0);
+    // u3: raderna krymper hellre än att panelen går in i knapparna längst ner
+    const RH = Math.max(9, Math.min(12, Math.floor((resBtnTop() - 6 - 10 - 44 - 52 - extra) / Math.max(1, res.rows.length))));
+    const H = 44 + res.rows.length * RH + 52 + extra;
     panel(ctx, X, 10, W, H);
     drawText(ctx, 'RESULTAT – ' + trackName(res.cfg.track), VW / 2, 18, { big: true, grad: GRAD.gold, align: 'c' });
     drawText(ctx, 'FÖRARE', X + 30, 34, { color: 0x9a94b0 }); drawText(ctx, 'TID', X + W * 0.5, 34, { color: 0x9a94b0 }); drawText(ctx, 'BÄSTA VARV', X + W * 0.68, 34, { color: 0x9a94b0 }); drawText(ctx, 'PRIS', X + W - 10, 34, { color: 0x9a94b0, align: 'r' });
     res.rows.forEach((r, k) => {
-      const y = 46 + k * 12;
-      if (r.me) { ctx.fillStyle = 'rgba(200,38,46,0.7)'; ctx.fillRect(X + 4, y - 3, W - 8, 11); }
+      const y = 46 + k * RH;
+      if (r.me) { ctx.fillStyle = 'rgba(200,38,46,0.7)'; ctx.fillRect(X + 4, y - 3, W - 8, RH - 1); }
       drawText(ctx, ordinal(k + 1), X + 8, y, { color: k === 0 ? 0xffd040 : 0xffffff });
       ctx.fillStyle = '#1a1426'; ctx.fillRect(X + 22, y - 1, 6, 7); ctx.fillStyle = css(r.color); ctx.fillRect(X + 23, y, 4, 5);
       drawText(ctx, r.name, X + 32, y, { color: 0xffffff });
@@ -891,15 +896,16 @@ function drawResults(t) {
       drawText(ctx, fmtTime(r.best), X + W * 0.68, y, { color: 0xd8d4e8 });
       drawText(ctx, r.prize + ' KR', X + W - 10, y, { color: 0xffe080, align: 'r' });
     });
-    const y = 46 + res.rows.length * 12 + 6;
+    const y = 46 + res.rows.length * RH + 6;
     drawText(ctx, `PRIS ${res.prize} KR  +  UPPLOCKAT ${res.pickup} KR`, VW / 2, y, { color: 0xffe080, align: 'c' });
     let yb = y + 10;
     for (const [txt, b] of res.bonus || []) { drawText(ctx, `${txt}  +${fmtKr(b)} KR`, VW / 2, yb, { color: 0x7ae06a, align: 'c' }); yb += 9; }
     drawText(ctx, `+${fmtKr(res.money)} KR   ·   I KASSAN ${fmtKr(save.money)} KR`, VW / 2, yb + 2, { big: true, grad: GRAD.gold, align: 'c' });
     drawText(ctx, `KUNGAPASSET +${res.xp || 0} XP${res.levels && res.levels.length ? '  ·  NIVÅ ' + res.levels[res.levels.length - 1] + '!' : ''}${res.challenge ? '  ·  DAGENS UTMANING KLAR! +1 000 KR +5 GULD' : ''}`, VW / 2, yb + 16, { color: res.challenge ? 0x7ae06a : 0xd8d4e8, align: 'c' });
     drawText(ctx, `UTSLAGNA BILAR: ${res.kills || 0}   ÖVERKÖRDA DJUR: ${res.roadkill || 0}`, VW / 2, yb + 26, { color: 0x9a94b0, align: 'c' });
+    if (tip) { rrect(ctx, X + 10, yb + 35, W - 20, 10, '#2a2448', 3); drawText(ctx, tip, VW / 2, yb + 37, { color: 0xffe080, align: 'c' }); }
   }
-  if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT FORTSÄTTA' : 'TRYCK ENTER', VW / 2, VH - 16, { color: 0xffffff, align: 'c' });
+  drawResBtns(t, resKnappar(res));
 }
 function drawStandings(t, X, W) {
   const res = G.results;
@@ -907,17 +913,18 @@ function drawStandings(t, X, W) {
   const ce = res.champEnd;
   const order = ce ? ce.order : Object.entries(ch.pts).sort((a, b) => b[1] - a[1]);
   const cup = ce ? ce.cup : gpById(ch.cup);
-  panel(ctx, X, 14, W, 40 + order.length * 12 + (ce ? 56 : 10));
+  const RH = Math.max(9, Math.min(12, Math.floor((resBtnTop() - 6 - 14 - 40 - (ce ? 56 : 10)) / Math.max(1, order.length))));
+  panel(ctx, X, 14, W, 40 + order.length * RH + (ce ? 56 : 10));
   drawText(ctx, cup.name + (ce ? ' – SLUTSTÄLLNING' : ' – STÄLLNING'), VW / 2, 22, { big: true, grad: GRAD.gold, align: 'c' });
   order.forEach(([n, p], k) => {
-    const y = 40 + k * 12, me = n === 'Du';
-    if (me) { ctx.fillStyle = 'rgba(200,38,46,0.7)'; ctx.fillRect(X + 4, y - 3, W - 8, 11); }
+    const y = 40 + k * RH, me = n === 'Du';
+    if (me) { ctx.fillStyle = 'rgba(200,38,46,0.7)'; ctx.fillRect(X + 4, y - 3, W - 8, RH - 1); }
     drawText(ctx, ordinal(k + 1), X + 10, y, { color: k === 0 ? 0xffd040 : 0xffffff });
     drawText(ctx, me ? 'DU' : n.toUpperCase(), X + 34, y, { color: 0xffffff });
     drawText(ctx, p + ' P', X + W - 10, y, { color: 0xffe080, align: 'r' });
   });
   if (ce) {
-    const y = 40 + order.length * 12 + 8;
+    const y = 40 + order.length * RH + 8;
     if (ce.place === 1 && ((t * 3) | 0) % 2) drawText(ctx, 'DU ÄR KURVKUNGEN!', VW / 2, y, { big: true, scale: 2, grad: GRAD.fire, align: 'c' });
     else if (ce.place > 1) drawText(ctx, ordinal(ce.place) + ' I CUPEN', VW / 2, y, { big: true, grad: GRAD.white, align: 'c' });
     if (ce.bonus) drawText(ctx, `GP-BONUS +${fmtKr(ce.bonus)} KR`, VW / 2, y + 22, { color: 0xffe080, align: 'c' });
@@ -926,7 +933,49 @@ function drawStandings(t, X, W) {
     else if (ce.place > 1 && !gpWon(gpIndex(ce.cup.id))) drawText(ctx, `VINN FÖR ATT FÅ ${CARS[ce.cup.car].name.toUpperCase()}`, VW / 2, y + 32, { color: 0xd8d4e8, align: 'c' });
     if (ce.opened) drawText(ctx, `${ce.opened} ÄR ÖPPET!`, VW / 2, y + 42, { color: 0xffe080, align: 'c' });
   }
-  if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT FORTSÄTTA' : 'TRYCK ENTER', VW / 2, VH - 16, { color: 0xffffff, align: 'c' });
+  drawResBtns(t, resKnappar(res));
+}
+// ---------- u3: knappar på resultatskärmen i stället för «tryck för att fortsätta» ----------
+// FORTSÄTT (som förut: nästa skärm), KÖR IGEN (snabbt lopp, tidsjakt, Veckans GP – inte i GP, dagens utmaning eller
+// online) och GARAGET. Ett tryck utanför knapparna fortsätter som förut; Enter = FORTSÄTT.
+const RESB = { list: [] };
+const resBtnTop = () => VH - SAFE.b - 6 - 26;
+function resKnappar(res) {
+  const out = [];
+  const cfg = res.cfg || {};
+  if (!res.standings && !res.champEnd && !NET.role) {
+    out.push({ id: 'garage', label: 'GARAGET', kind: 'dark', ok: () => { G.results = null; startAttract(); startMusic('menu'); openGarage(backToMain); } });
+    if (!cfg.champ && !cfg.challenge && !cfg.online && !cfg.f1) out.push({ id: 'igen', label: 'KÖR IGEN', kind: 'tile', ok: () => { G.results = null; startRace({ ...cfg }); } });
+  }
+  out.push({ id: 'fort', label: 'FORTSÄTT', kind: 'green', ok: resultsNext });
+  return out;
+}
+function drawResBtns(t, list) {
+  const bw = 92, gap = 8, h = 26, y = resBtnTop(), tot = list.length * bw + (list.length - 1) * gap;
+  let x = Math.round(VW / 2 - tot / 2);
+  RESB.list = [];
+  for (const b of list) {
+    const r = { x, y, w: bw, h };
+    btn(ctx, r, b.kind, { focus: !input.touch && b.id === 'fort', t });
+    drawText(ctx, b.id === 'fort' ? b.label + ' >' : b.label, x + bw / 2, y + 10, { color: 0xffffff, align: 'c', big: b.id === 'fort' });
+    RESB.list.push({ ...b, r: { x: x - 3, y: y - 4, w: bw + 6, h: h + 8 } });
+    x += bw + gap;
+  }
+}
+function resultsTap(a) {
+  if (a && a.tap) { const b = RESB.list.find((k) => inRect(a.tap, k.r)); if (b) { if (b.id !== 'fort') sfx('ok'); b.ok(); return; } }
+  resultsNext();
+}
+// tips efter en placering utanför pallen: den billigaste viktiga uppgraderingen spelaren har råd med
+function resTips(res) {
+  if (!res.place || res.place <= 3 || res.cfg.online) return null;
+  const g = save.garage[save.car];
+  if (!g) return null;
+  for (const k of ['motor', 'dack', 'pansar', 'nitro']) {
+    const l = g.upg[k] || 0;
+    if (l < 4 && UPGRADES[k].prices[l] <= save.money) return `TIPS: ${UPGRADES[k].name.toUpperCase()} NIVÅ ${l + 1} FÖR ${fmtKr(UPGRADES[k].prices[l])} KR GER SNABBARE VARV`;
+  }
+  return null;
 }
 function resultsNext() {
   const res = G.results;
@@ -1663,13 +1712,13 @@ function openLadder() {
   const cur = save.champ && gpById(save.champ.cup);
   if (cur) items.unshift({ label: 'FORTSÄTT ' + cur.name, cont: true, ok: () => { sfx('ok'); preRace(); } });
   items.push({ label: 'TILLBAKA', ok: () => { sfx('back'); backToMain(); } });
-  const m = new Menu('GRAND PRIX', items, { w: 220, back: backToMain, rowH: 12 });
+  const m = new Menu('GRAND PRIX', items, { w: 260, back: backToMain, rowH: 12, cols: 2, minH: 20 });   // u5: alla 14 GP (Mars 13–14) utan rullning
   m.sel = cur ? 0 : Math.max(0, items.findIndex((it) => it.gi === nextGP()));
   G.menu = m; G.state = 'ladder';
 }
 function drawLadder(t) {
   dimBg(0.55);
-  const m = G.menu, r = m.draw(ctx, VW, VH, t, VW - 228, 6, 220);
+  const m = G.menu, r = m.draw(ctx, VW, VH, t, VW - 268, 6, 260);
   const { LX, LW, LH, cx } = leftPanel(r);
   const it = m.items[m.sel] || {};
   const g = it.cont ? gpById(save.champ.cup) : GPS[it.gi ?? nextGP()];
@@ -1775,15 +1824,21 @@ function openShop(back = backToMain, tab = null) {
     ...EXCHANGE.map((e, i) => ({ label: `${fmtKr(e.kr)} KR`, shop: { kind: 'exchange', i }, value: () => e.guld + ' GULD', vcol: () => 0xffcc33, ok: () => { if (exchange(i)) { sfx('buy'); toast(`+${fmtKr(e.kr)} KR`, GRAD.gold); } else { sfx('deny'); toast('FÖR LITE GULD', GRAD.red); } } })),
     { label: 'STREAKFRYSNING', shop: { kind: 'frys' }, value: () => FRYS_PRIS + ' GULD', vcol: () => 0xffcc33, ok: () => { if (buyFrys()) { sfx('buy'); toast(`FRYSNING KÖPT (${save.streak.frys} ST)`, GRAD.green); } else { sfx('deny'); toast('FÖR LITE GULD', GRAD.red); } } },
   ]);
+  // u4: första nivån visar de tre bästa köpen med pris (Startpaketet först för nya, Marspaketet, Dubbla pengar;
+  // det som redan är köpt ersätts av Hela garaget), sedan kategorierna. Priserna och köpen är oförändrade.
+  const topp = ['start', 'marspaket', 'dubbla', 'allabilar'].filter((k) => !save.kop?.[k]).slice(0, 3);
+  for (const k of ['start', 'marspaket', 'dubbla']) if (topp.length < 3 && !topp.includes(k)) topp.push(k);
   const root = new Menu('BUTIK', [
-    { label: 'ERBJUDANDEN  >', shop: { kind: 'cat', k: 'offers' }, ok: () => { sfx('ok'); offers(); } },
+    ...topp.map(iap),
     { label: 'GULD  >', shop: { kind: 'cat', k: 'gold' }, ok: () => { sfx('ok'); gold(); } },
     { label: 'LEGENDBILAR  >', shop: { kind: 'cat', k: 'legends' }, ok: () => { sfx('ok'); legends(); } },
     { label: 'VÄXLA GULD  >', shop: { kind: 'cat', k: 'swap' }, ok: () => { sfx('ok'); swap(); } },
     { label: 'KUNGAPASSET  >', shop: { kind: 'iap', k: 'pass' }, ok: () => { sfx('ok'); openPass(() => openShop(shopBack)); } },
+    ...(topp.includes('allabilar') ? [] : [iap('allabilar')]),
+    { label: 'ALLA ERBJUDANDEN  >', shop: { kind: 'cat', k: 'offers' }, ok: () => { sfx('ok'); offers(); } },
     { label: 'ÅTERSTÄLL KÖP', shop: { kind: 'restore' }, ok: () => { sfx('ok'); doRestore(); } },
     { label: 'KLAR', ok: done },
-  ], { w: 250, back: done, rowH: 13 });
+  ], { w: 250, back: done, rowH: 13, cols: 2 });   // u4/u5: köpen och kategorierna i två spalter med 44 pt-rader
   G.menu = root; G.state = 'shop';
   if (tab === 'guld') gold(); else if (tab === 'offers') offers();
 }
@@ -2139,23 +2194,27 @@ function pumpMail() {
 }
 
 // ---------- paus ----------
+// u7: FORTSÄTT, STARTA OM, PEKSTYRNING (byt styrning mitt i loppet) och AVSLUTA – utan den dubbla TILLBAKA-knappen
 function pauseMenu() {
   const back = () => { G.state = 'race'; layoutTouch(); };
+  const styr = input.touch ? [{ label: 'PEKSTYRNING', value: () => TOUCH_NAMES[touchKey()], ok: () => cycTouch(1), left: () => cycTouch(-1), right: () => cycTouch(1), info: () => TOUCH_INFO[touchKey()] }] : [];
   if (G.cfg && G.cfg.f1 && !NET.role) return new Menu('PAUS', [
     { label: 'FORTSÄTT', ok: () => { sfx('ok'); back(); } },
     { label: G.cfg.quali ? 'GÖR OM KVALET' : 'STARTA OM', ok: () => { sfx('ok'); startRace(G.cfg); } },
     G.cfg.quali ? { label: 'AVSLUTA KVALET', ok: () => { sfx('ok'); showResults(); }, info: () => 'BÄSTA VARVET HITTILLS RÄKNAS' }
       : { label: 'AVSLUTA LOPPET', ok: () => { sfx('back'); gpBack(); }, info: () => (G.cfg.gp.season ? 'LOPPET RÄKNAS INTE – DU KÖR DET IGEN' : '') },
-  ], { w: 190, back });
+    ...styr,
+  ], { w: 230, back, noBack: true });
   if (NET.role) return new Menu('ONLINE', [
     { label: 'FORTSÄTT', ok: () => { sfx('ok'); G.state = 'race'; layoutTouch(); } },
     { label: 'LÄMNA LOPPET', ok: () => { sfx('back'); leaveOnline(); } },
-  ], { w: 170, back: () => { G.state = 'race'; layoutTouch(); } });
+  ], { w: 170, back: () => { G.state = 'race'; layoutTouch(); }, noBack: true });
   return new Menu('PAUS', [
     { label: 'FORTSÄTT', ok: () => { sfx('ok'); G.state = 'race'; layoutTouch(); } },
     { label: 'STARTA OM', ok: () => { sfx('ok'); startRace(G.cfg); } },
+    ...styr,
     { label: 'AVSLUTA LOPPET', ok: () => { sfx('back'); stopEngines(); if (G.cfg.champ) { preRaceAfterQuit(); } else afterRace(); } },
-  ], { w: 170, back: () => { G.state = 'race'; layoutTouch(); } });
+  ], { w: 230, back: () => { G.state = 'race'; layoutTouch(); }, noBack: true });
 }
 function preRaceAfterQuit() { startAttract(); preRace(); startMusic('menu'); }
 
@@ -2314,7 +2373,7 @@ function handle(a) {
   if (st === 'race' && a === 'horn') { const P = G.race.player; if (P && P.st.horn) { sfx('horn'); if (NET.role === 'guest') NET.client.send({ t: 'h' }); else G.race.animals.scare(P.x, P.y, 160); } return; }
   if (st === 'race' && NET.role === 'guest' && a === 'reset') { NET.client.send({ t: 'reset' }); return; }
   if (st === 'race') { if (a === 'reset' && G.race.player && G.race.phase === 'race' && G.race.player.wreckT <= 0) { G.race.respawn(G.race.player); return; } if (a === 'pause') { G.menu = pauseMenu(); G.state = 'pause'; layoutTouch(); stopEnginesQuiet(); } return; }
-  if (st === 'results' || st === 'standings') { if (a === 'ok' || (a && a.tap)) resultsNext(); }
+  if (st === 'results' || st === 'standings') { if (a === 'ok' || (a && a.tap)) resultsTap(a); }
 }
 function stopEnginesQuiet() { engineSet(0, 0, 0, 0, false, 0); engineSet(1, 0, 0, 0, false, 0); }
 

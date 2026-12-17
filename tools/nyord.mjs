@@ -19,6 +19,7 @@ for (const id of IDS) {
   if (start < 0 || slut < 0) { console.log('✗ hittar inte T i', fil); fel++; continue; }
   let kropp = s.slice(start, slut), nya = '';
   for (const [k, per] of Object.entries(ord)) {
+    if (k === '_pat') continue;
     const v = per[id];
     if (v == null) { console.log(`✗ ${id}: saknar ${k}`); fel++; continue; }
     const rad = new RegExp('^' + q(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':.*$', 'm');
@@ -27,6 +28,18 @@ for (const id of IDS) {
   }
   if (!/,\s*$/.test(kropp)) kropp = kropp.replace(/\s*$/, ',');
   s = s.slice(0, start) + kropp + nya + s.slice(slut);
+  // mönster för ihopbyggd text: "_pat": { "<regex>": { "en": "… $1 …", … } } läggs sist i PAT (finns det redan byts det)
+  for (const [re, per] of Object.entries(ord._pat || {})) {
+    const v = per[id];
+    if (v == null) { console.log(`✗ ${id}: saknar mönstret ${re}`); fel++; continue; }
+    const ps = s.indexOf('export const PAT = ['), pe = s.indexOf('\n];', ps);
+    if (ps < 0 || pe < 0) { console.log('✗ hittar inte PAT i', fil); fel++; continue; }
+    let pk = s.slice(ps, pe);
+    const rad = `[${q(re)}, ${q(v)}]`, i = pk.indexOf(`[${q(re)},`);
+    if (i >= 0) { const j = pk.indexOf('\n', i); pk = pk.slice(0, i) + rad + (j < 0 ? '' : (pk.slice(i, j).trimEnd().endsWith(',') ? ',' : '') + pk.slice(j)); }
+    else pk = pk.replace(/\s*$/, '') .replace(/([^,\[])$/, '$1,') + '\n' + rad;
+    s = s.slice(0, ps) + pk + s.slice(pe);
+  }
   fs.writeFileSync(fil, s);
 }
 console.log(fel ? `${fel} fel` : `OK: ${Object.keys(ord).length} texter i ${IDS.length} språk`);

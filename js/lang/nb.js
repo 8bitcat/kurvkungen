@@ -638,6 +638,8 @@ export const T = {
 "NY VÄRLD: MARS · GP 13–14": "NY VERDEN: MARS · GP 13–14",
 "TRYCK PÅ MENY": "TRYKK PÅ MENY",
 "PAUSA": "PAUSE",
+"KÖR IGEN": "KJØR IGJEN",
+"ALLA ERBJUDANDEN": "ALLE TILBUD",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KONGEPASSET +$1 XP  ·  NIVÅ $2!  ·  DAGENS UTFORDRING FERDIG! +1 000 KR +5 GULL"],
@@ -818,5 +820,6 @@ export const PAT = [
 ["MARSSAMLINGEN (\\d)/(\\d) · ALLA FYRA = (\\d+) GULD", "MARSSAMLINGEN $1/$2 · ALLE FIRE = $3 GULL"],
 ["MARSVECKAN: DAGENS UPPDRAG KLART! \\+(\\d[\\d ]*) KR \\+(\\d+) GULD", "MARSUKEN: DAGENS OPPDRAG FERDIG! +$1 KR +$2 GULL"],
 ["MARSVECKAN DAG (\\d+) AV (\\d+): \\+(\\d+) GULD", "MARSUKEN DAG $1 AV $2: +$3 GULL"],
-["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "MARSUKEN · VINN PÅ MARS: +$1 KR"]
+["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "MARSUKEN · VINN PÅ MARS: +$1 KR"],
+["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "TIPS: $1 NIVÅ $2 FOR $3 KR = RASKERE RUNDER"]
 ];
