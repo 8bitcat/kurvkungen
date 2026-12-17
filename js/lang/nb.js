@@ -664,6 +664,10 @@ export const T = {
 "VÄGEN": "VEIEN",
 "KURVKUNGEN": "PIXEL KART",
 "KURVORNAS KUNG": "KONGEN AV SVINGENE",
+"DELA SEGERN": "DEL SEIEREN",
+"SLÅ MIG!": "SLÅ MEG!",
+"Jag vann i Kurvkungen! Slå mig – min kod:": "Jeg vant i Pixel Kart! Slå meg – koden min:",
+"Jag vann i Kurvkungen! Slå mig!": "Jeg vant i Pixel Kart! Slå meg!",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KONGEPASSET +$1 XP  ·  NIVÅ $2!  ·  DAGENS UTFORDRING FERDIG! +1 000 KR +5 GULL"],

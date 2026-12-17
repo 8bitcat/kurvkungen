@@ -664,6 +664,10 @@ export const EN = {
 "VÄGEN": "ROAD",
 "KURVKUNGEN": "PIXEL KART",
 "KURVORNAS KUNG": "KING OF THE CURVES",
+"DELA SEGERN": "SHARE THE WIN",
+"SLÅ MIG!": "BEAT ME!",
+"Jag vann i Kurvkungen! Slå mig – min kod:": "I won in Pixel Kart! Beat me – my code:",
+"Jag vann i Kurvkungen! Slå mig!": "I won in Pixel Kart! Beat me!",
 };
 export const PAT = [
 [

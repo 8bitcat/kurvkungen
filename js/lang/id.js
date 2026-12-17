@@ -664,6 +664,10 @@ export const T = {
 "VÄGEN": "JALAN",
 "KURVKUNGEN": "PIXEL KART",
 "KURVORNAS KUNG": "RAJA TIKUNGAN",
+"DELA SEGERN": "BAGIKAN",
+"SLÅ MIG!": "KALAHKAN AKU!",
+"Jag vann i Kurvkungen! Slå mig – min kod:": "Aku menang di Pixel Kart! Kalahkan aku – kodeku:",
+"Jag vann i Kurvkungen! Slå mig!": "Aku menang di Pixel Kart! Kalahkan aku!",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "PAS RAJA +$1 XP  ·  LEVEL $2!  ·  TANTANGAN HARIAN SELESAI! +1 000 KR +5 EMAS"],

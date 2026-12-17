@@ -666,6 +666,10 @@ export const T = {
 "VÄGEN": "STRASSE",
 "KURVKUNGEN": "PIXEL KART",
 "KURVORNAS KUNG": "KÖNIG DER KURVEN",
+"DELA SEGERN": "SIEG TEILEN",
+"SLÅ MIG!": "SCHLAG MICH!",
+"Jag vann i Kurvkungen! Slå mig – min kod:": "Ich habe in Pixel Kart gewonnen! Schlag mich – mein Code:",
+"Jag vann i Kurvkungen! Slå mig!": "Ich habe in Pixel Kart gewonnen! Schlag mich!",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Deine Serie von $1 Tagen endet um Mitternacht. Ein Rennen reicht."],

@@ -664,6 +664,10 @@ export const T = {
 "VÄGEN": "YOL",
 "KURVKUNGEN": "PIXEL KART",
 "KURVORNAS KUNG": "VİRAJLARIN KRALI",
+"DELA SEGERN": "ZAFERİ PAYLAŞ",
+"SLÅ MIG!": "BENİ YEN!",
+"Jag vann i Kurvkungen! Slå mig – min kod:": "Pixel Kart'ta kazandım! Beni yen – kodum:",
+"Jag vann i Kurvkungen! Slå mig!": "Pixel Kart'ta kazandım! Beni yen!",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRAL PASI +$1 XP  ·  SEVİYE $2!  ·  GÜNLÜK MÜCADELE TAMAM! +1 000 KR +5 ALTIN"],

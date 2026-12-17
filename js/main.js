@@ -256,7 +256,7 @@ function onEvent(type, a, b, c) {
     case 'count': if (!att) sfx('count'); break;
     case 'go': if (!att) sfx('go'); break;
     case 'lap': if (a === P) { if (b === R.laps - 1) { hud.say('SISTA VARVET!', 2, GRAD.fire); sfx('final'); } else { hud.say('VARV ' + (b + 1), 1.4, GRAD.white); sfx('lap'); } } break;
-    case 'finish': if (a === P) { if (R.f1 && R.mode === 'time') hud.say('KVALET ÄR KLART', 3, GRAD.gold); else if (NET.role) hud.say('MÅL! ' + ordinal(b), 4, b === 1 ? GRAD.gold : GRAD.white); else hud.maal = { t: 0, place: b }; sfx('finish'); } break;
+    case 'finish': if (a === P) { if (R.f1 && R.mode === 'time') hud.say('KVALET ÄR KLART', 3, GRAD.gold); else if (NET.role) hud.say('MÅL! ' + ordinal(b), 4, b === 1 ? GRAD.gold : GRAD.white); else hud.maal = { t: 0, place: b }; sfx('finish'); if (b === 1 && R.mode !== 'time') segerBild(R); } break;
     case 'light': if (!att) sfx('light'); break;
     case 'pitin': if (a === P) hud.say('DEPÅN – FARTBEGRÄNSAREN PÅ', 1.6, GRAD.gold, false); break;
     case 'pitstop': sfx('airgun', v(a) * (a === P ? 1 : 0.6)); break;
@@ -441,7 +441,7 @@ async function startRace(cfg) {
     };
     tick();
   });
-  G.state = 'race'; G.rort = false;
+  G.state = 'race'; G.rort = false; G.seger = null;
   st8(cfg.f1 ? 'lopp_start:f1' : cfg.online ? 'lopp_start:online' : 'lopp_start');   // p1
   if (NET.role === 'guest') NET.client.send({ t: 'ready' });
   layoutTouch();
@@ -1041,12 +1041,13 @@ function resKnappar(res) {
     out.push({ id: 'garage', label: 'GARAGET', kind: 'dark', ok: () => { G.results = null; startAttract(); startMusic('menu'); openGarage(backToMain); } });
     if (!cfg.champ && !cfg.challenge && !cfg.online && !cfg.f1) out.push({ id: 'igen', label: 'KÖR IGEN', kind: 'tile', ok: () => { G.results = null; startRace({ ...cfg }); } });
   }
+  if (res.place === 1 && G.seger) out.push({ id: 'dela', label: 'DELA SEGERN', kind: 'tile', ok: () => delaSeger(res) });   // s7
   if (resDubbla(res)) out.push({ id: 'dubbla', label: '×2 PENGAR', kind: 'gold', ok: () => { st8('erbjudande_visat:dubbla_res_tryck'); buyIAP('dubbla'); } });
   out.push({ id: 'fort', label: 'FORTSÄTT', kind: 'green', ok: resultsNext });
   return out;
 }
 function drawResBtns(t, list) {
-  const bw = 92, gap = 8, h = 26, y = resBtnTop(), tot = list.length * bw + (list.length - 1) * gap;
+  const gap = 8, bw = Math.min(92, Math.floor((VW - 16 - (list.length - 1) * gap) / list.length)), h = 26, y = resBtnTop(), tot = list.length * bw + (list.length - 1) * gap;
   let x = Math.round(VW / 2 - tot / 2);
   RESB.list = [];
   for (const b of list) {
@@ -1060,6 +1061,46 @@ function drawResBtns(t, list) {
 function resultsTap(a) {
   if (a && a.tap) { const b = RESB.list.find((k) => inRect(a.tap, k.r)); if (b) { if (b.id !== 'fort') sfx('ok'); b.ok(); return; } }
   resultsNext();
+}
+// ---------- s7: dela segern – målgångsbilden med banan, tiden och «SLÅ MIG!» ----------
+// Bilden tas 0,6 s efter målgången (MÅL!-bandet syns). I appen delas den som fil när bygget har @capacitor/filesystem
+// (från 1.4), annars delas texten med vänkoden – kompisen lägger till koden och möter tiden i Veckans GP.
+function segerBild(R) {
+  const cfg = G.cfg || {}, tid = R.player?.finishTime;
+  G.seger = null;
+  setTimeout(() => {
+    if (G.race !== R) return;
+    const c = document.createElement('canvas'); c.width = VW; c.height = VH;
+    const x = c.getContext('2d'); x.drawImage(view, 0, 0);
+    const namn = trackName(cfg.track), tt = tid ? fmtTime(tid) : '', w = Math.max(tw(namn, { big: true }), tw(tt, { big: true }), tw('SLÅ MIG!', { big: true })) + 24;
+    panel(x, Math.round(VW / 2 - w / 2), VH - 60, w, 52, 'rgba(14,10,30,0.92)', '#f2c21c');
+    drawText(x, namn, VW / 2, VH - 54, { big: true, grad: GRAD.white, align: 'c' });
+    drawText(x, tt, VW / 2, VH - 38, { big: true, grad: GRAD.white, align: 'c' });
+    drawText(x, 'SLÅ MIG!', VW / 2, VH - 22, { big: true, grad: GRAD.gold, align: 'c' });
+    drawText(x, 'KURVKUNGEN', 6, VH - 16, { big: true, grad: GRAD.fire });
+    const k = 4, u = document.createElement('canvas'); u.width = VW * k; u.height = VH * k;
+    const ux = u.getContext('2d'); ux.imageSmoothingEnabled = false; ux.drawImage(c, 0, 0, u.width, u.height);
+    G.seger = { url: u.toDataURL('image/png'), bana: cfg.track, tid };
+  }, 600);
+}
+async function delaSeger(res) {
+  const sg = G.seger; if (!sg) return;
+  st8('dela_seger');
+  const text = V.kod ? `${tr('Jag vann i Kurvkungen! Slå mig – min kod:')} ${V.kod}` : tr('Jag vann i Kurvkungen! Slå mig!');
+  const url = `https://apps.apple.com/app/id${APP_ID}`, b64 = sg.url.split(',')[1];
+  const Pl = window.Capacitor?.Plugins || {};
+  try {
+    if (Pl.Filesystem?.writeFile && Pl.Share?.share) {
+      const w = await Pl.Filesystem.writeFile({ path: 'seger.png', data: b64, directory: 'CACHE' });
+      await Pl.Share.share({ title: 'Kurvkungen', text, url, files: [w.uri], dialogTitle: 'Kurvkungen' });
+      st8('dela_seger:bild'); return;
+    }
+    const blob = await (await fetch(sg.url)).blob(), fil = new File([blob], 'seger.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [fil] })) { await navigator.share({ files: [fil], text: `${text} ${url}` }); st8('dela_seger:bild'); return; }
+  } catch (e) { if (/cancel|abort/i.test(String(e?.message || e?.name))) return; }
+  const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Kurvkungen' }) : 'avbruten';
+  if (r === 'kopierad') toast('LÄNKEN ÄR KOPIERAD', GRAD.green);
+  st8('dela_seger:text');
 }
 // p5: Dubbla pengar under vinsten, med en knapp till köpet (bara där köp finns och inte redan köpt)
 function resDubbla(res) {
@@ -2541,6 +2582,6 @@ boot().catch((e) => { console.error(e); G.msg = 'FEL: ' + e.message; });
 requestAnimationFrame(frame);
 
 // testkrokar
-window.KK = { G, handle, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE, setTouch };
+window.KK = { G, handle, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE, setTouch, segerBild };
 void onlineMenu; void SHOP_LEGENDS; void dayKey; void payGuld; void carGP; void notisApp; void CAR_ORDER;
 void THEMES; void TRACKS; void carSprite; void tw; void stopMusic; void REAR;

@@ -664,6 +664,10 @@ export const T = {
 "VÄGEN": "CARRETERA",
 "KURVKUNGEN": "PIXEL KART",
 "KURVORNAS KUNG": "REY DE LAS CURVAS",
+"DELA SEGERN": "COMPARTIR",
+"SLÅ MIG!": "SUPÉRAME!",
+"Jag vann i Kurvkungen! Slå mig – min kod:": "¡He ganado en Pixel Kart! Supérame – mi código:",
+"Jag vann i Kurvkungen! Slå mig!": "¡He ganado en Pixel Kart! ¡Supérame!",
 };
 export const PAT = [
 [

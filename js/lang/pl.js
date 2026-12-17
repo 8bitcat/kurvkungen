@@ -664,6 +664,10 @@ export const T = {
 "VÄGEN": "DROGA",
 "KURVKUNGEN": "PIXEL KART",
 "KURVORNAS KUNG": "KRÓL ZAKRĘTÓW",
+"DELA SEGERN": "UDOSTĘPNIJ",
+"SLÅ MIG!": "POKONAJ MNIE!",
+"Jag vann i Kurvkungen! Slå mig – min kod:": "Wygrałem w Pixel Kart! Pokonaj mnie – mój kod:",
+"Jag vann i Kurvkungen! Slå mig!": "Wygrałem w Pixel Kart! Pokonaj mnie!",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "PRZEPUSTKA KRÓLA +$1 XP  ·  POZIOM $2!  ·  WYZWANIE DNIA ZALICZONE! +1 000 CR +5 ZŁOTA"],

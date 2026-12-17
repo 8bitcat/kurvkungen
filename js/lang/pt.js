@@ -664,6 +664,10 @@ export const T = {
 "VÄGEN": "ESTRADA",
 "KURVKUNGEN": "PIXEL KART",
 "KURVORNAS KUNG": "REI DAS CURVAS",
+"DELA SEGERN": "PARTILHAR",
+"SLÅ MIG!": "BATE-ME!",
+"Jag vann i Kurvkungen! Slå mig – min kod:": "Ganhei no Pixel Kart! Bate-me – o meu código:",
+"Jag vann i Kurvkungen! Slå mig!": "Ganhei no Pixel Kart! Bate-me!",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "PASSE DO REI +$1 XP  ·  NÍVEL $2!  ·  DESAFIO DO DIA FEITO! +1 000 CR +5 OURO"],
