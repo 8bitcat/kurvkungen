@@ -34,3 +34,8 @@
   - Störst: F1-loppet fryser 47 % av bildrutorna i 40 s efter BOX (drawPitGuide: tidsparametern t skuggar t(), sedan 0.7.0, alltså också i 1.1). Loppets HUD och pausknappen (33 pt) ligger utanför den säkra zonen, under Dynamic Island och i de rundade hörnen. 16 s väntan efter mål (32 s i F1). Ingen DU-markering, och vapnen förklaras aldrig.
   - Försäljning: 2 nedladdningar sedan 11 dec, 2,6 % öppnar App Store-sidan, 0 av 8 nya tillbaka dag 1, ingen lopp1_klar. Namnbytet «Pixel Kart: Retro Racing Game» (NAMNVAL.md) görs i nästa version.
   - Skripten: kontrolltorn/app/rapporter/_verktyg/kurvkungen/ux.mjs och film.mjs (pausad klocka, d3d11).
+- 2026-12-17 (Carls val i rapporten, «genomför allt»): alla 45 förslag byggs i rapportens ordning.
+  - m19/a9 + u1 ute som OTA 0.9.7 till 1.1 (grenen ljud-0.9.6, tagg v0.9.7, version.json i main → 0.9.7, sha d0e4d44a…). Depån: 0 fel och 0 frysta bilder (förut 47 %). HUD och pekknappar ritas innanför SAFE. Pausknappen är 44 pt.
+  - Pausknappens text är PAUSA (verb) i stället för PAUS, eftersom engelskans «PAUS» redan är «PAUSED» (rubriken). Nu blir det PAUSE på knappen.
+  - u2 i main (till 0.10.1): MENY-knapp 44 pt, BUTIK-märket ERBJUDANDE (Marsveckan utan Marspaketet, senare Startpaketet p3, ett märke per dag tills butiken öppnats), «NY VÄRLD: MARS · GP 13–14» på GP-kortet tills GP 13/14 körts. Mars finns inte i 1.1, så u2 går inte med i 0.9.7.
+  - tools/nyord.mjs lägger in nya texter i alla 15 språk. Kör langkoll efteråt.
