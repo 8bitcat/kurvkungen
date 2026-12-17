@@ -836,7 +836,7 @@ function showResults() {
     const e = earn(res.money, { won: res.place === 1, friends, vanstreak: friends ? roomStreak() : 0 });
     res.money = e.total; res.bonus = e.rader;
     res.xp = raceXP(res.place); res.levels = passXP(res.xp);
-    if (res.place === 1) askOnce();
+    if (res.place === 1) notisVinst();
     if (cfg.challenge) res.challenge = challengeCheck(cfg.challenge, res);
     if (cfg.online) afterOnline();
     if (P.bestLap && (!save.records[cfg.track] || P.bestLap < save.records[cfg.track])) save.records[cfg.track] = P.bestLap;
@@ -999,6 +999,8 @@ function resTips(res) {
 function resultsNext() {
   const res = G.results;
   sfx('ok');
+  // p4: påminnelsefrågan efter första loppet i mål (och en gång till efter första vinsten), sedan samma väg som förut
+  if (!res.gpQuali && !res.newCar && visaNotisFraga(() => { G.results = res; G.state = res.standings || res.gpStand ? 'standings' : 'results'; resultsNext(); })) return;
   if (res.gpQuali) { startGPRace(res.cfg.gp, res.grid); return; }
   if (res.gpRace) { if (NET.role) { afterRace(); return; } if (res.cfg.gp.season) { G.results = { gpStand: true, final: res.seasonEnd, back: gpBack }; G.state = 'standings'; } else gpBack(); return; }
   if (res.gpStand) { res.back(); return; }
@@ -1015,6 +1017,26 @@ function afterRace() {
   backToMain();
   startMusic('menu');
   visaStartErbjudande();
+}
+// ---------- p4: påminnelsefrågan – efter första loppet i mål, med en egen ruta före iOS-rutan ----------
+// INTE NU → frågan kommer en gång till, efter första vinsten. JA → iOS-rutan (askOnce) och push-registreringen.
+function notisVinst() { if (!save.notisVinst) { save.notisVinst = true; persist(); } }
+function notisKan() {
+  if (NET.role || !(notisApp() || Q.has('notisprov')) || save.notisFragad) return false;
+  return !(save.notisSenare && (!save.notisVinst || save.notisIgen));
+}
+function visaNotisFraga(sedan = backToMain) {
+  if (!notisKan()) return false;
+  if (save.notisSenare) save.notisIgen = true;
+  persist();
+  st8('notis_forfraga');
+  const info = () => ['DAGENS BONUS ÄR KLAR · EN KOMPIS UTMANAR DIG', 'INGEN REKLAM – DU STÄNGER AV DEM I MENY'];
+  G.menu = new Menu('PÅMINNELSER?', [
+    { label: 'JA, PÅMINN MIG', primary: true, info, ok: () => { sfx('ok'); st8('notis_forfraga_ja'); save.notisSenare = true; save.notisIgen = true; persist(); sedan(); askOnce(); } },
+    { label: 'INTE NU', info, ok: () => { sfx('back'); st8('notis_forfraga_nej'); save.notisSenare = true; persist(); sedan(); } },
+  ], { w: 250, back: () => { save.notisSenare = true; persist(); sedan(); }, noBack: true });
+  G.state = 'sub';
+  return true;
 }
 
 // ---------- Grand Prix ----------
@@ -1209,7 +1231,7 @@ function gpResults() {
   const e = earn(100 + me.pts * 40, { won: place === 1, friends: cfg.online && NET.players.length > 1, vanstreak: cfg.online ? roomStreak() : 0 });
   const money = e.total;
   passXP(raceXP(Math.min(8, place)));
-  if (place === 1) askOnce();
+  if (place === 1) notisVinst();
   if (cfg.online) afterOnline();
   const res = { gpRace: true, cfg, rows, place, money };
   const g = gpSave(), s = g.season;
@@ -1548,7 +1570,7 @@ function guestResults(order) {
   const friends = NET.players.length > 1;
   const e = earn(res.money || 0, { won: res.place === 1, friends, vanstreak: friends ? roomStreak() : 0 });
   res.money = e.total; res.bonus = e.rader; res.xp = raceXP(res.place || 8); res.levels = passXP(res.xp);
-  if (res.place === 1) askOnce();
+  if (res.place === 1) notisVinst();
   afterOnline();
   statsLopp(res.place);
   G.results = res; G.state = 'results';

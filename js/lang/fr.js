@@ -644,6 +644,11 @@ export const T = {
 "ALLA ERBJUDANDEN": "TOUTES LES OFFRES",
 "ACCELERATION": "ACCÉLÉRATION",
 "BARA FÖR NYA SPELARE": "NOUVEAUX JOUEURS SEULEMENT",
+"PÅMINNELSER?": "RAPPELS ?",
+"JA, PÅMINN MIG": "OUI, RAPPELLE-MOI",
+"INTE NU": "PAS MAINTENANT",
+"DAGENS BONUS ÄR KLAR · EN KOMPIS UTMANAR DIG": "BONUS DU JOUR PRÊT · UN AMI TE DÉFIE",
+"INGEN REKLAM – DU STÄNGER AV DEM I MENY": "PAS DE PUB – DÉSACTIVE-LES DANS MENU",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Ta série de $1 jours se termine à minuit. Une course suffit."],
