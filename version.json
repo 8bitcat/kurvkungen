@@ -1,6 +1,6 @@
 {
-  "version": "0.9.7",
-  "title": "Depån utan hack och knapparna innanför skärmkanten",
-  "zip": "app-paket/kurvkungen-0.9.7.zip",
-  "sha256": "d0e4d44ab61d20c1c667a69add5af2fce0e9d38a640811294e86171d1aa3fe48"
+  "version": "0.10.1",
+  "title": "Ny styrning SPAK, knappar på resultatet och tydligare butik",
+  "zip": "app-paket/kurvkungen-0.10.1.zip",
+  "sha256": "6da404c93c2353c58371b7ae27502055bd615f7bc82685e55e017fe54e7057f9"
 }
