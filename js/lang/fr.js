@@ -650,6 +650,7 @@ export const T = {
 "DAGENS BONUS ÄR KLAR · EN KOMPIS UTMANAR DIG": "BONUS DU JOUR PRÊT · UN AMI TE DÉFIE",
 "INGEN REKLAM – DU STÄNGER AV DEM I MENY": "PAS DE PUB – DÉSACTIVE-LES DANS MENU",
 "×2 PENGAR": "×2 ARGENT",
+"MÅL!": "ARRIVÉE !",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Ta série de $1 jours se termine à minuit. Une course suffit."],

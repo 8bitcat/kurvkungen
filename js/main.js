@@ -206,7 +206,7 @@ function onEvent(type, a, b, c) {
     case 'count': if (!att) sfx('count'); break;
     case 'go': if (!att) sfx('go'); break;
     case 'lap': if (a === P) { if (b === R.laps - 1) { hud.say('SISTA VARVET!', 2, GRAD.fire); sfx('final'); } else { hud.say('VARV ' + (b + 1), 1.4, GRAD.white); sfx('lap'); } } break;
-    case 'finish': if (a === P) { if (R.f1 && R.mode === 'time') hud.say('KVALET ÄR KLART', 3, GRAD.gold); else hud.say('MÅL! ' + ordinal(b), 4, b === 1 ? GRAD.gold : GRAD.white); sfx('finish'); } break;
+    case 'finish': if (a === P) { if (R.f1 && R.mode === 'time') hud.say('KVALET ÄR KLART', 3, GRAD.gold); else if (NET.role) hud.say('MÅL! ' + ordinal(b), 4, b === 1 ? GRAD.gold : GRAD.white); else hud.maal = { t: 0, place: b }; sfx('finish'); } break;
     case 'light': if (!att) sfx('light'); break;
     case 'pitin': if (a === P) hud.say('DEPÅN – FARTBEGRÄNSAREN PÅ', 1.6, GRAD.gold, false); break;
     case 'pitstop': sfx('airgun', v(a) * (a === P ? 1 : 0.6)); break;
@@ -251,7 +251,7 @@ function onEvent(type, a, b, c) {
     case 'fell': sfx('fell', v(a)); break;
     case 'lava': sfx('boom', v(a)); if (a === P) hud.say('I LAVAN!', 1.6, GRAD.fire); break;
     case 'land': if (a === P) sfx('land', Math.min(1, b / 200)); break;
-    case 'done': if (!att) setTimeout(() => { if (G.race === R) showResults(); }, 1800); break;
+    case 'done': if (!att) setTimeout(() => { if (G.race === R) showResults(); }, R.cars.filter((h) => h.isPlayer || h.human).length > 1 ? 1800 : 500); break;
   }
 }
 
@@ -2343,7 +2343,8 @@ function frameBody(now) {
       if (!G.follow || G.followT > 14 || G.follow.wreckT > 0) { const cs = R.cars.filter((c) => c.wreckT <= 0); G.follow = G.followT > 14 ? cs[(Math.random() * cs.length) | 0] : R.leader; G.followT = 0; }
       target = G.follow;
     }
-    if (target) updateCam(dt, target);
+    // a3: kameran stannar en halv sekund vid målgången
+    if (target && !(target === R.player && R.player.finished && R.raceTime - R.player.finishTime < 0.5)) updateCam(dt, target);
     G.world.request(G.cam.x - G.cam.y, (G.cam.x + G.cam.y) / 2 - G.cam.z);
     drawRace(ctx, R, G.cam, VW, VH, t);
     G.hud.update(dt);

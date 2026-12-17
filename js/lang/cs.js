@@ -648,6 +648,7 @@ export const T = {
 "DAGENS BONUS ÄR KLAR · EN KOMPIS UTMANAR DIG": "DENNÍ BONUS JE PŘIPRAVEN · KAMARÁD TĚ VYZÝVÁ",
 "INGEN REKLAM – DU STÄNGER AV DEM I MENY": "ŽÁDNÉ REKLAMY – VYPNEŠ JE V MENU",
 "×2 PENGAR": "×2 PENÍZE",
+"MÅL!": "CÍL!",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRÁLOVSKÝ PAS +$1 XP  ·  ÚROVEŇ $2!  ·  DENNÍ VÝZVA SPLNĚNA! +1 000 KR +5 ZLATA"],

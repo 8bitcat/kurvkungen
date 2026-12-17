@@ -662,11 +662,16 @@ export class Race {
     if (this.phase === 'finish') {
       this.endT += dt;
       const allDone = this.cars.every((c) => c.finished);
-      if (allDone || this.endT > (this.f1 ? 30 : 14)) {
-        for (const c of order) if (!c.finished) {
+      // m13/a4: ensam spelare – resultatet 1,5 s efter målgången (+0,5 s i main.js) med uppskattad tid för de andra,
+      // i stället för att vänta 14 s (30 s i F1). Med flera människor väntar loppet som förut.
+      const multi = this.cars.filter((h) => h.isPlayer || h.human).length > 1;
+      if (allDone || this.endT > (multi ? (this.f1 ? 30 : 14) : 1.5)) {
+        let prev = 0;
+        for (const c of order) if (c.finished) prev = Math.max(prev, c.finishTime); else {
           c.finished = true;
           const left = this.laps * T.L - c.progress;
-          c.finishTime = this.raceTime + left / Math.max(120, c.st.vmax * 0.75);
+          // uppskattad tid, aldrig före bilen framför (ordningen på banan gäller)
+          c.finishTime = Math.max(prev + 0.15, this.raceTime + left / Math.max(120, c.st.vmax * 0.75)); prev = c.finishTime;
           if (this.f1) gpFinish(this, c);
           this.finishOrder.push(c);
         }

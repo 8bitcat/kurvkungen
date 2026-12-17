@@ -53,10 +53,28 @@ export class Hud {
     this.map = { cv, sc, ox, oy, MW, MH };
   }
 
-  update(dt) { for (const m of this.msgs) m.t += dt; this.msgs = this.msgs.filter((m) => m.t < m.dur); }
+  update(dt) { for (const m of this.msgs) m.t += dt; this.msgs = this.msgs.filter((m) => m.t < m.dur); if (this.maal) this.maal.t += dt; }
+
+  // a3/m12: målgången – rutig flagga som vajar in, MÅL! och placeringen stort i guld, silver eller brons
+  drawMaal(ctx, vw, vh) {
+    const m = this.maal; if (!m) return;
+    const a = Math.min(1, m.t * 4), cy = Math.round(vh * 0.27), sq = 6, w = Math.round(vw * 0.62 * a), x0 = Math.round(vw / 2 - w / 2);
+    ctx.fillStyle = 'rgba(14,10,30,0.55)'; ctx.fillRect(x0 - 2, cy - 2, w + 4, sq * 3 + 4);
+    for (let i = 0; i * sq < w; i++) for (let j = 0; j < 3; j++) {
+      const wob = Math.round(Math.sin(m.t * 8 + i * 0.6) * 1.5);
+      ctx.fillStyle = (i + j) % 2 ? '#1a1426' : '#fff8ec';
+      ctx.fillRect(x0 + i * sq, cy + j * sq + wob, Math.min(sq, w - i * sq), sq);
+    }
+    if (m.t < 0.15) return;
+    const p = m.place, grad = p === 1 ? GRAD.gold : p === 2 ? GRAD.silver : p === 3 ? GRAD.bronze : GRAD.white;
+    drawText(ctx, 'MÅL!', vw / 2, cy - 14, { big: true, grad: GRAD.white, align: 'c' });
+    const sc = m.t < 0.35 ? 5 : 4;
+    drawText(ctx, ordinal(p), vw / 2, cy + sq * 3 + 8, { big: true, scale: sc, grad, align: 'c' });
+  }
 
   draw(ctx, vw, vh, t, car) {
     const R = this.R;
+    if (this.maal) this.drawMaal(ctx, vw, vh);
     if (R.f1) { this.drawF1(ctx, vw, vh, t, car); return; }
     if (car && R.mode !== 'attract') {
       // placering
