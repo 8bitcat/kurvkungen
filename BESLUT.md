@@ -39,3 +39,7 @@
   - Pausknappens text är PAUSA (verb) i stället för PAUS, eftersom engelskans «PAUS» redan är «PAUSED» (rubriken). Nu blir det PAUSE på knappen.
   - u2 i main (till 0.10.1): MENY-knapp 44 pt, BUTIK-märket ERBJUDANDE (Marsveckan utan Marspaketet, senare Startpaketet p3, ett märke per dag tills butiken öppnats), «NY VÄRLD: MARS · GP 13–14» på GP-kortet tills GP 13/14 körts. Mars finns inte i 1.1, så u2 går inte med i 0.9.7.
   - tools/nyord.mjs lägger in nya texter i alla 15 språk. Kör langkoll efteråt.
+- 2026-12-17: 1.2 (bygge 7) är READY_FOR_SALE, och köpen (Marspaketet med flera) är APPROVED. **OTA 0.10.1 är ute** (tagg v0.10.1, sha 6da404c9…, Pages kollad).
+  - Med i 0.10.1: SPAK-styrningen, depåhacket, HUD i säkra zonen och u2–u7 (MENY, ERBJUDANDE, Mars på GP-kortet, resultatknappar, erbjudanden först i butiken, 44 pt-rader i två spalter, garagets pengar och pausmenyn med PEKSTYRNING). ACCELERATION är också översatt (BESCHLEUNIGUNG m.fl.).
+  - 1.1 får också 0.10.1: gamecenter.js ger null utan pluginen, och då syns Game Center bara inte.
+  - KÖR IGEN visas bara utanför GP, dagens utmaning, online och F1. GARAGET visas inte när en GP är slut, så att slutställningen och vinstbilen syns först.
