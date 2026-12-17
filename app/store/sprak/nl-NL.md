@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Pixelracen met wapens
+Gevechtsrace & Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Pixelracen met wapens
 Nieuwe wereld: Mars! Drie banen op de rode planeet, twee nieuwe Grands Prix, het Marsweek-event en Game Center. Nu in 15 talen.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Nieuwe wereld: Mars. Drie nieuwe banen met lage zwaartekracht – Marsbasis, Rode Canyon en Olympus – elk ook omgekeerd en 's nachts.
-- Twee nieuwe Grands Prix bovenaan de ladder: de Mars-GP en de Rode Planeet-GP, met twee nieuwe auto's om te winnen.
-- De Marscollectie: vier nieuwe lakken. Verzamel ze alle vier voor 300 goud.
-- Het Marspakket in de winkel: de Sterrenbus, alle vier de Marslakken op elke auto en 200 goud.
-- Marsweek, 22 dec – 5 jan: elke dag een cadeau en een dagmissie op de Marsbanen.
-- Game Center: ranglijsten en tien prestaties.
-- Meer spellen van 8bitcat, en delen stuurt nu de App Store-link mee.
-- Het spel spreekt nu 15 talen.
+- Kurvkungen heet nu Pixel Kart: Retro Racing Game.
+- Een makkelijkere eerste Grand Prix: de eerste races rijden van de camera af, dus sturen voelt natuurlijk.
+- De eerste drie races leren je elk één wapen – schieten, nitro en mijnen – en leggen de pakketten uit.
+- Duidelijkere races: startlichten die je ziet, een pijl terug naar de weg, wie je uitschakelde en een echte finish.
+- Grotere knoppen en menu's die op één scherm passen.
 ```
 
 **Description**
 ```
-Kurvkungen – de Koning van de Bochten – is een snelle isometrische pixelracer in de geest van de klassieke handhelds.
+Pixel Kart is een snelle isometrische pixelracer in de geest van de klassieke handhelds.
 
 WIN EEN GRAND PRIX, WIN EEN NIEUWE AUTO
 Veertien Grands Prix op rij, van Meerbaai tot de Konings-GP en verder naar Mars. Win er een en de auto is van jou: de tractor, de politiewagen, de schoolbus, de monstertruck, de hovercraft, de tank – en de Kroon, die je alleen kunt winnen. Eindig in de top 3 en de volgende Grand Prix gaat open.

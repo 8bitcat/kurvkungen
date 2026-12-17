@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Pixelové závody se zbraněmi
+Bojové závody aut a Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Pixelové závody se zbraněmi
 Nový svět: Mars! Tři tratě na rudé planetě, dvě nové Grand Prix, akce Marsovský týden a Game Center. Nově v 15 jazycích.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Nový svět: Mars. Tři nové tratě v nízké gravitaci – Marsovská základna, Rudý kaňon a Olympus – každá i obráceně a v noci.
-- Dvě nové Grand Prix na vrcholu žebříčku: GP Marsu a GP Rudé planety, se dvěma novými auty k vyhrání.
-- Marsovská kolekce: čtyři nové laky. Získej všechny čtyři a dostaneš 300 zlata.
-- Marsovský balíček v obchodě: Hvězdný bus, všechny čtyři marsovské laky na každé auto a 200 zlata.
-- Marsovský týden, 22. 12. – 5. 1.: každý den dárek a denní mise na marsovských tratích.
-- Game Center: žebříčky a deset úspěchů.
-- Další hry od 8bitcat a sdílení teď posílá odkaz na App Store.
-- Hra nově mluví 15 jazyky.
+- Kurvkungen se teď jmenuje Pixel Kart: Retro Racing Game.
+- Snazší první Grand Prix: první závody jedou od kamery, takže řízení je přirozené.
+- První tři závody naučí po jedné zbrani – střelbu, nitro a miny – a vysvětlí balíčky.
+- Přehlednější závody: viditelná startovní světla, šipka zpět na silnici, kdo tě vyřadil a pořádný cíl.
+- Větší tlačítka a menu, která se vejdou na jednu obrazovku.
 ```
 
 **Description**
 ```
-Kurvkungen – Král zatáček – je rychlá izometrická pixelová závodní hra v duchu klasických kapesních konzolí.
+Pixel Kart je rychlá izometrická pixelová závodní hra v duchu klasických kapesních konzolí.
 
 VYHRAJ GRAND PRIX, ZÍSKEJ NOVÉ AUTO
 Čtrnáct Grand Prix za sebou, od Jezerní zátoky přes Královu GP až na Mars. Vyhraj a auto je tvoje: traktor, policejní auto, školní autobus, monster truck, vznášedlo, tank – a Koruna, kterou lze jen vyhrát. Umístění v první trojce otevře další Grand Prix.

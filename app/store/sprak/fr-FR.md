@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Course pixel avec des armes
+Course de combat & Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Course pixel avec des armes
 Nouveau monde : Mars ! Trois circuits sur la planète rouge, deux nouveaux Grands Prix, la Semaine de Mars et Game Center. Désormais en 15 langues.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Nouveau monde : Mars. Trois circuits en basse gravité – Base Mars, Canyon Rouge et Olympus – chacun aussi en sens inverse et de nuit.
-- Deux nouveaux Grands Prix en haut de l'échelle : le GP de Mars et le GP de la Planète rouge, avec deux nouvelles voitures à gagner.
-- La Collection Mars : quatre nouvelles peintures. Réunis-les toutes pour 300 or.
-- Le Pack Mars dans la boutique : le Bus Étoile, les quatre peintures Mars sur toutes les voitures et 200 or.
-- Semaine de Mars, du 22 décembre au 5 janvier : un cadeau chaque jour et une mission quotidienne sur les circuits martiens.
-- Game Center : classements et dix succès.
-- Plus de jeux de 8bitcat, et le partage envoie désormais le lien App Store.
-- Le jeu parle maintenant 15 langues.
+- Kurvkungen s'appelle désormais Pixel Kart: Retro Racing Game.
+- Un premier Grand Prix plus facile : les premières courses s'éloignent de la caméra, la direction est donc naturelle.
+- Les trois premières courses t'apprennent une arme chacune – tir, nitro et mines – et expliquent les bonus.
+- Des courses plus claires : feux de départ visibles, une flèche pour revenir sur la route, qui t'a éliminé et une vraie arrivée.
+- Des boutons plus grands et des menus qui tiennent sur un seul écran.
 ```
 
 **Description**
 ```
-Kurvkungen – le Roi des virages – est un jeu de course pixel isométrique ultra-rapide, dans l'esprit des grands classiques des consoles portables.
+Pixel Kart est un jeu de course pixel isométrique ultra-rapide, dans l'esprit des grands classiques des consoles portables.
 
 GAGNE UN GRAND PRIX, GAGNE UNE VOITURE
 Quatorze Grands Prix à la suite, de la Baie du Lac au GP du Roi, et jusqu'à Mars. Gagne-en un et sa voiture est à toi : le tracteur, la voiture de police, le bus scolaire, le monster truck, l'aéroglisseur, le char – et la Couronne, qu'on ne peut que gagner. Un top 3 ouvre le Grand Prix suivant.

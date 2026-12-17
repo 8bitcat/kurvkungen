@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Pixel racing with weapons
+Combat car race & Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Pixel racing with weapons
 New world: Mars! Three red-planet tracks, two new Grands Prix, the Mars Week event and Game Center. Now in 15 languages.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- New world: Mars. Three new tracks in low gravity – Mars Base, Red Canyon and Olympus – each also reversed and at night.
-- Two new Grands Prix at the top of the ladder: the Mars GP and the Red Planet GP, with two new cars to win.
-- The Mars Collection: four new paint jobs. Collect all four for 300 gold.
-- The Mars Pack in the shop: the Star Bus, all four Mars paint jobs on every car and 200 gold.
-- Mars Week, Dec 22 – Jan 5: a gift every day and a daily mission on the Mars tracks.
-- Game Center: leaderboards and ten achievements.
-- More Games from 8bitcat, and sharing now sends the App Store link.
-- The game now speaks 15 languages.
+- Kurvkungen is now called Pixel Kart: Retro Racing Game.
+- An easier first Grand Prix: the first races now drive away from the camera, so steering feels natural.
+- Your first three races teach one weapon each – fire, nitro and mines – and explain the pickups.
+- Clearer racing: start lights you can see, an arrow back to the road, who knocked you out, and a proper finish.
+- Bigger, easier buttons and menus that fit on one screen.
 ```
 
 **Description**
 ```
-Kurvkungen – the King of the Curves – is a fast isometric pixel racer in the spirit of the handheld classics.
+Pixel Kart is a fast isometric pixel racer in the spirit of the handheld classics.
 
 WIN A GRAND PRIX, WIN A NEW CAR
 Fourteen Grands Prix in a row, from Sjöviken to the King's GP and on to Mars. Win one and its car is yours: the tractor, the police car, the school bus, the monster truck, the hovercraft, the tank – and the Crown, which can only be won. A top-three finish opens the next Grand Prix.

@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Pixelracing med våben
+Kampløb med biler & Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Pixelracing med våben
 Ny verden: Mars! Tre baner på den røde planet, to nye Grand Prix, Mars-ugen og Game Center. Nu på 15 sprog.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Ny verden: Mars. Tre nye baner i lav tyngdekraft – Marsbasen, Den Røde Canyon og Olympus – alle også baglæns og om natten.
-- To nye Grand Prix i toppen af stigen: Mars GP og Den Røde Planets GP, med to nye biler at vinde.
-- Mars-samlingen: fire nye lakeringer. Saml alle fire og få 300 guld.
-- Mars-pakken i butikken: Stjernebussen, alle fire Mars-lakeringer på alle biler og 200 guld.
-- Mars-ugen, 22. december – 5. januar: en gave hver dag og en daglig mission på Mars-banerne.
-- Game Center: toplister og ti præstationer.
-- Flere spil fra 8bitcat, og når du deler, kommer App Store-linket med.
-- Spillet taler nu 15 sprog – også dansk.
+- Kurvkungen hedder nu Pixel Kart: Retro Racing Game.
+- Et lettere første Grand Prix: de første løb kører væk fra kameraet, så styringen føles naturlig.
+- De tre første løb lærer dig ét våben hver – skud, nitro og miner – og forklarer pakkerne.
+- Tydeligere løb: startlys der kan ses, en pil tilbage til vejen, hvem der slog dig ud, og en rigtig målgang.
+- Større knapper og menuer der passer på én skærm.
 ```
 
 **Description**
 ```
-Kurvkungen – Kongen af svingene – er et lynhurtigt isometrisk pixelracerspil i ånden fra de klassiske håndholdte konsoller.
+Pixel Kart er et lynhurtigt isometrisk pixelracerspil i ånden fra de klassiske håndholdte konsoller.
 
 VIND ET GRAND PRIX, VIND EN NY BIL
 Fjorten Grand Prix i træk, fra Søbugten til Kongens GP og videre til Mars. Vind et, og bilen er din: traktoren, politibilen, skolebussen, monstertrucken, svæveren, kampvognen – og Kronen, som kun kan vindes. Kommer du i top tre, åbner det næste Grand Prix.

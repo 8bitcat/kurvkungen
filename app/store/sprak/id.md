@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Balap piksel bersenjata
+Balap tempur & Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Balap piksel bersenjata
 Dunia baru: Mars! Tiga sirkuit planet merah, dua Grand Prix baru, event Pekan Mars dan Game Center. Kini tersedia dalam 15 bahasa.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Dunia baru: Mars. Tiga sirkuit baru bergravitasi rendah – Pangkalan Mars, Ngarai Merah dan Olympus – masing-masing juga terbalik dan malam hari.
-- Dua Grand Prix baru di puncak tangga: GP Mars dan GP Planet Merah, dengan dua mobil baru untuk dimenangkan.
-- Koleksi Mars: empat cat baru. Kumpulkan keempatnya untuk 300 emas.
-- Paket Mars di toko: Bus Bintang, keempat cat Mars untuk semua mobil dan 200 emas.
-- Pekan Mars, 22 Des – 5 Jan: hadiah setiap hari dan misi harian di sirkuit Mars.
-- Game Center: papan skor dan sepuluh pencapaian.
-- Game Lainnya dari 8bitcat, dan fitur berbagi kini mengirim link App Store.
-- Game ini kini tersedia dalam 15 bahasa.
+- Kurvkungen sekarang bernama Pixel Kart: Retro Racing Game.
+- Grand Prix pertama yang lebih mudah: balapan pertama melaju menjauhi kamera, jadi kemudi terasa alami.
+- Tiga balapan pertama mengajarkan satu senjata masing-masing – tembak, nitro, dan ranjau – serta menjelaskan paket.
+- Balapan lebih jelas: lampu start yang terlihat, panah kembali ke jalan, siapa yang menghancurkanmu, dan garis finis yang sesungguhnya.
+- Tombol lebih besar dan menu yang muat dalam satu layar.
 ```
 
 **Description**
 ```
-Kurvkungen – Raja Tikungan – adalah game balap piksel isometrik yang cepat, dengan jiwa game genggam klasik.
+Pixel Kart adalah game balap piksel isometrik yang cepat, dengan jiwa game genggam klasik.
 
 MENANGKAN GRAND PRIX, DAPATKAN MOBIL BARU
 Empat belas Grand Prix berturut-turut, dari Teluk Danau sampai GP Raja dan terus ke Mars. Menangkan satu dan mobilnya jadi milikmu: traktor, mobil polisi, bus sekolah, monster truck, hovercraft, tank – dan Mahkota, yang hanya bisa didapat dengan menang. Finis di tiga besar untuk membuka Grand Prix berikutnya.

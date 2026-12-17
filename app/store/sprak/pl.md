@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Pikselowe wyścigi z bronią
+Wyścigi bojowe i Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Pikselowe wyścigi z bronią
 Nowy świat: Mars! Trzy tory na czerwonej planecie, dwa nowe Grand Prix, wydarzenie Tydzień Marsa i Game Center. Teraz w 15 językach.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Nowy świat: Mars. Trzy nowe tory w niskiej grawitacji – Baza Marsjańska, Czerwony Kanion i Olimp – każdy także wstecz i nocą.
-- Dwa nowe Grand Prix na szczycie drabinki: GP Marsa i GP Czerwonej Planety, a w nich dwa nowe auta do wygrania.
-- Kolekcja Marsa: cztery nowe lakiery. Zbierz wszystkie i zgarnij 300 złota.
-- Pakiet Marsa w sklepie: Gwiezdny Bus, wszystkie cztery lakiery Marsa na każdym aucie i 200 złota.
-- Tydzień Marsa, 22 grudnia – 5 stycznia: codziennie prezent i misja dnia na torach Marsa.
-- Game Center: rankingi i dziesięć osiągnięć.
-- Więcej gier od 8bitcat, a udostępnianie wysyła teraz link do App Store.
-- Gra mówi teraz w 15 językach, także po polsku.
+- Kurvkungen nazywa się teraz Pixel Kart: Retro Racing Game.
+- Łatwiejsze pierwsze Grand Prix: pierwsze wyścigi jadą od kamery, więc sterowanie jest naturalne.
+- Pierwsze trzy wyścigi uczą po jednej broni – strzału, nitro i min – i wyjaśniają paczki.
+- Czytelniejsze wyścigi: widoczne światła startowe, strzałka z powrotem na drogę, kto cię wyeliminował i prawdziwa meta.
+- Większe przyciski i menu mieszczące się na jednym ekranie.
 ```
 
 **Description**
 ```
-Kurvkungen – Król Zakrętów – to szybkie, izometryczne wyścigi w stylu pixel art, w duchu klasyków z przenośnych konsol.
+Pixel Kart to szybkie, izometryczne wyścigi w stylu pixel art, w duchu klasyków z przenośnych konsol.
 
 WYGRAJ GRAND PRIX, WYGRAJ NOWE AUTO
 Czternaście Grand Prix jedno po drugim – od Zatoki, przez GP Króla, aż po Marsa. Wygraj wyścig o puchar, a auto jest twoje: traktor, radiowóz, szkolny bus, monster truck, poduszkowiec, czołg – i Korona, której nie da się kupić, można ją tylko wygrać. Miejsce w pierwszej trójce otwiera kolejne Grand Prix.

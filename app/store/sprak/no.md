@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Pikselracing med våpen
+Kampløp med biler & Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Pikselracing med våpen
 Ny verden: Mars! Tre baner på den røde planeten, to nye Grand Prix, Mars-uken og Game Center. Nå på 15 språk.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Ny verden: Mars. Tre nye baner i lav tyngdekraft – Marsbasen, Den røde kanjonen og Olympus – alle også baklengs og om natten.
-- To nye Grand Prix på toppen av stigen: Mars GP og Den røde planetens GP, med to nye biler å vinne.
-- Mars-samlingen: fire nye lakker. Samle alle fire og få 300 gull.
-- Mars-pakken i butikken: Stjernebussen, alle fire Mars-lakkene på alle biler og 200 gull.
-- Mars-uken, 22. desember – 5. januar: en gave hver dag og et dagsoppdrag på Mars-banene.
-- Game Center: topplister og ti prestasjoner.
-- Flere spill fra 8bitcat, og når du deler, følger App Store-lenken med.
-- Spillet snakker nå 15 språk – også norsk.
+- Kurvkungen heter nå Pixel Kart: Retro Racing Game.
+- Et enklere første Grand Prix: de første løpene kjører bort fra kameraet, så styringen føles naturlig.
+- De tre første løpene lærer deg ett våpen hver – skudd, nitro og miner – og forklarer pakkene.
+- Tydeligere løp: startlys som synes, en pil tilbake til veien, hvem som slo deg ut, og en skikkelig målgang.
+- Større knapper og menyer som får plass på én skjerm.
 ```
 
 **Description**
 ```
-Kurvkungen – Kongen av svingene – er et lynraskt isometrisk pikselracingspill i ånden fra de klassiske håndholdte konsollene.
+Pixel Kart er et lynraskt isometrisk pikselracingspill i ånden fra de klassiske håndholdte konsollene.
 
 VINN ET GRAND PRIX, VINN EN NY BIL
 Fjorten Grand Prix på rad, fra Sjøvika til Kongens GP og videre til Mars. Vinn ett, og bilen er din: traktoren, politibilen, skolebussen, monstertrucken, sveveren, stridsvognen – og Kronen, som bare kan vinnes. Kommer du blant de tre beste, åpner neste Grand Prix.

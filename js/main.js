@@ -499,7 +499,7 @@ function drawTopBar(right) {
   let x = 7 + tw('KURVKUNGEN', { big: true }) + 8;
   const st = save.streak;
   if (st && st.n > 0) { const s = String(st.n); rrect(ctx, x, 5, tw(s) + 18, 14, 'rgba(14,10,30,0.82)', 4); drawFlame(x + 4, 9); drawText(ctx, s, x + 12, 10, { color: 0xffb030 }); x += tw(s) + 22; }
-  if (save.titel) drawText(ctx, save.titel, x, 10, { color: 0xffd040 });
+  if (save.titel) drawText(ctx, titelTxt(save.titel), x, 10, { color: 0xffd040 });
   const g = pill(ctx, right, 6, 'gem', fmtKr(save.guld), 0xffcc33);
   pill(ctx, g.x - 4, 6, 'coin', fmtKr(save.money) + ' KR', 0xe8e4f0);
   hub.guld = { x: g.x - 2, y: 0, w: g.w + 4, h: 24 };
@@ -1774,7 +1774,7 @@ function drawWallet() {
   drawText(ctx, `${fmtKr(save.money)} KR  ·  ${save.guld} GULD`, VW - 6, VH - 11, { color: 0xffe080, align: 'r' });
   const st = save.streak;
   if (st && st.n > 0) { drawFlame(8, VH - 16); drawText(ctx, `STREAK ${st.n} ${st.n === 1 ? 'DAG' : 'DAGAR'}`, 18, VH - 11, { color: 0xffb030 }); }
-  if (save.titel) drawText(ctx, save.titel, 6, 6, { color: 0xffd040 });
+  if (save.titel) drawText(ctx, titelTxt(save.titel), 6, 6, { color: 0xffd040 });
 }
 function drawFlame(x, y) {
   const F = ['..1..', '.121.', '.121.', '12321', '12321', '.121.'], C = { 1: '#e8441c', 2: '#ffb030', 3: '#fff2a0' };
@@ -2185,7 +2185,7 @@ function drawFriends(t) {
   if (v) {
     drawText(ctx, String(v.namn).toUpperCase(), cx, 14, { big: true, grad: GRAD.gold, align: 'c' });
     drawText(ctx, v.rum ? `ÄR I RUM ${v.rum}` : v.inne ? 'SPELAR JUST NU' : 'INTE INNE', cx, 30, { color: v.inne ? 0x7ae06a : 0x9a94b0, align: 'c' });
-    if (v.titel) drawText(ctx, v.titel, cx, 40, { color: 0xffd040, align: 'c' });
+    if (v.titel) drawText(ctx, titelTxt(v.titel), cx, 40, { color: 0xffd040, align: 'c' });
     drawFlame(cx - 2, 56);
     drawText(ctx, `VÄNSTREAK ${v.vanstreak || 0} DAGAR`, cx, 66, { big: true, grad: GRAD.fire, align: 'c' });
     wrap('KÖR ETT LOPP IHOP VARJE DAG. FRÅN DAG 3 FÅR NI BÅDA +10 % PENGAR PER DAG, UPP TILL +50 %.', LW - 16).forEach((l, k) => drawText(ctx, l, cx, 86 + k * 9, { color: 0xd8d4e8, align: 'c' }));
@@ -2343,6 +2343,8 @@ function pauseMenu() {
 function preRaceAfterQuit() { startAttract(); preRace(); startMusic('menu'); }
 
 // ---------- titel ----------
+// titeln KURVKUNGEN (vunnen i Kungens GP) heter KURVORNAS KUNG på andra språk – spelets namn KURVKUNGEN översätts där till PIXEL KART
+const titelTxt = (x) => (x === 'KURVKUNGEN' && LANG !== 'sv' ? 'KURVORNAS KUNG' : x);
 function drawTitle(t) {
   dimBg(0.25);
   const y = Math.round(VH * 0.24);

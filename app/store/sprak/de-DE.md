@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Pixel-Rennen mit Waffen
+Kampfrennen & Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Pixel-Rennen mit Waffen
 Neue Welt: Mars! Drei Strecken auf dem Roten Planeten, zwei neue Grands Prix, die Mars-Woche und Game Center. Jetzt in 15 Sprachen.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Neue Welt: Mars. Drei neue Strecken mit geringer Schwerkraft – Marsbasis, Roter Canyon und Olympus – jeweils auch rückwärts und bei Nacht.
-- Zwei neue Grands Prix ganz oben auf der Leiter: der Mars-GP und der GP des Roten Planeten, mit zwei neuen Autos zu gewinnen.
-- Die Mars-Kollektion: vier neue Lackierungen. Sammle alle vier für 300 Gold.
-- Das Mars-Paket im Shop: der Sternenbus, alle vier Mars-Lackierungen auf jedem Auto und 200 Gold.
-- Mars-Woche, 22. Dezember bis 5. Januar: jeden Tag ein Geschenk und eine Tagesmission auf den Mars-Strecken.
-- Game Center: Bestenlisten und zehn Erfolge.
-- Mehr Spiele von 8bitcat, und beim Teilen wird jetzt der App-Store-Link mitgeschickt.
-- Das Spiel spricht jetzt 15 Sprachen.
+- Kurvkungen heißt jetzt Pixel Kart: Retro Racing Game.
+- Ein leichterer erster Grand Prix: Die ersten Rennen fahren von der Kamera weg, so fühlt sich das Lenken natürlich an.
+- Die ersten drei Rennen bringen dir je eine Waffe bei – Schießen, Nitro und Minen – und erklären die Pakete.
+- Klarere Rennen: sichtbare Startampeln, ein Pfeil zurück zur Straße, wer dich ausgeschaltet hat, und ein echter Zieleinlauf.
+- Größere Knöpfe und Menüs, die auf einen Bildschirm passen.
 ```
 
 **Description**
 ```
-Kurvkungen – der König der Kurven – ist ein rasantes isometrisches Pixel-Rennspiel im Geist der großen Handheld-Klassiker.
+Pixel Kart ist ein rasantes isometrisches Pixel-Rennspiel im Geist der großen Handheld-Klassiker.
 
 GEWINN EINEN GRAND PRIX, GEWINN EIN NEUES AUTO
 Vierzehn Grands Prix hintereinander, von der Seebucht bis zum Königs-GP und weiter zum Mars. Gewinnst du einen, gehört sein Auto dir: der Traktor, das Polizeiauto, der Schulbus, der Monstertruck, das Hovercraft, der Panzer – und die Krone, die man nur gewinnen kann. Ein Platz unter den ersten drei öffnet den nächsten Grand Prix.

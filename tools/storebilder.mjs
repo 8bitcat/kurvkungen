@@ -45,7 +45,14 @@ for (const lang of SPRAK) for (const [namn, d] of Object.entries(DEV)) {
   let n = 1;
   const bild = async () => { fs.writeFileSync(`app/store/skarmbilder/${lang}/${namn}-${n}.png`, await page.screenshot()); console.log(lang, namn, n); n++; };
 
-  await scen(page, 'race=vulkanen&auto=1&laps=3', 11000); await bild();          // 1: vapen och lava
+  await scen(page, 'race=vulkanen&auto=1&laps=3', 11000);                         // 1: vapen, fart och lava (1.3: nitro + träff framför)
+  await page.evaluate(() => {
+    const R = window.KK.G.race, P = R.player; P.nitroT = 2;
+    const fx = Math.cos(P.ang), fy = Math.sin(P.ang);
+    const fram = R.cars.filter((c) => c !== P).map((c) => ({ c, d: (c.x - P.x) * fx + (c.y - P.y) * fy, s: Math.hypot(c.x - P.x, c.y - P.y) })).filter((o) => o.d > 10 && o.s < 160).sort((a, b) => a.s - b.s)[0];
+    if (fram) { R.fx.explosion(fram.c.x, fram.c.y, fram.c.z, fram.c.color, 1); fram.c.dmg = 70; }
+  });
+  await page.waitForTimeout(180); await bild();
   await scen(page, 'gp=kungsringen&laps=3&auto&fast=1', 16000); await bild();     // 2: Formel 1
   await scen(page, 'race=hamnstaden_n&auto=1&laps=3', 10000); await bild();       // 3: nattlopp med strålkastare
   await page.goto(BASE);

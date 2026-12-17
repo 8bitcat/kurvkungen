@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Corrida pixel com armas
+Corrida com armas e Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Corrida pixel com armas
 Novo mundo: Marte! Três pistas no planeta vermelho, dois novos Grandes Prêmios, o evento Semana de Marte e Game Center. Agora em 15 idiomas.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Novo mundo: Marte. Três pistas novas com baixa gravidade – Base Marte, Cânion Vermelho e Olympus – todas também no sentido inverso e à noite.
-- Dois novos Grandes Prêmios no topo da escada: o GP de Marte e o GP do Planeta Vermelho, com dois carros novos para ganhar.
-- A Coleção Marte: quatro pinturas novas. Junte as quatro e ganhe 300 de ouro.
-- O Pacote Marte na loja: o Ônibus Estelar, as quatro pinturas de Marte em todos os carros e 200 de ouro.
-- Semana de Marte, de 22 de dezembro a 5 de janeiro: um presente por dia e uma missão diária nas pistas de Marte.
-- Game Center: rankings e dez conquistas.
-- Mais Jogos da 8bitcat, e o compartilhamento agora envia o link da App Store.
-- O jogo agora fala 15 idiomas.
+- Kurvkungen agora se chama Pixel Kart: Retro Racing Game.
+- Um primeiro Grande Prêmio mais fácil: as primeiras corridas vão para longe da câmera, então a direção fica natural.
+- As três primeiras corridas ensinam uma arma cada – tiro, nitro e minas – e explicam os pacotes.
+- Corridas mais claras: luzes de largada visíveis, uma seta de volta para a pista, quem te eliminou e uma chegada de verdade.
+- Botões maiores e menus que cabem em uma tela.
 ```
 
 **Description**
 ```
-Kurvkungen – o Rei das Curvas – é uma corrida isométrica em pixel art, rápida e cheia de ação, no espírito dos clássicos portáteis.
+Pixel Kart é uma corrida isométrica em pixel art, rápida e cheia de ação, no espírito dos clássicos portáteis.
 
 VENÇA UM GRANDE PRÊMIO, GANHE UM CARRO NOVO
 Catorze Grandes Prêmios em sequência, da Baía do Lago ao GP do Rei e até Marte. Vença um e o carro é seu: o trator, a viatura, o ônibus escolar, o monster truck, o hovercraft, o tanque – e a Coroa, que só pode ser conquistada na pista. Terminar no top 3 libera o próximo Grande Prêmio.

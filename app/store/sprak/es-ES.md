@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Carreras pixel con armas
+Combate de coches y Grand Prix
 ```
 
 **Promotional Text**
@@ -15,21 +15,18 @@ Carreras pixel con armas
 Nuevo mundo: ¡Marte! Tres circuitos en el planeta rojo, dos Grandes Premios nuevos, el evento Semana de Marte y Game Center. Ya en 15 idiomas.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Nuevo mundo: Marte. Tres circuitos nuevos con baja gravedad – Base Marte, Cañón Rojo y Olympus – cada uno también en sentido inverso y de noche.
-- Dos Grandes Premios nuevos en lo alto de la escalera: el GP de Marte y el GP del Planeta Rojo, con dos coches nuevos que ganar.
-- La Colección Marte: cuatro pinturas nuevas. Consigue las cuatro y llévate 300 de oro.
-- El Pack Marte en la tienda: el Bus Estelar, las cuatro pinturas de Marte en todos los coches y 200 de oro.
-- Semana de Marte, del 22 de diciembre al 5 de enero: un regalo cada día y una misión diaria en los circuitos de Marte.
-- Game Center: clasificaciones y diez logros.
-- Más juegos de 8bitcat, y al compartir ahora se envía el enlace del App Store.
-- El juego ya habla 15 idiomas.
+- Kurvkungen ahora se llama Pixel Kart: Retro Racing Game.
+- Un primer Gran Premio más fácil: las primeras carreras se alejan de la cámara, así que la dirección resulta natural.
+- Las tres primeras carreras enseñan un arma cada una – disparo, nitro y minas – y explican los paquetes.
+- Carreras más claras: semáforo de salida visible, una flecha de vuelta a la carretera, quién te eliminó y una llegada de verdad.
+- Botones más grandes y menús que caben en una pantalla.
 ```
 
 **Description**
 ```
-Kurvkungen – el Rey de las Curvas – es un juego de carreras isométrico en pixel art, rápido y lleno de acción, al estilo de los clásicos de las consolas portátiles.
+Pixel Kart es un juego de carreras isométrico en pixel art, rápido y lleno de acción, al estilo de los clásicos de las consolas portátiles.
 
 GANA UN GRAN PREMIO, LLÉVATE UN COCHE
 Catorce Grandes Premios seguidos, desde Bahía del Lago hasta el GP del Rey y más allá, hasta Marte. Gana uno y su coche es tuyo: el tractor, el coche patrulla, el autobús escolar, el monster truck, el hovercraft, el tanque… y la Corona, que solo se puede ganar. Acaba entre los tres primeros y se abre el siguiente Gran Premio.

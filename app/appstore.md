@@ -17,16 +17,12 @@ Pixelracing med vapen
 Ny värld: Mars! Tre banor på den röda planeten, två nya Grand Prix, händelsen Marsveckan och Game Center. Nu på 15 språk.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Ny värld: Mars. Tre nya banor i låg gravitation – Marsbasen, Röda kanjonen och Olympus – var och en även baklänges och på natten.
-- Två nya Grand Prix högst upp i stegen: Mars GP och Röda planetens GP, med två nya bilar att vinna.
-- Marssamlingen: fyra nya lacker. Samla alla fyra och få 300 guld.
-- Marspaketet i butiken: Stjärnbussen, alla fyra Marslacker på alla bilar och 200 guld.
-- Marsveckan 22 dec – 5 jan: en gåva varje dag och ett dagligt uppdrag på Marsbanorna.
-- Game Center: topplistor och tio prestationer.
-- Fler spel från 8bitcat, och delningen skickar nu länken till App Store.
-- Spelet finns nu på 15 språk.
+- Ett lättare första Grand Prix: de första loppen kör bort från kameran, så styrningen känns naturlig.
+- De tre första loppen lär ut ett vapen var – skjut, nitro och minor – och förklarar paketen.
+- Tydligare lopp: startlampor som syns, en pil tillbaka till vägen, vem som slog ut dig och en riktig målgång.
+- Större knappar och menyer som får plats på en skärm.
 ```
 
 **Description**

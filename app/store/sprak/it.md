@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Corse pixel con armi
+Corse armate e Grand Prix
 ```
 
 **Promotional Text**
@@ -15,21 +15,18 @@ Corse pixel con armi
 Nuovo mondo: Marte! Tre piste sul pianeta rosso, due nuovi Gran Premi, l'evento Settimana di Marte e Game Center. Ora in 15 lingue.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Nuovo mondo: Marte. Tre nuove piste a bassa gravità – Base Marte, Canyon Rosso e Olympus – ognuna anche al contrario e di notte.
-- Due nuovi Gran Premi in cima alla scala: il GP di Marte e il GP del Pianeta Rosso, con due nuove auto da vincere.
-- La Collezione Marte: quattro nuove verniciature. Raccoglile tutte e quattro per 300 oro.
-- Il Pacchetto Marte nel negozio: lo Star Bus, tutte e quattro le verniciature di Marte su ogni auto e 200 oro.
-- Settimana di Marte, dal 22 dicembre al 5 gennaio: un regalo ogni giorno e una missione quotidiana sulle piste di Marte.
-- Game Center: classifiche e dieci obiettivi.
-- Altri giochi di 8bitcat, e ora la condivisione invia il link dell'App Store.
-- Il gioco ora parla 15 lingue.
+- Kurvkungen ora si chiama Pixel Kart: Retro Racing Game.
+- Un primo Gran Premio più facile: le prime gare si allontanano dalla telecamera, così sterzare è naturale.
+- Le prime tre gare insegnano un'arma ciascuna – sparo, nitro e mine – e spiegano i bonus.
+- Gare più chiare: semaforo di partenza visibile, una freccia per tornare in strada, chi ti ha eliminato e un vero arrivo.
+- Pulsanti più grandi e menu che stanno in una sola schermata.
 ```
 
 **Description**
 ```
-Kurvkungen – il Re delle Curve – è un velocissimo racing isometrico in pixel art, nello spirito dei grandi classici portatili.
+Pixel Kart è un velocissimo racing isometrico in pixel art, nello spirito dei grandi classici portatili.
 
 VINCI UN GRAN PREMIO, VINCI UN'AUTO NUOVA
 Quattordici Gran Premi uno dopo l'altro, da Sjöviken al GP del Re e fino a Marte. Vincine uno e la sua auto è tua: il trattore, l'auto della polizia, lo scuolabus, il monster truck, l'hovercraft, il carro armato – e la Corona, che si può solo vincere. Un piazzamento tra i primi tre sblocca il Gran Premio successivo.

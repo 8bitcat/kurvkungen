@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Silahlı piksel yarış oyunu
+Savaş yarışı ve Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Silahlı piksel yarış oyunu
 Yeni dünya: Mars! Kızıl gezegende üç pist, iki yeni Grand Prix, Mars Haftası etkinliği ve Game Center. Artık 15 dilde.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Yeni dünya: Mars. Düşük yerçekiminde üç yeni pist – Mars Üssü, Kızıl Kanyon ve Olympus – her biri ters yönde ve gece de.
-- Merdivenin zirvesinde iki yeni Grand Prix: Mars GP ve Kızıl Gezegen GP, kazanılacak iki yeni arabayla.
-- Mars Koleksiyonu: dört yeni boya. Dördünü de topla, 300 altın kazan.
-- Mağazada Mars Paketi: Yıldız Otobüsü, her arabada dört Mars boyası ve 200 altın.
-- Mars Haftası, 22 Aralık – 5 Ocak: her gün bir hediye ve Mars pistlerinde günlük görev.
-- Game Center: liderlik tabloları ve on başarım.
-- 8bitcat'ten Daha Fazla Oyun; paylaşım artık App Store linkini gönderiyor.
-- Oyun artık 15 dil konuşuyor.
+- Kurvkungen'in yeni adı Pixel Kart: Retro Racing Game.
+- Daha kolay ilk Grand Prix: ilk yarışlar kameradan uzağa doğru gidiyor, böylece direksiyon doğal hissettiriyor.
+- İlk üç yarış her birinde bir silah öğretiyor – ateş, nitro ve mayın – ve paketleri açıklıyor.
+- Daha net yarışlar: görünen start ışıkları, yola geri dönüş oku, seni kimin saf dışı bıraktığı ve gerçek bir bitiş.
+- Daha büyük düğmeler ve tek ekrana sığan menüler.
 ```
 
 **Description**
 ```
-Kurvkungen – Virajların Kralı – el konsolu klasiklerinin ruhunu taşıyan hızlı, izometrik bir piksel yarış oyunu.
+Pixel Kart el konsolu klasiklerinin ruhunu taşıyan hızlı, izometrik bir piksel yarış oyunu.
 
 GRAND PRIX KAZAN, YENİ ARABA KAZAN
 Göl Koyu'ndan Kral GP'ye, oradan da Mars'a uzanan art arda on dört Grand Prix. Birini kazan, arabası senin olsun: traktör, polis arabası, okul otobüsü, monster truck, hovercraft, tank – ve yalnızca kazanılarak elde edilen Taç. İlk üçe girersen sıradaki Grand Prix açılır.

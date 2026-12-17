@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Kurvkungen
+Pixel Kart: Retro Racing Game
 ```
 
 **Subtitle**
 ```
-Pikselikisat aseilla
+Taisteluautot & Grand Prix
 ```
 
 **Promotional Text**
@@ -17,21 +17,18 @@ Pikselikisat aseilla
 Uusi maailma: Mars! Kolme punaisen planeetan rataa, kaksi uutta Grand Prix'ta, Mars-viikko ja Game Center. Nyt 15 kielellä.
 ```
 
-**What's New** (version 1.2)
+**What's New** (version 1.3)
 ```
-- Uusi maailma: Mars. Kolme uutta rataa matalassa painovoimassa – Marsin tukikohta, Punainen kanjoni ja Olympus – jokainen myös takaperin ja yöllä.
-- Kaksi uutta Grand Prix'ta tikkaiden huipulle: Marsin GP ja Punaisen planeetan GP sekä kaksi uutta voitettavaa autoa.
-- Mars-kokoelma: neljä uutta maalausta. Kerää kaikki neljä ja saat 300 kultaa.
-- Mars-paketti kaupassa: Tähtibussi, kaikki neljä Mars-maalausta jokaiseen autoon ja 200 kultaa.
-- Mars-viikko 22.12.–5.1.: lahja joka päivä ja päivän tehtävä Marsin radoilla.
-- Game Center: tulostaulukot ja kymmenen saavutusta.
-- Lisää pelejä 8bitcatilta, ja jakaminen lähettää nyt App Store -linkin.
-- Peli puhuu nyt 15 kieltä.
+- Kurvkungen on nyt nimeltään Pixel Kart: Retro Racing Game.
+- Helpompi ensimmäinen Grand Prix: ensimmäiset kisat ajetaan kamerasta poispäin, joten ohjaus tuntuu luontevalta.
+- Kolme ensimmäistä kisaa opettavat yhden aseen kukin – ampumisen, nitron ja miinat – ja kertovat paketeista.
+- Selkeämmät kisat: näkyvät lähtövalot, nuoli takaisin tielle, kuka tyrmäsi sinut ja kunnon maaliintulo.
+- Isommat painikkeet ja valikot, jotka mahtuvat yhdelle näytölle.
 ```
 
 **Description**
 ```
-Kurvkungen – Kaarteiden kuningas – on vauhdikas isometrinen pikselikisapeli klassisten käsikonsolipelien hengessä.
+Pixel Kart on vauhdikas isometrinen pikselikisapeli klassisten käsikonsolipelien hengessä.
 
 VOITA GRAND PRIX, VOITA UUSI AUTO
 Neljätoista Grand Prix'ta peräkkäin, Järvilahdelta Kuninkaan GP:hen ja aina Marsiin asti. Voita kisa, niin sen auto on sinun: traktori, poliisiauto, koulubussi, monsteriauto, hovercraft, tankki – ja Kruunu, jota ei voi ostaa, vain voittaa. Sijoitus kolmen parhaan joukkoon avaa seuraavan Grand Prix'n.
