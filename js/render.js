@@ -5,6 +5,7 @@ import { PICKUPS, MINE, BARREL } from './props.js?v=7';
 import { css } from './pix.js?v=7';
 import { COMPOUNDS, TEAMS } from './f1.js?v=7';
 import { t } from './lang.js?v=7';
+import { drawText } from './text.js?v=7';
 import { pitOff, idxAt, relS } from './trackgeo.js?v=7';
 
 // ---------- spritebank för fordon (ritas vid behov, cachas) ----------
@@ -72,6 +73,13 @@ export function drawRace(ctx, R, cam, vw, vh, t) {
     ctx.drawImage(sh, sx - sh.ox, sy - sh.oy);
   }
   if (R.f1 && R.player && R.T.pit && R.mode === 'race') drawPitGuide(ctx, R, R.player, P, t);
+  // a5/m6: tunn guldring under den egna bilen (efter de tre första loppen; då pil i stället, se nedan)
+  const Pl = R.mode !== 'attract' && !R.f1 ? R.player : null;
+  if (Pl && Pl.wreckT <= 0 && Pl.sinkT <= 0 && R.markera === 'ring') {
+    const [gx, gy] = P(Pl.x, Pl.y, Pl.air ? W.groundAt(Pl.x, Pl.y, Pl.si) : Pl.z);
+    ctx.fillStyle = 'rgba(242,194,28,0.8)';
+    for (let k = 0; k < 40; k++) { if (k % 4 === 3) continue; const a = k / 40 * 6.283 + t; ctx.fillRect(Math.round(gx + Math.cos(a) * 13), Math.round(gy + 1 + Math.sin(a) * 6.5), 1, 1); }
+  }
   ctx.fillStyle = 'rgba(20,12,30,.3)';
   for (const p of R.picks) {
     if (p.respawn > 0) continue;
@@ -91,12 +99,15 @@ export function drawRace(ctx, R, cam, vw, vh, t) {
   for (const b of R.barrels) list.push({ d: b.x + b.y, k: 5, o: b });
   for (const a of R.animals.list) if (a.state !== 'flat' && a.state !== 'gone') list.push({ d: a.x + a.y, k: 6, o: a });
   list.sort((a, b) => a.d - b.d);
+  // a2/m17: syns den egna bilen inte (hus eller träd framför)? då ritas en kontur av den ovanpå
+  let plR = null, skymd = false;
   for (const e of list) {
     const o = e.o;
     if (e.k === 0) {
       const [sx, sy] = P(o.x, o.y, o.z + (o.zz || 0));
       ctx.drawImage(o.spr.cv, sx - o.spr.ox, sy - o.spr.oy);
-    } else if (e.k === 1) drawCar(ctx, R, o, P, t);
+      if (plR && !skymd) { const x1 = sx - o.spr.ox, y1 = sy - o.spr.oy; if (x1 < plR.x + plR.w && x1 + o.spr.cv.width > plR.x && y1 < plR.y + plR.h && y1 + o.spr.cv.height > plR.y) skymd = tacker(o.spr.cv, x1, y1, plR); }
+    } else if (e.k === 1) { drawCar(ctx, R, o, P, t); if (o === Pl) { const [sx, sy] = P(o.x, o.y, o.z); plR = { x: sx - 8, y: sy - 12, w: 16, h: 12 }; } }
     else if (e.k === 2) {
       const [sx, sy] = P(o.x, o.y, o.z + 7 + Math.sin(t * 3 + o.x) * 1.5);
       const s = PICKUPS[o.kind];
@@ -142,6 +153,19 @@ export function drawRace(ctx, R, cam, vw, vh, t) {
   for (const b of R.bolts) drawBolt(ctx, b, P, t);
   R.fx.draw(ctx, x0, y0);
   if (R.night) drawNight(ctx, R, P, vw, vh, t, x0, y0);
+  R.skymd = skymd;   // (testerna läser den)
+  if (Pl && skymd && Pl.wreckT <= 0) {
+    const spr = carSprite(Pl.model, lookOf(Pl), Pl.ang, false), sil = silhuett(spr), [sx, sy] = P(Pl.x, Pl.y, Pl.z);
+    ctx.globalAlpha = 0.6; ctx.drawImage(sil, sx - spr.ox, sy - spr.oy); ctx.globalAlpha = 1;
+  }
+  // m6/a5: gul pil med DU över den egna bilen de tre första loppen
+  if (Pl && R.markera === 'pil' && Pl.wreckT <= 0 && !Pl.finished) {
+    const [sx, sy] = P(Pl.x, Pl.y, Pl.z), by = sy - 30 + Math.round(Math.sin(t * 5) * 2);
+    ctx.fillStyle = '#1a1426'; ctx.fillRect(sx - 9, by - 9, 19, 10); for (let k = 0; k < 5; k++) ctx.fillRect(sx - 5 + k, by + 1 + k, 11 - k * 2, 1);
+    ctx.fillStyle = '#f2c21c'; ctx.fillRect(sx - 8, by - 8, 17, 8); for (let k = 0; k < 4; k++) ctx.fillRect(sx - 4 + k, by + k, 9 - k * 2, 1);
+    ctx.fillStyle = '#fff2a0'; ctx.fillRect(sx - 7, by - 8, 15, 1);
+    drawText(ctx, 'DU', sx, by - 6, { color: 0x1a1426, align: 'c', outline: null, shadow: false });
+  }
   return { x0, y0 };
 }
 
@@ -182,6 +206,30 @@ function drawPitGuide(ctx, R, c, P, tt) {
       ctx.lineWidth = 1;
     }
   }
+}
+// täcker spriten (på x1,y1) bilens mitt? – tittar på de riktiga bildpunkterna, inte bara rutan
+const alfaCache = new WeakMap();
+function tacker(cv, x1, y1, r) {
+  let a = alfaCache.get(cv);
+  if (!a) { try { a = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); } catch { a = null; } alfaCache.set(cv, a || 0); }
+  if (!a) return false;
+  let n = 0;
+  for (const [px, py] of [[0.5, 0.5], [0.25, 0.6], [0.75, 0.6], [0.5, 0.25]]) {
+    const x = Math.round(r.x + r.w * px - x1), y = Math.round(r.y + r.h * py - y1);
+    if (x >= 0 && y >= 0 && x < a.width && y < a.height && a.data[(y * a.width + x) * 4 + 3] > 128) n++;
+  }
+  return n >= 2;
+}
+// konturen av en bilsprite (ljusgul, samma form) – för bilen bakom hus och träd
+const silCache = new WeakMap();
+function silhuett(spr) {
+  let c = silCache.get(spr.cv || spr);
+  if (c) return c;
+  const src = spr.cv || spr;
+  c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff2a0'; g.fillRect(0, 0, c.width, c.height);
+  silCache.set(src, c);
+  return c;
 }
 function drawCar(ctx, R, c, P, t) {
   if (c.inv > 0 && ((t * 12) | 0) % 2 && c.wreckT <= 0) return;

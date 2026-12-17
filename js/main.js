@@ -131,6 +131,8 @@ function layoutTouch() {
     touchButtons.push(PAUS);
   }
 }
+// m5: spakens «hem» – där vänstertummen brukar landa (innanför den säkra zonen)
+const spakHem = () => [SAFE.l + 64, VH - SAFE.b - 56];
 // introduktion i de första loppen: pulserande ringar och etiketter vid knapparna
 const COACH = { left: 'STYR' }, RING = new Set(['left', 'right', 'fire', 'nitro', 'gas']);
 function drawCoach(t, rt) {
@@ -139,9 +141,22 @@ function drawCoach(t, rt) {
   const head = input.touch ? (input.touchMode === 'peka' ? 'DRA DIT DU VILL KÖRA · DRA BAKÅT = BACKA' : input.touchMode === 'dra' ? 'HÅLL = GAS · DRA = STYR · SLÄPP = BROMS' : input.autoGas ? 'BILEN GASAR SJÄLV – DU STYR' : 'HÅLL GAS FÖR ATT KÖRA') : 'PILAR = KÖR · MELLANSLAG = SKJUT · SHIFT = NITRO · Z = BAKVAPEN';
   const sub = 'KÖR ÖVER PAKETEN: AMMO, NITRO, PENGAR OCH REPARATION';
   const w = Math.max(tw(head, { big: true }), tw(sub)) + 20;
-  card(ctx, Math.round(VW / 2 - w / 2), 30, w, 28, { fill: 'rgba(14,10,30,0.88)', border: '#f2c21c' });
-  drawText(ctx, head, VW / 2, 35, { big: true, grad: GRAD.gold, align: 'c' });
-  drawText(ctx, sub, VW / 2, 47, { color: 0xd8d4e8, align: 'c' });
+  // a1/m4: rutan ligger nere, under bilen – startlamporna och nedräkningen överst syns hela tiden
+  const cy = VH - SAFE.b - 84;
+  card(ctx, Math.round(VW / 2 - w / 2), cy, w, 28, { fill: 'rgba(14,10,30,0.88)', border: '#f2c21c' });
+  drawText(ctx, head, VW / 2, cy + 5, { big: true, grad: GRAD.gold, align: 'c' });
+  drawText(ctx, sub, VW / 2, cy + 17, { color: 0xd8d4e8, align: 'c' });
+  // m5: ett finger som drar från spakens ring, före KÖR! och de första två sekunderna (SPAK-läget)
+  if (input.touch && input.touchMode === 'peka' && !G.rort && rt < 5) {
+    const [sx, sy] = spakHem(), ph = (rt * 0.9) % 1, e = ph < 0.7 ? ph / 0.7 : 1;
+    const fx = Math.round(sx + 22 * e), fy = Math.round(sy - 26 * e);
+    ctx.fillStyle = 'rgba(255,242,160,0.35)';
+    for (let k = 0; k < 6; k++) { const q = e * k / 6; ctx.fillRect(Math.round(sx + 22 * q) - 1, Math.round(sy - 26 * q) - 1, 3, 3); }
+    ctx.fillStyle = '#1a1426'; ctx.fillRect(fx - 4, fy - 4, 9, 9);
+    ctx.fillStyle = '#fff8ec'; ctx.fillRect(fx - 3, fy - 3, 7, 7);
+    ctx.fillStyle = '#f2c21c'; ctx.fillRect(fx - 1, fy - 1, 3, 3);
+    drawText(ctx, 'DRA', sx, sy + STICK_R + 4, { color: 0xffffff, align: 'c' });
+  }
   if (input.touch) {
     const pulse = 3 + Math.round((Math.sin(t * 6) + 1) * 1.5);
     for (const b of touchButtons) {
@@ -162,6 +177,15 @@ function drawTouch() {
   const held = new Set([...heldTouches().values()].map((t) => t.b));
   // dra-styrning: en svag ratt-skena under fingret (ankare, fullt utslag åt båda håll, fingrets läge)
   const d = input.touchMode !== 'knappar' && driveTouch();
+  if (d) G.rort = true;
+  // m5: spakens ring syns svagt där tummen brukar vara, tills spelaren har rört skärmen (de första loppen)
+  if (!d && !G.rort && G.coach && input.touchMode === 'peka') {
+    const [ax, ay] = spakHem(), R0 = STICK_R;
+    ctx.fillStyle = 'rgba(20,16,40,0.3)';
+    for (let y = -R0; y <= R0; y++) { const w = Math.round(Math.sqrt(R0 * R0 - y * y)); ctx.fillRect(ax - w, ay + y, w * 2, 1); }
+    ctx.fillStyle = 'rgba(255,242,160,0.75)';
+    for (let k = 0; k < 56; k++) { const a = k / 56 * 6.283; ctx.fillRect(Math.round(ax + Math.cos(a) * R0), Math.round(ay + Math.sin(a) * R0), 1, 1); }
+  }
   if (d && d.ax != null && input.touchMode === 'peka') {
     // spaken: en ring runt ankaret och en knopp där fingret är
     const ax = Math.round(d.ax), ay = Math.round(d.ay), R0 = STICK_R;
@@ -367,6 +391,7 @@ async function startRace(cfg) {
   G.stats = {};
   const R = new Race(w, { mode: cfg.mode, laps: cfg.laps, cars, events: onEvent, autopilot: cfg.autopilot, night: TRACKS[cfg.track].night, f1: cfg.f1, wearLaps: cfg.wearLaps });
   G.race = R; G.hud = new Hud(R);
+  R.markera = G.coach ? 'pil' : 'ring';   // m6/a5: DU-pil de tre första loppen, sedan en tunn ring
   if (cfg.quali) R.poleRef = Math.min(...gpField(cfg.gp).filter((c) => !c.isPlayer).map((c) => lapEstimate(w.T, f1Stats(teamById(c.team).perf), c.skill)));
   if (NET.role === 'guest') { NET.mirror = new Mirror(R, cfg.myIndex); }
   const pl = R.player;
@@ -384,7 +409,7 @@ async function startRace(cfg) {
     };
     tick();
   });
-  G.state = 'race';
+  G.state = 'race'; G.rort = false;
   st8(cfg.f1 ? 'lopp_start:f1' : cfg.online ? 'lopp_start:online' : 'lopp_start');   // p1
   if (NET.role === 'guest') NET.client.send({ t: 'ready' });
   layoutTouch();
