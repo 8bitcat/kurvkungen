@@ -43,3 +43,9 @@
   - Med i 0.10.1: SPAK-styrningen, depåhacket, HUD i säkra zonen och u2–u7 (MENY, ERBJUDANDE, Mars på GP-kortet, resultatknappar, erbjudanden först i butiken, 44 pt-rader i två spalter, garagets pengar och pausmenyn med PEKSTYRNING). ACCELERATION är också översatt (BESCHLEUNIGUNG m.fl.).
   - 1.1 får också 0.10.1: gamecenter.js ger null utan pluginen, och då syns Game Center bara inte.
   - KÖR IGEN visas bara utanför GP, dagens utmaning, online och F1. GARAGET visas inte när en GP är slut, så att slutställningen och vinstbilen syns först.
+- 2026-12-17: **OTA 0.10.2 är ute** (sha 4e4a6bc7…, Pages kollad). Med i den: p1, p3, p4 och p5.
+  - p1 mätning: händelserna lopp_start[:f1|:online], lopp_avbrutet:<forsta|lopp|f1>, butik_oppnad:<hub|guld|garage|streak|erbjudande>, erbjudande_visat:<köp> och kop:<produkt>.
+  - p3 Startpaketet: visas en gång efter ett lopp från tredje speltillfället (start eller återkomst efter 30 min). Det gäller i 72 timmar med märket BARA FÖR NYA SPELARE och försvinner sedan ur butiken. Priset är oförändrat, så nedräkningen gäller på riktigt och inget pris ändras.
+  - p4 påminnelser: en egen ruta på resultatets FORTSÄTT efter första loppet i mål, i alla lägen (första loppet är en GP). INTE NU frågar en gång till efter första vinsten. Nyhetsnotisen «Ny värld» hade 0 mottagare, eftersom ingen telefon har registrerat push.
+  - p5 Dubbla pengar: raden «MED DUBBLA PENGAR: +X KR TILL» och knappen ×2 PENGAR, bara där köp finns och inte redan köpt.
+  - Rapportens u2–u7 gick med i 0.10.1.
