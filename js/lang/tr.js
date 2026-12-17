@@ -847,5 +847,7 @@ export const PAT = [
 ["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "MARS HAFTASI · MARS'TA KAZAN: +$1 KR"],
 ["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "İPUCU: $1 SEVİYE $2, $3 KR = DAHA HIZLI TURLAR"],
 ["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "ÇİFT PARAYLA: +$1 KR DAHA"],
-["UTSLAGEN AV (.+)!", "$1 SENİ SAF DIŞI BIRAKTI!"]
+["UTSLAGEN AV (.+)!", "$1 SENİ SAF DIŞI BIRAKTI!"],
+["KUNGAPASSET SÄSONG (\\d+): (.+)", "KRAL PASI SEZON $1: $2"],
+["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "SONRAKİ SEZON $1: $2"]
 ];

@@ -848,5 +848,7 @@ export const PAT = [
 ["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "SETTIMANA DI MARTE · VINCI SU MARTE: +$1 CR"],
 ["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "CONSIGLIO: $1 LIVELLO $2 PER $3 CR = GIRI PIÙ VELOCI"],
 ["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "CON SOLDI DOPPI: +$1 CR IN PIÙ"],
-["UTSLAGEN AV (.+)!", "ELIMINATO DA $1!"]
+["UTSLAGEN AV (.+)!", "ELIMINATO DA $1!"],
+["KUNGAPASSET SÄSONG (\\d+): (.+)", "PASS DEL RE STAGIONE $1: $2"],
+["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "PROSSIMA STAGIONE $1: $2"]
 ];

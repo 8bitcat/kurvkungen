@@ -603,7 +603,16 @@ function visaStartErbjudande() {
 }
 function nedrakning(ms) { const s2 = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s2 / 3600), m = Math.floor(s2 / 60) % 60, x = s2 % 60; return `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; }
 const erbjudandeNytt = () => { const k = erbjudandeNu(); if (!k || save.butikSedd === dayKey()) return false; if (!erbjudandeNytt.sett?.[k]) { (erbjudandeNytt.sett ||= {})[k] = 1; st8('erbjudande_visat:' + k); } return true; };
-const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; handelseGava(); };
+const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; handelseGava(); nySasong(); };
+// p6: en ny säsong i Kungapasset sägs en gång på startskärmen (inte för den som aldrig kört ett lopp)
+function nySasong() {
+  const i = seasonIndex();
+  if (save.sagSasong == null) { save.sagSasong = i; persist(); return; }
+  if (save.sagSasong === i || !save.loppN) return;
+  save.sagSasong = i; persist();
+  toast(`KUNGAPASSET SÄSONG ${i + 1}: ${CARS[passCar(i)].name.toUpperCase()}`, GRAD.gold, 4);
+  st8('pass_ny_sasong:' + (i + 1));
+}
 // Marsveckan (js/handelse.js): dagens gåva när startskärmen visas
 function handelseGava() { const n = taGava(); if (n) { sfx('buy'); toast(`${HANDELSE.namn} DAG ${dagNr()} AV ${handelseDagar()}: +${n} GULD`, GRAD.gold, 4); } }
 // ---------- guiden (grundregel 1c): spelaren trycker på de riktiga knapparna för att komma vidare ----------
@@ -2052,6 +2061,12 @@ function drawPass(t) {
     'KÖPER DU SENT FÅR DU ALLT DU REDAN NÅTT.',
   ];
   lines.forEach((l, k) => drawText(ctx, l, tx, py - 8 + k * 10, { color: k === 0 ? 0xd8d4e8 : 0xffe080 }));
+  // p6: sista veckan visas nästa säsong och dess bil
+  if (seasonEnds() - Date.now() < 7 * 86400000) {
+    const nb = passCar(seasonIndex() + 1), txt = `NÄSTA SÄSONG ${dateText(seasonEnds())}: ${CARS[nb].name.toUpperCase()}`, w = tw(txt) + 12;
+    rrect(ctx, Math.round(VW / 2 - w / 2), py + 50, w, 11, '#3a2410', 3);
+    drawText(ctx, txt, VW / 2, py + 52, { color: 0xff9a40, align: 'c' });
+  }
   G.menu.draw(ctx, VW, VH, t, null, VH - 54, null);
 }
 
