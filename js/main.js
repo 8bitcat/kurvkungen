@@ -381,6 +381,7 @@ async function startRace(cfg) {
     tick();
   });
   G.state = 'race';
+  st8(cfg.f1 ? 'lopp_start:f1' : cfg.online ? 'lopp_start:online' : 'lopp_start');   // p1
   if (NET.role === 'guest') NET.client.send({ t: 'ready' });
   layoutTouch();
   startMusic(TRACKS[cfg.track].night || Math.random() < 0.5 ? 'nattpatrull' : 'race');
@@ -406,11 +407,11 @@ function mainMenu() {
     { id: 'time', ok: () => { sfx('ok'); G.menu = timeMenu(); G.state = 'sub'; }, draw: tile('watch', 'TIDSJAKT', () => 'ENSAM PÅ BANAN', () => 0x9a94b0) },
     { id: 'f1', ok: () => { sfx('ok'); G.menu = gpMenu(); G.state = 'gp'; }, draw: tile('f1', 'FORMEL 1', () => 'INGA VAPEN – DÄCK, DEPÅ OCH DRS', () => 0x9a94b0) },
     { id: 'garage', ok: () => { sfx('ok'); openGarage(() => go('menu')); }, draw: tab('car', 'GARAGET', () => `${Object.keys(save.garage).length}/${ALL_CARS.length}`) },
-    { id: 'shop', ok: () => { sfx('ok'); openShop(backToMain); }, draw: (c, r, st) => { tab('bag', 'BUTIK', () => null)(c, r, st); if (erbjudandeNytt()) badge(c, r.x + r.w - Math.round(tw('ERBJUDANDE') / 2) - 8, r.y + 1, 'ERBJUDANDE', '#c8262e'); } },
+    { id: 'shop', ok: () => { sfx('ok'); openShop(backToMain, null, 'hub'); }, draw: (c, r, st) => { tab('bag', 'BUTIK', () => null)(c, r, st); if (erbjudandeNytt()) badge(c, r.x + r.w - Math.round(tw('ERBJUDANDE') / 2) - 8, r.y + 1, 'ERBJUDANDE', '#c8262e'); } },
     { id: 'pass', ok: () => { sfx('ok'); openPass(backToMain); }, draw: tab('crown', 'KUNGAPASSET', () => 'NIVÅ ' + passState().niva) },
     // u2: kugghjulet är en riktig knapp med texten MENY (44 pt att trycka på) – inte en dekoration
     { id: 'gear', ok: () => { sfx('ok'); G.menu = settingsMenu(); G.state = 'sub'; }, draw: (c, r, st) => { btn(c, r, 'dark', st); const d = st.pressed ? 1 : 0, lw = tw('MENY'), x = r.x + Math.round((r.w - 9 - 4 - lw) / 2); icon(c, 'gear', x, r.y + Math.round((r.h - 9) / 2) + d); drawText(c, 'MENY', x + 13, r.y + Math.round((r.h - 5) / 2) + d, { color: 0xffffff }); } },
-    { id: 'guld', noFocus: true, ok: () => { sfx('ok'); openShop(backToMain, 'guld'); } },
+    { id: 'guld', noFocus: true, ok: () => { sfx('ok'); openShop(backToMain, 'guld', 'guld'); } },
   ];
   return new Grid(items, { layout: hubLayout, back: () => { G.state = 'title'; }, sel: 1 });
 }
@@ -527,7 +528,7 @@ function erbjudandeNu() {
   if (handelseAktiv() && !save.kop?.marspaket) return 'marspaket';
   return null;
 }
-const erbjudandeNytt = () => !!erbjudandeNu() && save.butikSedd !== dayKey();
+const erbjudandeNytt = () => { const k = erbjudandeNu(); if (!k || save.butikSedd === dayKey()) return false; if (!erbjudandeNytt.sett?.[k]) { (erbjudandeNytt.sett ||= {})[k] = 1; st8('erbjudande_visat:' + k); } return true; };
 const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; handelseGava(); };
 // Marsveckan (js/handelse.js): dagens gåva när startskärmen visas
 function handelseGava() { const n = taGava(); if (n) { sfx('buy'); toast(`${HANDELSE.namn} DAG ${dagNr()} AV ${handelseDagar()}: +${n} GULD`, GRAD.gold, 4); } }
@@ -746,7 +747,7 @@ function openGarage(back) {
     { label: 'UPPGRADERINGAR  >', dis: () => !owned(), ok: () => { sfx('ok'); G.menu = sub('UPPGRADERINGAR', UPG_ORDER.map(upItem)); }, info: () => 'MOTOR, DÄCK, PANSAR, NITRO, RAMBOCK, STRÅLKASTARE' },
     { label: 'TILLBEHÖR  >', dis: () => !owned(), ok: () => { sfx('ok'); G.menu = sub('TILLBEHÖR', ACC_ORDER.map(accItem)); }, info: () => 'SPOILER, SPIKDÄCK, SJÄLVLAGNING, NEON, TUTA, TURBO' },
     { label: 'VAPEN  >', ok: () => { sfx('ok'); G.menu = sub('VAPEN', [weapItem('front', FRONT, FRONT_ORDER), weapItem('rear', REAR, REAR_ORDER)]); }, info: () => `${FRONT_ORDER.length} FRAMVAPEN OCH ${REAR_ORDER.length} BAKVAPEN` },
-    { label: 'BUTIKEN', value: () => save.guld + ' GULD', vcol: () => 0xffcc33, ok: () => { sfx('ok'); openShop(() => openGarage(back)); }, info: () => 'GULD, LEGENDBILAR OCH ERBJUDANDEN' },
+    { label: 'BUTIKEN', value: () => save.guld + ' GULD', vcol: () => 0xffcc33, ok: () => { sfx('ok'); openShop(() => openGarage(back), null, 'garage'); }, info: () => 'GULD, LEGENDBILAR OCH ERBJUDANDEN' },
     { label: 'KLAR', ok: () => { sfx('ok'); finish(); } },
   ], { w: 254, back: finish, rowH: 13 });
   garage = { main, get view() { return view; }, get pat() { return pat; }, owned };
@@ -1756,7 +1757,7 @@ function openDaily() {
   if (r.hot) {
     G.menu = new Menu(null, [
       { label: `RÄDDA STREAKEN – ${FRYS_PRIS} GULD`, value: () => `${save.guld} GULD`, ok: () => { const x = saveStreak(true); if (!x) { sfx('deny'); toast('FÖR LITE GULD – SE BUTIKEN', GRAD.red); return; } sfx('buy'); G.daily = x; G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); done(); } }], { w: 200 }); } },
-      { label: 'BUTIKEN', ok: () => { sfx('ok'); openShop(() => { G.state = 'daily'; G.menu = dailyMenuHot(); }, 'guld'); } },
+      { label: 'BUTIKEN', ok: () => { sfx('ok'); openShop(() => { G.state = 'daily'; G.menu = dailyMenuHot(); }, 'guld', 'streak'); } },
       { label: 'BÖRJA OM PÅ DAG 1', ok: () => { sfx('back'); G.daily = saveStreak(false); G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('ok'); done(); } }], { w: 200 }); } },
     ], { w: 240 });
   } else G.menu = new Menu(null, [{ label: 'HÄMTA', ok: () => { sfx('buy'); done(); } }], { w: 200, back: done });
@@ -1803,8 +1804,10 @@ function drawDaily(t) {
 
 // ---------- butiken ----------
 let shopBack = backToMain;
-function openShop(back = backToMain, tab = null) {
+// p1: fran = varifrån spelaren öppnade butiken (händelsen butik_oppnad:<fran> i statistiken)
+function openShop(back = backToMain, tab = null, fran = 'annat') {
   shopBack = back;
+  if (fran) st8('butik_oppnad:' + fran);
   if (erbjudandeNytt()) { save.butikSedd = dayKey(); persist(); }
   const done = () => { sfx('back'); G.state = 'menu'; shopBack(); };
   const sub = (title, items) => { G.menu = new Menu(title, [...items, { label: 'TILLBAKA', ok: () => { sfx('back'); G.menu = root; } }], { w: 250, back: () => { G.menu = root; }, rowH: 13 }); };
@@ -1834,7 +1837,7 @@ function openShop(back = backToMain, tab = null) {
     { label: 'GULD  >', shop: { kind: 'cat', k: 'gold' }, ok: () => { sfx('ok'); gold(); } },
     { label: 'LEGENDBILAR  >', shop: { kind: 'cat', k: 'legends' }, ok: () => { sfx('ok'); legends(); } },
     { label: 'VÄXLA GULD  >', shop: { kind: 'cat', k: 'swap' }, ok: () => { sfx('ok'); swap(); } },
-    { label: 'KUNGAPASSET  >', shop: { kind: 'iap', k: 'pass' }, ok: () => { sfx('ok'); openPass(() => openShop(shopBack)); } },
+    { label: 'KUNGAPASSET  >', shop: { kind: 'iap', k: 'pass' }, ok: () => { sfx('ok'); openPass(() => openShop(shopBack, null, null)); } },
     ...(topp.includes('allabilar') ? [] : [iap('allabilar')]),
     { label: 'ALLA ERBJUDANDEN  >', shop: { kind: 'cat', k: 'offers' }, ok: () => { sfx('ok'); offers(); } },
     { label: 'ÅTERSTÄLL KÖP', shop: { kind: 'restore' }, ok: () => { sfx('ok'); doRestore(); } },
@@ -2203,7 +2206,7 @@ function pauseMenu() {
     { label: 'FORTSÄTT', ok: () => { sfx('ok'); back(); } },
     { label: G.cfg.quali ? 'GÖR OM KVALET' : 'STARTA OM', ok: () => { sfx('ok'); startRace(G.cfg); } },
     G.cfg.quali ? { label: 'AVSLUTA KVALET', ok: () => { sfx('ok'); showResults(); }, info: () => 'BÄSTA VARVET HITTILLS RÄKNAS' }
-      : { label: 'AVSLUTA LOPPET', ok: () => { sfx('back'); gpBack(); }, info: () => (G.cfg.gp.season ? 'LOPPET RÄKNAS INTE – DU KÖR DET IGEN' : '') },
+      : { label: 'AVSLUTA LOPPET', ok: () => { sfx('back'); st8('lopp_avbrutet:f1'); gpBack(); }, info: () => (G.cfg.gp.season ? 'LOPPET RÄKNAS INTE – DU KÖR DET IGEN' : '') },
     ...styr,
   ], { w: 230, back, noBack: true });
   if (NET.role) return new Menu('ONLINE', [
@@ -2214,7 +2217,7 @@ function pauseMenu() {
     { label: 'FORTSÄTT', ok: () => { sfx('ok'); G.state = 'race'; layoutTouch(); } },
     { label: 'STARTA OM', ok: () => { sfx('ok'); startRace(G.cfg); } },
     ...styr,
-    { label: 'AVSLUTA LOPPET', ok: () => { sfx('back'); stopEngines(); if (G.cfg.champ) { preRaceAfterQuit(); } else afterRace(); } },
+    { label: 'AVSLUTA LOPPET', ok: () => { sfx('back'); st8(`lopp_avbrutet:${save.loppN ? 'lopp' : 'forsta'}`); stopEngines(); if (G.cfg.champ) { preRaceAfterQuit(); } else afterRace(); } },
   ], { w: 230, back: () => { G.state = 'race'; layoutTouch(); }, noBack: true });
 }
 function preRaceAfterQuit() { startAttract(); preRace(); startMusic('menu'); }
