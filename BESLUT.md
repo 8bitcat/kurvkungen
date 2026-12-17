@@ -30,3 +30,7 @@
   - Spelaren sätts tillbaka på banan efter 6 s utan framsteg även på vägen (förut aldrig, bara utanför banan).
   - Den som själv valt DRA/KNAPPAR/AUTOGAS behåller sitt val. Prov: `node tools/spaktest.mjs` (5/5 sv + en).
   - Släpps med OTA 0.10.1 när 1.2 är godkänd (version.json ligger kvar på 0.9.6 tills dess, 1.1 saknar GC-pluginen).
+- 2026-12-17 (Kontrolltornet «Rapport»): apprapporten ligger i tornet (https://kingensdator.taildec823.ts.net/rapport/kurvkungen/), fem flikar och 45 förslag, utan kodändringar.
+  - Störst: F1-loppet fryser 47 % av bildrutorna i 40 s efter BOX (drawPitGuide: tidsparametern t skuggar t(), sedan 0.7.0, alltså också i 1.1). Loppets HUD och pausknappen (33 pt) ligger utanför den säkra zonen, under Dynamic Island och i de rundade hörnen. 16 s väntan efter mål (32 s i F1). Ingen DU-markering, och vapnen förklaras aldrig.
+  - Försäljning: 2 nedladdningar sedan 11 dec, 2,6 % öppnar App Store-sidan, 0 av 8 nya tillbaka dag 1, ingen lopp1_klar. Namnbytet «Pixel Kart: Retro Racing Game» (NAMNVAL.md) görs i nästa version.
+  - Skripten: kontrolltorn/app/rapporter/_verktyg/kurvkungen/ux.mjs och film.mjs (pausad klocka, d3d11).
