@@ -778,13 +778,14 @@ function drawGarage(t) {
   if (!ge) wrap(carLockText(view), LW - 12).slice(0, 2).forEach((l, k) => drawText(ctx, l, px, 30 + k * 9, { color: lockd ? 0x9a94b0 : 0xffe080, align: 'c' }));
   const st = ge ? carStats(view, ge.upg, ge.acc) : carStats(view);
   const rows = [['FART', st.vmax / 360], ['ACCELERATION', st.acc / 470], ['GREPP', st.grip / 1650], ['TÅLIGHET', (1.25 - st.armor) / 1.0], ['VIKT', st.mass / 3.6]];
-  const bw = LW - 76;
+  // staplarna börjar efter det längsta namnet (BESCHLEUNIGUNG på tyska är längre än ACCELERATION)
+  const bx = LX + 8 + Math.max(60, ...rows.map(([n]) => tw(n))) + 6, bw = LX + LW - 8 - bx;
   rows.forEach(([n, v], i) => {
     const y = 8 + LH - 50 + i * 9;
     drawText(ctx, n, LX + 8, y, { color: 0xd8d4e8 });
-    ctx.fillStyle = '#2a2640'; ctx.fillRect(LX + 68, y - 1, bw, 6);
-    ctx.fillStyle = '#f2c21c'; ctx.fillRect(LX + 68, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 6);
-    ctx.fillStyle = '#fff2a0'; ctx.fillRect(LX + 68, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 1);
+    ctx.fillStyle = '#2a2640'; ctx.fillRect(bx, y - 1, bw, 6);
+    ctx.fillStyle = '#f2c21c'; ctx.fillRect(bx, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 6);
+    ctx.fillStyle = '#fff2a0'; ctx.fillRect(bx, y - 1, Math.round(bw * Math.max(0.05, Math.min(1, v))), 1);
   });
   // u6: pengarna i menyns rubrikrad, så att de inte ligger över beskrivningen av bilen nere till höger
   const gp = pill(ctx, r.X + r.W - 5, r.Y + 4, 'gem', fmtKr(save.guld), 0xffcc33);

@@ -642,6 +642,7 @@ export const T = {
 "PAUSA": "PAUSE",
 "KÖR IGEN": "NOCHMAL",
 "ALLA ERBJUDANDEN": "ALLE ANGEBOTE",
+"ACCELERATION": "BESCHLEUNIGUNG",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Deine Serie von $1 Tagen endet um Mitternacht. Ein Rennen reicht."],

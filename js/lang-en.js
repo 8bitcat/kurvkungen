@@ -640,6 +640,7 @@ export const EN = {
 "PAUSA": "PAUSE",
 "KÖR IGEN": "RACE AGAIN",
 "ALLA ERBJUDANDEN": "ALL OFFERS",
+"ACCELERATION": "ACCELERATION",
 };
 export const PAT = [
 [

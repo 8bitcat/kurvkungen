@@ -640,6 +640,7 @@ export const T = {
 "PAUSA": "PAUSA",
 "KÖR IGEN": "OTRA VEZ",
 "ALLA ERBJUDANDEN": "TODAS LAS OFERTAS",
+"ACCELERATION": "ACELERACIÓN",
 };
 export const PAT = [
 [

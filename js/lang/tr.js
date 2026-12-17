@@ -640,6 +640,7 @@ export const T = {
 "PAUSA": "DURAKLAT",
 "KÖR IGEN": "TEKRAR",
 "ALLA ERBJUDANDEN": "TÜM FIRSATLAR",
+"ACCELERATION": "HIZLANMA",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRAL PASI +$1 XP  ·  SEVİYE $2!  ·  GÜNLÜK MÜCADELE TAMAM! +1 000 KR +5 ALTIN"],

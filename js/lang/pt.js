@@ -640,6 +640,7 @@ export const T = {
 "PAUSA": "PAUSA",
 "KÖR IGEN": "DE NOVO",
 "ALLA ERBJUDANDEN": "TODAS AS OFERTAS",
+"ACCELERATION": "ACELERAÇÃO",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "PASSE DO REI +$1 XP  ·  NÍVEL $2!  ·  DESAFIO DO DIA FEITO! +1 000 CR +5 OURO"],
