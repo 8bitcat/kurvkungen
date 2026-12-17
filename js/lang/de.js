@@ -649,6 +649,7 @@ export const T = {
 "INTE NU": "NICHT JETZT",
 "DAGENS BONUS ÄR KLAR · EN KOMPIS UTMANAR DIG": "TAGESBONUS BEREIT · EIN FREUND FORDERT DICH HERAUS",
 "INGEN REKLAM – DU STÄNGER AV DEM I MENY": "KEINE WERBUNG – ABSCHALTEN IM MENÜ",
+"×2 PENGAR": "×2 GELD",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Deine Serie von $1 Tagen endet um Mitternacht. Ein Rennen reicht."],
@@ -833,5 +834,6 @@ export const PAT = [
 ["MARSVECKAN: DAGENS UPPDRAG KLART! \\+(\\d[\\d ]*) KR \\+(\\d+) GULD", "MARSWOCHE: TAGESAUFTRAG ERLEDIGT! +$1 CR +$2 GOLD"],
 ["MARSVECKAN DAG (\\d+) AV (\\d+): \\+(\\d+) GULD", "MARSWOCHE TAG $1 VON $2: +$3 GOLD"],
 ["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "MARSWOCHE · GEWINN AUF DEM MARS: +$1 CR"],
-["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "TIPP: $1 STUFE $2 FÜR $3 CR = SCHNELLERE RUNDEN"]
+["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "TIPP: $1 STUFE $2 FÜR $3 CR = SCHNELLERE RUNDEN"],
+["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "MIT DOPPELTEM GELD: +$1 CR MEHR"]
 ];

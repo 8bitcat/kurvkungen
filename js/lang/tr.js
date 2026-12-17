@@ -647,6 +647,7 @@ export const T = {
 "INTE NU": "ŞİMDİ DEĞİL",
 "DAGENS BONUS ÄR KLAR · EN KOMPIS UTMANAR DIG": "GÜNLÜK BONUS HAZIR · BİR ARKADAŞIN SENİ ÇAĞIRIYOR",
 "INGEN REKLAM – DU STÄNGER AV DEM I MENY": "REKLAM YOK – MENÜDEN KAPATABİLİRSİN",
+"×2 PENGAR": "×2 PARA",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRAL PASI +$1 XP  ·  SEVİYE $2!  ·  GÜNLÜK MÜCADELE TAMAM! +1 000 KR +5 ALTIN"],
@@ -828,5 +829,6 @@ export const PAT = [
 ["MARSVECKAN: DAGENS UPPDRAG KLART! \\+(\\d[\\d ]*) KR \\+(\\d+) GULD", "MARS HAFTASI: GÜNÜN GÖREVİ TAMAM! +$1 KR +$2 ALTIN"],
 ["MARSVECKAN DAG (\\d+) AV (\\d+): \\+(\\d+) GULD", "MARS HAFTASI GÜN $1/$2: +$3 ALTIN"],
 ["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "MARS HAFTASI · MARS'TA KAZAN: +$1 KR"],
-["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "İPUCU: $1 SEVİYE $2, $3 KR = DAHA HIZLI TURLAR"]
+["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "İPUCU: $1 SEVİYE $2, $3 KR = DAHA HIZLI TURLAR"],
+["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "ÇİFT PARAYLA: +$1 KR DAHA"]
 ];

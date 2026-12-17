@@ -897,8 +897,8 @@ function drawResults(t) {
     if (res.record && ((t * 3) | 0) % 2) drawText(ctx, 'NYTT REKORD!', VW / 2, 132, { big: true, scale: 2, grad: GRAD.fire, align: 'c' });
     if (res.cfg.weekly) drawText(ctx, res.weeklyPlace ? `VECKANS GP: ${ordinal(res.weeklyPlace)} BLAND DINA VÄNNER` : 'VECKANS GP: TIDEN SKICKAS…', VW / 2, 154, { color: 0xffe080, align: 'c' });
   } else {
-    const tip = resTips(res);
-    const extra = (res.bonus ? res.bonus.length : 0) * 9 + 10 + (tip ? 11 : 0);
+    const tip = resTips(res), dub = resDubbla(res);
+    const extra = (res.bonus ? res.bonus.length : 0) * 9 + 10 + (tip ? 11 : 0) + (dub ? 11 : 0);
     // u3: raderna krymper hellre än att panelen går in i knapparna längst ner
     const RH = Math.max(9, Math.min(12, Math.floor((resBtnTop() - 6 - 10 - 44 - 52 - extra) / Math.max(1, res.rows.length))));
     const H = 44 + res.rows.length * RH + 52 + extra;
@@ -923,6 +923,7 @@ function drawResults(t) {
     drawText(ctx, `KUNGAPASSET +${res.xp || 0} XP${res.levels && res.levels.length ? '  ·  NIVÅ ' + res.levels[res.levels.length - 1] + '!' : ''}${res.challenge ? '  ·  DAGENS UTMANING KLAR! +1 000 KR +5 GULD' : ''}`, VW / 2, yb + 16, { color: res.challenge ? 0x7ae06a : 0xd8d4e8, align: 'c' });
     drawText(ctx, `UTSLAGNA BILAR: ${res.kills || 0}   ÖVERKÖRDA DJUR: ${res.roadkill || 0}`, VW / 2, yb + 26, { color: 0x9a94b0, align: 'c' });
     if (tip) { rrect(ctx, X + 10, yb + 35, W - 20, 10, '#2a2448', 3); drawText(ctx, tip, VW / 2, yb + 37, { color: 0xffe080, align: 'c' }); }
+    if (dub) { const yd = yb + 35 + (tip ? 11 : 0); rrect(ctx, X + 10, yd, W - 20, 10, '#5a3a08', 3); drawText(ctx, dub, VW / 2, yd + 2, { color: 0xffd040, align: 'c' }); }
   }
   drawResBtns(t, resKnappar(res));
 }
@@ -966,6 +967,7 @@ function resKnappar(res) {
     out.push({ id: 'garage', label: 'GARAGET', kind: 'dark', ok: () => { G.results = null; startAttract(); startMusic('menu'); openGarage(backToMain); } });
     if (!cfg.champ && !cfg.challenge && !cfg.online && !cfg.f1) out.push({ id: 'igen', label: 'KÖR IGEN', kind: 'tile', ok: () => { G.results = null; startRace({ ...cfg }); } });
   }
+  if (resDubbla(res)) out.push({ id: 'dubbla', label: '×2 PENGAR', kind: 'gold', ok: () => { st8('erbjudande_visat:dubbla_res_tryck'); buyIAP('dubbla'); } });
   out.push({ id: 'fort', label: 'FORTSÄTT', kind: 'green', ok: resultsNext });
   return out;
 }
@@ -984,6 +986,12 @@ function drawResBtns(t, list) {
 function resultsTap(a) {
   if (a && a.tap) { const b = RESB.list.find((k) => inRect(a.tap, k.r)); if (b) { if (b.id !== 'fort') sfx('ok'); b.ok(); return; } }
   resultsNext();
+}
+// p5: Dubbla pengar under vinsten, med en knapp till köpet (bara där köp finns och inte redan köpt)
+function resDubbla(res) {
+  if (!res.money || res.cfg?.online || NET.role || save.kop?.dubbla || !canBuy()) return null;
+  if (!res.dubVisat) { res.dubVisat = true; st8('erbjudande_visat:dubbla_res'); }
+  return `MED DUBBLA PENGAR: +${fmtKr(res.money)} KR TILL`;
 }
 // tips efter en placering utanför pallen: den billigaste viktiga uppgraderingen spelaren har råd med
 function resTips(res) {

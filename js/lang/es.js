@@ -647,6 +647,7 @@ export const T = {
 "INTE NU": "AHORA NO",
 "DAGENS BONUS ÄR KLAR · EN KOMPIS UTMANAR DIG": "BONUS DIARIO LISTO · UN AMIGO TE RETA",
 "INGEN REKLAM – DU STÄNGER AV DEM I MENY": "SIN ANUNCIOS – APÁGALOS EN MENÚ",
+"×2 PENGAR": "×2 DINERO",
 };
 export const PAT = [
 [
@@ -1312,5 +1313,6 @@ export const PAT = [
 ["MARSVECKAN: DAGENS UPPDRAG KLART! \\+(\\d[\\d ]*) KR \\+(\\d+) GULD", "SEMANA DE MARTE: MISIÓN DEL DÍA HECHA! +$1 CR +$2 ORO"],
 ["MARSVECKAN DAG (\\d+) AV (\\d+): \\+(\\d+) GULD", "SEMANA DE MARTE DÍA $1 DE $2: +$3 ORO"],
 ["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "SEMANA DE MARTE · GANA EN MARTE: +$1 CR"],
-["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "CONSEJO: $1 NIVEL $2 POR $3 CR = VUELTAS MÁS RÁPIDAS"]
+["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "CONSEJO: $1 NIVEL $2 POR $3 CR = VUELTAS MÁS RÁPIDAS"],
+["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "CON DINERO DOBLE: +$1 CR MÁS"]
 ];

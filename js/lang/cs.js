@@ -647,6 +647,7 @@ export const T = {
 "INTE NU": "TEĎ NE",
 "DAGENS BONUS ÄR KLAR · EN KOMPIS UTMANAR DIG": "DENNÍ BONUS JE PŘIPRAVEN · KAMARÁD TĚ VYZÝVÁ",
 "INGEN REKLAM – DU STÄNGER AV DEM I MENY": "ŽÁDNÉ REKLAMY – VYPNEŠ JE V MENU",
+"×2 PENGAR": "×2 PENÍZE",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRÁLOVSKÝ PAS +$1 XP  ·  ÚROVEŇ $2!  ·  DENNÍ VÝZVA SPLNĚNA! +1 000 KR +5 ZLATA"],
@@ -828,5 +829,6 @@ export const PAT = [
 ["MARSVECKAN: DAGENS UPPDRAG KLART! \\+(\\d[\\d ]*) KR \\+(\\d+) GULD", "TÝDEN MARSU: DENNÍ ÚKOL SPLNĚN! +$1 KR +$2 ZLATA"],
 ["MARSVECKAN DAG (\\d+) AV (\\d+): \\+(\\d+) GULD", "TÝDEN MARSU DEN $1 Z $2: +$3 ZLATA"],
 ["MARSVECKAN · VINN PÅ MARS: \\+(\\d[\\d ]*) KR", "TÝDEN MARSU · VYHRAJ NA MARSU: +$1 KR"],
-["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "TIP: $1 ÚROVEŇ $2 ZA $3 KR = RYCHLEJŠÍ KOLA"]
+["TIPS: (.+) NIVÅ (\\d+) FÖR (\\d[\\d ]*) KR GER SNABBARE VARV", "TIP: $1 ÚROVEŇ $2 ZA $3 KR = RYCHLEJŠÍ KOLA"],
+["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "S DVOJNÁSOBNÝMI PENĚZI: +$1 KR NAVÍC"]
 ];
