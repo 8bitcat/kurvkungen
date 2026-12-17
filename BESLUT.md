@@ -22,3 +22,11 @@
     Det är inte 0.10.0, eftersom 1.1 saknar GC-pluginen.
   - 1.2 skickas in med bygge 7 (med rättningen) i stället för bygge 6.
   - Lyssnat på iPhone: väntar på Carl i TestFlight (bygge 7).
+- 2026-12-17 (Kontrolltornet: «Gör om styrningen den är för svår. Och man måste kunna backa.. för man fastnar vid sidan för lätt»):
+  - Ny pekstyrning **SPAK** är standard: dra dit bilen ska köra på skärmen, bilen svänger själv dit. Den gamla DRA styrde
+    relativt bilen, vilket blir spegelvänt när bilen kör nedåt på den fasta iso-kameran.
+  - Dra bakåt = bilen bromsar, backar och vänder fronten mot spaken (trepunktsvändning, ~1,8 s för en U-sväng).
+  - Fast mot räcke/klippa med gasen nere i 0,6 s: bilen backar loss själv i 0,9 s (SPAK och DRA). DRA har fått knappen BACKA.
+  - Spelaren sätts tillbaka på banan efter 6 s utan framsteg även på vägen (förut aldrig, bara utanför banan).
+  - Den som själv valt DRA/KNAPPAR/AUTOGAS behåller sitt val. Prov: `node tools/spaktest.mjs` (5/5 sv + en).
+  - Släpps med OTA 0.10.1 när 1.2 är godkänd (version.json ligger kvar på 0.9.6 tills dess, 1.1 saknar GC-pluginen).

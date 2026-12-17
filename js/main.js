@@ -7,7 +7,7 @@ import { renderCar, palette, CAR_COLORS, lookKey } from './carsprites.js?v=7';
 import { drawText, GRAD, panel, tw } from './text.js?v=7';
 import { Menu, CUPS, PRIZES, POINTS } from './ui.js?v=7';
 import { Grid, SAFE, card, btn, icon, badge, bar, pill, rrect, iconSize } from './gui.js?v=7';
-import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches, driveTouch, DRAG_R } from './input.js?v=7';
+import { input, pollActions, driveInput, touchButtons, setPointerMap, heldTouches, driveTouch, DRAG_R, STICK_R } from './input.js?v=7';
 import { initAudio, sfx, startMusic, stopMusic, makeEngines, stopEngines, engineSet, setMusic, setSfx, audio } from './audio.js?v=9';
 import { save, persist, resetSave, hadSave } from './save.js?v=7';
 import { CARS, CAR_ORDER, UPGRADES, UPG_ORDER, FRONT, REAR, DRIVERS, ACCESSORIES, ACC_ORDER, PATTERNS, PATTERN_ORDER, FRONT_ORDER, REAR_ORDER, carStats, MARS_PATTERNS, MARS_BONUS } from './cars.js?v=7';
@@ -109,10 +109,11 @@ window.G = G;
 function layoutTouch() {
   touchButtons.length = 0;
   if (!input.touch) return;
-  if (G.state === 'race' && input.touchMode === 'dra') {
-    // dra-styrning: hela skärmen är gas och ratt – bara vapen/nitro (DRS/depå/däck i F1) som knappar
+  if (G.state === 'race' && input.touchMode !== 'knappar') {
+    // peka/dra: hela skärmen är gas och ratt – bara vapen/nitro (DRS/depå/däck i F1) som knappar
     if (G.race && G.race.f1) touchButtons.push({ id: 'fire', x: VW - 34, y: VH - 36, r: 20, label: 'DRS' }, { id: 'box', x: VW - 34, y: VH - 86, r: 15, label: 'BOX' }, { id: 'tyre', x: VW - 82, y: VH - 30, r: 15, label: 'DÄCK' });
     else touchButtons.push({ id: 'fire', x: VW - 34, y: VH - 36, r: 20, label: 'SKJUT' }, { id: 'rear', x: VW - 34, y: VH - 86, r: 15, label: 'BAK' }, { id: 'nitro', x: VW - 82, y: VH - 30, r: 15, label: 'NOS' });
+    if (input.touchMode === 'dra') touchButtons.push({ id: 'back', x: VW - 82, y: VH - 74, r: 13, label: 'BACKA' });
     touchButtons.push({ id: 'pause', x: VW - 16, y: 80, r: 10, label: 'II' });
   } else if (G.state === 'race') {
     touchButtons.push({ id: 'left', x: 30, y: VH - 34, r: 22, label: '<' }, { id: 'right', x: 82, y: VH - 34, r: 22, label: '>' });
@@ -128,7 +129,7 @@ const COACH = { left: 'STYR' }, RING = new Set(['left', 'right', 'fire', 'nitro'
 function drawCoach(t, rt) {
   const a = rt > 8 ? 9 - rt : Math.min(1, rt * 2);
   ctx.globalAlpha = Math.max(0, a);
-  const head = input.touch ? (input.touchMode === 'dra' ? 'HÅLL = GAS · DRA = STYR · SLÄPP = BROMS' : input.autoGas ? 'BILEN GASAR SJÄLV – DU STYR' : 'HÅLL GAS FÖR ATT KÖRA') : 'PILAR = KÖR · MELLANSLAG = SKJUT · SHIFT = NITRO · Z = BAKVAPEN';
+  const head = input.touch ? (input.touchMode === 'peka' ? 'DRA DIT DU VILL KÖRA · DRA BAKÅT = BACKA' : input.touchMode === 'dra' ? 'HÅLL = GAS · DRA = STYR · SLÄPP = BROMS' : input.autoGas ? 'BILEN GASAR SJÄLV – DU STYR' : 'HÅLL GAS FÖR ATT KÖRA') : 'PILAR = KÖR · MELLANSLAG = SKJUT · SHIFT = NITRO · Z = BAKVAPEN';
   const sub = 'KÖR ÖVER PAKETEN: AMMO, NITRO, PENGAR OCH REPARATION';
   const w = Math.max(tw(head, { big: true }), tw(sub)) + 20;
   card(ctx, Math.round(VW / 2 - w / 2), 30, w, 28, { fill: 'rgba(14,10,30,0.88)', border: '#f2c21c' });
@@ -153,8 +154,21 @@ function drawTouch() {
   if (!input.touch || G.state !== 'race') return;
   const held = new Set([...heldTouches().values()].map((t) => t.b));
   // dra-styrning: en svag ratt-skena under fingret (ankare, fullt utslag åt båda håll, fingrets läge)
-  const d = input.touchMode === 'dra' && driveTouch();
-  if (d && d.ax != null) {
+  const d = input.touchMode !== 'knappar' && driveTouch();
+  if (d && d.ax != null && input.touchMode === 'peka') {
+    // spaken: en ring runt ankaret och en knopp där fingret är
+    const ax = Math.round(d.ax), ay = Math.round(d.ay), R0 = STICK_R;
+    ctx.fillStyle = 'rgba(20,16,40,0.35)';
+    for (let y = -R0; y <= R0; y++) { const w = Math.round(Math.sqrt(R0 * R0 - y * y)); ctx.fillRect(ax - w, ay + y, w * 2, 1); }
+    ctx.fillStyle = 'rgba(255,242,160,0.75)';
+    for (let k = 0; k < 56; k++) { const a = k / 56 * 6.283; ctx.fillRect(Math.round(ax + Math.cos(a) * R0), Math.round(ay + Math.sin(a) * R0), 1, 1); }
+    const fx = Math.round(d.x), fy = Math.round(d.y), kr = 6;
+    ctx.fillStyle = d.rev ? '#ff9a6a' : '#fff2a0';
+    for (let y = -kr; y <= kr; y++) { const w = Math.round(Math.sqrt(kr * kr - y * y)); ctx.fillRect(fx - w, fy + y, w * 2, 1); }
+    ctx.fillStyle = d.rev ? '#d8282c' : '#f2c21c';
+    for (let y = -kr + 2; y <= kr - 2; y++) { const w = Math.round(Math.sqrt((kr - 2) ** 2 - y * y)); ctx.fillRect(fx - w, fy + y, w * 2, 1); }
+    if (d.rev) drawText(ctx, 'BACKA', ax, ay - R0 - 11, { color: 0xffffff, align: 'c' });
+  } else if (d && d.ax != null) {
     const ax = Math.round(d.ax), y = Math.round(d.y0) - 2;
     ctx.fillStyle = 'rgba(20,16,40,0.45)'; ctx.fillRect(ax - DRAG_R - 2, y - 2, DRAG_R * 2 + 5, 5);
     ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(ax - DRAG_R, y, DRAG_R * 2 + 1, 1); ctx.fillRect(ax, y - 2, 1, 5);
@@ -637,11 +651,11 @@ function settingsMenu() {
   ], { w: 230, back: backToMain });
 }
 // pekstyrning: DRA (håll = gas, dra = styr, släpp = broms), KNAPPAR, AUTOGAS (knappar, bilen gasar själv)
-const TOUCH_KEYS = ['dra', 'knappar', 'auto'], TOUCH_NAMES = { dra: 'DRA', knappar: 'KNAPPAR', auto: 'AUTOGAS' };
-const TOUCH_INFO = { dra: 'HÅLL FINGRET = GAS · DRA I SIDLED = STYR · SLÄPP = BROMS', knappar: 'STYRKNAPPAR, GAS OCH BROMS', auto: 'STYRKNAPPAR – BILEN GASAR SJÄLV' };
-const touchKey = () => (input.touchMode === 'dra' ? 'dra' : input.autoGas ? 'auto' : 'knappar');
-function setTouch(k) { input.touchMode = k === 'dra' ? 'dra' : 'knappar'; input.autoGas = k === 'auto'; save.settings.touch = k; persist(); }
-function cycTouch(d) { setTouch(TOUCH_KEYS[(TOUCH_KEYS.indexOf(touchKey()) + d + 3) % 3]); }
+const TOUCH_KEYS = ['peka', 'dra', 'knappar', 'auto'], TOUCH_NAMES = { peka: 'SPAK', dra: 'DRA', knappar: 'KNAPPAR', auto: 'AUTOGAS' };
+const TOUCH_INFO = { peka: 'DRA DIT DU VILL KÖRA · DRA BAKÅT = BACKA', dra: 'HÅLL FINGRET = GAS · DRA I SIDLED = STYR · SLÄPP = BROMS', knappar: 'STYRKNAPPAR, GAS OCH BROMS', auto: 'STYRKNAPPAR – BILEN GASAR SJÄLV' };
+const touchKey = () => (input.touchMode === 'peka' ? 'peka' : input.touchMode === 'dra' ? 'dra' : input.autoGas ? 'auto' : 'knappar');
+function setTouch(k) { input.touchMode = k === 'peka' || k === 'dra' ? k : 'knappar'; input.autoGas = k === 'auto'; save.settings.touch = k; persist(); }
+function cycTouch(d) { const n = TOUCH_KEYS.length; setTouch(TOUCH_KEYS[(TOUCH_KEYS.indexOf(touchKey()) + d + n) % n]); }
 function toggleMusic() { setMusic(!audio.music); save.settings.music = audio.music; persist(); }
 
 // ---------- garaget ----------
@@ -2138,7 +2152,7 @@ function drawTitle(t) {
   drawText(ctx, 'KURVKUNGEN', VW / 2, y + wob, { big: true, scale: 5, grad: GRAD.fire, align: 'c' });
   drawText(ctx, 'ISOMETRISK PIXELRACING MED VAPEN', VW / 2, y + 44, { color: 0xfff2c0, align: 'c' });
   if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT STARTA' : 'TRYCK ENTER', VW / 2, VH * 0.62, { big: true, grad: GRAD.white, align: 'c' });
-  const help = input.touch ? (input.touchMode === 'dra' ? 'HÅLL FINGRET = GAS · DRA I SIDLED = STYR · SLÄPP = BROMS' : 'STYR MED KNAPPARNA · BILEN GASAR SJÄLV (AUTOGAS)') : 'PILAR = KÖR · MELLANSLAG = SKJUT · Z = BAKVAPEN · SHIFT = NITRO · T = TUTA · R = TILLBAKA';
+  const help = input.touch ? (input.touchMode === 'peka' ? 'DRA DIT DU VILL KÖRA · DRA BAKÅT = BACKA' : input.touchMode === 'dra' ? 'HÅLL FINGRET = GAS · DRA I SIDLED = STYR · SLÄPP = BROMS' : 'STYR MED KNAPPARNA · BILEN GASAR SJÄLV (AUTOGAS)') : 'PILAR = KÖR · MELLANSLAG = SKJUT · Z = BAKVAPEN · SHIFT = NITRO · T = TUTA · R = TILLBAKA';
   drawText(ctx, help, VW / 2, VH - 26, { color: 0xd8d4e8, align: 'c' });
   drawText(ctx, 'V' + VERSION, VW - 4, VH - 10, { color: 0x9a94b0, align: 'r' });
 }
@@ -2185,7 +2199,7 @@ function frameBody(now) {
   } else if (R) {
     const racing = G.state === 'race' || (G.state === 'pause' && NET.role && R.mode !== 'attract');
     const steps = racing || R.mode === 'attract' ? (Q.has('fast') ? FAST : 1) : 0;
-    if (G.state === 'race' && R.player && !R.player.ai) driveInput(R.player.inp, R.player);
+    if (G.state === 'race' && R.player && !R.player.ai) driveInput(R.player.inp, R.player, R.phase === 'race');
     if (R.mirror && NET.mirror) {
       NET.mirror.update(dt); NET.mirror.tickProps(dt);
       NET.sendT -= dt;
@@ -2288,7 +2302,8 @@ function stopEnginesQuiet() { engineSet(0, 0, 0, 0, false, 0); engineSet(1, 0, 0
 // inställningar
 if (save.settings.music === false) setMusic(false);
 if (save.settings.sfx === false) setSfx(false);
-input.touchMode = (save.settings.touch || 'dra') === 'dra' ? 'dra' : 'knappar'; input.autoGas = save.settings.touch === 'auto';
+// spaken är nytt standardval (2026-12-17); den som själv valt DRA eller KNAPPAR behåller sitt val
+{ const k = save.settings.touch || 'peka'; input.touchMode = k === 'peka' || k === 'dra' ? k : 'knappar'; input.autoGas = k === 'auto'; }
 if ('ontouchstart' in window && navigator.maxTouchPoints > 0) { input.touch = true; input.lastDevice = 'touch'; }
 
 // ---------- resultat-tillstånd i ritningen ----------

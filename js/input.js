@@ -5,11 +5,15 @@ const MAP_ACT = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   Enter: 'ok', Space: 'ok', NumpadEnter: 'ok', Escape: 'back', Backspace: 'back', KeyP: 'pause', KeyM: 'music', KeyR: 'reset', KeyT: 'horn', KeyH: 'horn', KeyB: 'box', Digit1: 'tyre1', Digit2: 'tyre2', Digit3: 'tyre3', Numpad1: 'tyre1', Numpad2: 'tyre2', Numpad3: 'tyre3',
 };
-// pek: 'dra' = håll fingret var som helst för gas, dra i sidled för att styra, släpp för att bromsa;
+// pek: 'peka' = håll fingret var som helst och dra åt det håll bilen ska köra (på skärmen) – bilen svänger dit själv,
+//        drar man bakåt backar bilen och vänder (Carl 2026-12-17: «styrningen är för svår … man måste kunna backa»);
+// 'dra' = håll fingret för gas, dra i sidled för att styra, släpp för att bromsa;
 // 'knappar' = styrknappar + gas/broms (autoGas = bilen gasar själv)
-export const input = { touch: false, touchMode: 'dra', autoGas: false, pointer: null, press: null, lastDevice: 'kb' };
+export const input = { touch: false, touchMode: 'peka', autoGas: false, pointer: null, press: null, lastDevice: 'kb' };
 // dra-styrningen: hur långt (spelpixlar) fingret dras för fullt rattutslag
 export const DRAG_R = 22;
+// peka-styrningen: spakens radie och dödzon (spelpixlar)
+export const STICK_R = 20, STICK_DEAD = 5;
 
 addEventListener('keydown', (e) => {
   if (e.repeat) { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); return; }
@@ -47,7 +51,7 @@ function onTouch(e) {
     } else if (e.type === 'touchmove') {
       const o = touches.get(t.identifier);
       if (o) {
-        o.x = x; o.y = y; const b = hitButton(x, y); if (b && !TAP.has(b) && !TAP.has(o.b) && (o.b || input.touchMode !== 'dra')) o.b = b; // dra-fingret glider inte in i knapparna
+        o.x = x; o.y = y; const b = hitButton(x, y); if (b && !TAP.has(b) && !TAP.has(o.b) && (o.b || input.touchMode === 'knappar')) o.b = b; // styrfingret glider inte in i knapparna
         if (!o.b) {
           if (!o.drag && Math.hypot(x - o.x0, y - o.y0) > 5) { o.drag = true; input.press = null; }
           if (o.drag && y !== o.ly) { actions.push({ drag: y - o.ly }); o.ly = y; }
@@ -102,7 +106,10 @@ let padState = null, padT = -1;
 function pollPadOnce() { const t = performance.now(); if (t - padT > 8) { padState = pollPad(); padT = t; } }
 
 // Körkommandon för spelarens bil
-export function driveInput(inp, car = null) {
+const clamp1 = (v) => Math.max(-1, Math.min(1, v));
+const wrapA = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+const unstick = { t: 0, stuck: 0, back: 0, dir: 1 };
+export function driveInput(inp, car = null, running = true) {
   pollPadOnce();
   const k = (c) => keys.has(c);
   let steer = (k('ArrowLeft') || k('KeyA') ? -1 : 0) + (k('ArrowRight') || k('KeyD') ? 1 : 0);
@@ -113,26 +120,46 @@ export function driveInput(inp, car = null) {
     gas = Math.max(gas, padState.gas); brake = Math.max(brake, padState.brake);
     fire ||= padState.fire; rear ||= padState.rear; nitro ||= padState.nitro;
   }
-  if (input.touch && input.touchMode === 'dra') {
+  if (input.touch && (input.touchMode === 'dra' || input.touchMode === 'peka')) {
     // första fingret som inte är på en knapp styr; ankaret följer med när man drar förbi fullt utslag
-    let any = false, drive = null;
+    let any = false, drive = null, back = false;
     for (const t of touches.values()) {
       if (t.b === 'pause' || t.b === 'box' || t.b === 'tyre') continue;
       any = true;
-      if (t.b === 'fire') fire = true; else if (t.b === 'rear') rear = true; else if (t.b === 'nitro') nitro = true;
+      if (t.b === 'fire') fire = true; else if (t.b === 'rear') rear = true; else if (t.b === 'nitro') nitro = true; else if (t.b === 'back') back = true;
       else if (!t.b && !drive) drive = t;
     }
-    if (drive) {
+    if (input.touchMode === 'peka') {
+      // spaken: riktningen på skärmen = riktningen bilen ska köra åt; bilen svänger själv dit
+      if (drive) {
+        if (drive.ax == null) { drive.ax = drive.x0; drive.ay = drive.y0; }
+        let dx = drive.x - drive.ax, dy = drive.y - drive.ay, l = Math.hypot(dx, dy);
+        if (l > STICK_R) { drive.ax = drive.x - dx / l * STICK_R; drive.ay = drive.y - dy / l * STICK_R; dx = dx / l * STICK_R; dy = dy / l * STICK_R; l = STICK_R; }
+        gas = 1;
+        if (l > STICK_DEAD && car) {
+          // skärm → värld (iso 2:1): sx = x − y, sy = (x + y)/2
+          const want = Math.atan2(dy - dx / 2, dy + dx / 2);
+          const diff = wrapA(want - car.ang);
+          const ad = Math.abs(diff);
+          // spaken pekar bakåt: backa och vrid fronten mot spaken (trepunktsvändning); i fart framåt bromsar bilen först
+          if (!drive.rev && ad > 2.0) drive.rev = true; else if (drive.rev && ad < 1.3) drive.rev = false;
+          if (drive.rev && car.vf > 25) { gas = 0; brake = 1; steer = steer || clamp1(diff * 2); }
+          else if (drive.rev) { gas = 0; brake = 1; steer = steer || -Math.sign(diff); }
+          else steer = steer || clamp1(diff * 2.2);
+        }
+      }
+    } else if (drive) {
       if (drive.ax == null) drive.ax = drive.x0;
       let dx = drive.x - drive.ax;
       if (Math.abs(dx) > DRAG_R) { drive.ax = drive.x - Math.sign(dx) * DRAG_R; dx = Math.sign(dx) * DRAG_R; }
       const v = dx / DRAG_R;
       steer = steer || (Math.abs(v) < 0.1 ? 0 : v);
     }
-    if (any) gas = 1;
+    if (back) { gas = 0; brake = 1; }
+    else if (input.touchMode === 'dra' && any) gas = 1;
     // släppt = broms, men bara i fart framåt (bromsen backar annars bilen i stillastående)
-    else if (!car || car.vf > 12) brake = Math.max(brake, 0.75);
-  } else if (input.touch) {
+    else if (!any && (!car || car.vf > 12)) brake = Math.max(brake, 0.75);
+    } else if (input.touch) {
     let tl = false, tr = false, tb = false;
     for (const t of touches.values()) {
       if (t.b === 'left') tl = true; else if (t.b === 'right') tr = true; else if (t.b === 'brake') tb = true;
@@ -142,6 +169,14 @@ export function driveInput(inp, car = null) {
     if (tb) brake = 1;
     if (input.autoGas && !tb) gas = 1;
   }
+  // fast mot ett räcke eller en klippa med gasen i botten: bilen backar själv en stund och vrider loss (pek-lägena saknar
+  // annars ett sätt att backa när fingret pekar framåt)
+  const now = performance.now(), fdt = Math.min(0.1, (now - unstick.t) / 1000); unstick.t = now;
+  if (input.touch && input.touchMode !== 'knappar' && car && running && !car.air && car.wreckT <= 0) {
+    if (unstick.back > 0) { unstick.back -= fdt; gas = 0; brake = 1; steer = unstick.dir; }
+    else if (gas > 0 && !brake && Math.abs(car.vf) < 8) { unstick.stuck += fdt; if (unstick.stuck > 0.6) { unstick.back = 0.9; unstick.stuck = 0; unstick.dir = -(Math.sign(steer || car.steer) || 1); } }
+    else unstick.stuck = 0;
+  } else { unstick.stuck = 0; unstick.back = 0; }
   inp.steer = Math.max(-1, Math.min(1, steer)); inp.gas = gas; inp.brake = brake;
   inp.fire = fire; inp.rear = rear; inp.nitro = nitro;
 }

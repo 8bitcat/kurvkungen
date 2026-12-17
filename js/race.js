@@ -124,7 +124,9 @@ export class Race {
     if (c.progMark === undefined) c.progMark = c.progress;
     const off = c.dist > c.hw + 8;
     const hum = (c.isPlayer || c.human) && !c.ai;
-    const limit = off ? (hum ? 3.5 : 2.5) : (hum ? 1e9 : 5);
+    // en spelare som står fast mot räcket eller en klippa på banan sätts också tillbaka (förut aldrig, Carl 2026-12-17:
+    // «man fastnar vid sidan för lätt»)
+    const limit = off ? (hum ? 3.5 : 2.5) : (hum ? 6 : 5);
     if (c.progT > limit) {
       if (c.progress - c.progMark < 50) { this.respawn(c); if (c.isPlayer) this.events('rescue', c); }
       c.progT = 0; c.progMark = c.progress;
