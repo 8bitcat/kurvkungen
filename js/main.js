@@ -82,18 +82,21 @@ window.G = G;
 function layoutTouch() {
   touchButtons.length = 0;
   if (!input.touch) return;
+  // knapparna hålls innanför den säkra zonen (Dynamic Island, rundade hörn, hemlinjen)
+  const RX = VW - SAFE.r, BY = VH - SAFE.b, LX = SAFE.l;
+  const PAUS = { id: 'pause', x: RX - 16, y: 108, r: 14, label: 'PAUSA' };
   if (G.state === 'race' && input.touchMode === 'dra') {
     // dra-styrning: hela skärmen är gas och ratt – bara vapen/nitro (DRS/depå/däck i F1) som knappar
-    if (G.race && G.race.f1) touchButtons.push({ id: 'fire', x: VW - 34, y: VH - 36, r: 20, label: 'DRS' }, { id: 'box', x: VW - 34, y: VH - 86, r: 15, label: 'BOX' }, { id: 'tyre', x: VW - 82, y: VH - 30, r: 15, label: 'DÄCK' });
-    else touchButtons.push({ id: 'fire', x: VW - 34, y: VH - 36, r: 20, label: 'SKJUT' }, { id: 'rear', x: VW - 34, y: VH - 86, r: 15, label: 'BAK' }, { id: 'nitro', x: VW - 82, y: VH - 30, r: 15, label: 'NOS' });
-    touchButtons.push({ id: 'pause', x: VW - 16, y: 80, r: 10, label: 'II' });
+    if (G.race && G.race.f1) touchButtons.push({ id: 'fire', x: RX - 34, y: BY - 36, r: 20, label: 'DRS' }, { id: 'box', x: RX - 34, y: BY - 86, r: 15, label: 'BOX' }, { id: 'tyre', x: RX - 82, y: BY - 30, r: 15, label: 'DÄCK' });
+    else touchButtons.push({ id: 'fire', x: RX - 34, y: BY - 36, r: 20, label: 'SKJUT' }, { id: 'rear', x: RX - 34, y: BY - 86, r: 15, label: 'BAK' }, { id: 'nitro', x: RX - 82, y: BY - 30, r: 15, label: 'NOS' });
+    touchButtons.push(PAUS);
   } else if (G.state === 'race') {
-    touchButtons.push({ id: 'left', x: 30, y: VH - 34, r: 22, label: '<' }, { id: 'right', x: 82, y: VH - 34, r: 22, label: '>' });
-    touchButtons.push({ id: 'brake', x: VW - 32, y: VH - 32, r: 20, label: 'BROMS' });
-    if (!input.autoGas) touchButtons.push({ id: 'gas', x: VW - 80, y: VH - 32, r: 20, label: 'GAS' });
-    if (G.race && G.race.f1) touchButtons.push({ id: 'fire', x: VW - 30, y: VH - 82, r: 17, label: 'DRS' }, { id: 'box', x: VW - 72, y: VH - 78, r: 14, label: 'BOX' }, { id: 'tyre', x: VW - (input.autoGas ? 76 : 122), y: VH - 30, r: 14, label: 'DÄCK' });
-    else touchButtons.push({ id: 'fire', x: VW - 30, y: VH - 82, r: 17, label: 'SKJUT' }, { id: 'rear', x: VW - 72, y: VH - 78, r: 14, label: 'BAK' }, { id: 'nitro', x: VW - (input.autoGas ? 76 : 122), y: VH - 30, r: 14, label: 'NOS' });
-    touchButtons.push({ id: 'pause', x: VW - 16, y: 80, r: 10, label: 'II' });
+    touchButtons.push({ id: 'left', x: LX + 30, y: BY - 34, r: 22, label: '<' }, { id: 'right', x: LX + 82, y: BY - 34, r: 22, label: '>' });
+    touchButtons.push({ id: 'brake', x: RX - 32, y: BY - 32, r: 20, label: 'BROMS' });
+    if (!input.autoGas) touchButtons.push({ id: 'gas', x: RX - 80, y: BY - 32, r: 20, label: 'GAS' });
+    if (G.race && G.race.f1) touchButtons.push({ id: 'fire', x: RX - 30, y: BY - 82, r: 17, label: 'DRS' }, { id: 'box', x: RX - 72, y: BY - 78, r: 14, label: 'BOX' }, { id: 'tyre', x: RX - (input.autoGas ? 76 : 122), y: BY - 30, r: 14, label: 'DÄCK' });
+    else touchButtons.push({ id: 'fire', x: RX - 30, y: BY - 82, r: 17, label: 'SKJUT' }, { id: 'rear', x: RX - 72, y: BY - 78, r: 14, label: 'BAK' }, { id: 'nitro', x: RX - (input.autoGas ? 76 : 122), y: BY - 30, r: 14, label: 'NOS' });
+    touchButtons.push(PAUS);
   }
 }
 // introduktion i de första loppen: pulserande ringar och etiketter vid knapparna
@@ -2095,7 +2098,11 @@ function frameBody(now) {
     G.world.request(G.cam.x - G.cam.y, (G.cam.x + G.cam.y) / 2 - G.cam.z);
     drawRace(ctx, R, G.cam, VW, VH, t);
     G.hud.update(dt);
-    if (G.state === 'race' || G.state === 'pause') G.hud.draw(ctx, VW, VH, t, R.player);
+    if (G.state === 'race' || G.state === 'pause') {
+      // HUD:en innanför den säkra zonen, så att placering, skada och fart inte hamnar i hörnen eller under ön
+      ctx.save(); ctx.translate(SAFE.l, 0);
+      try { G.hud.draw(ctx, VW - SAFE.l - SAFE.r, VH - SAFE.b, t, R.player); } finally { ctx.restore(); }
+    }
     // motorljud
     if (racing && R.player && audio.ready) {
       const P = R.player;

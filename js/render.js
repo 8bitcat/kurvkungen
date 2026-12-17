@@ -146,7 +146,9 @@ export function drawRace(ctx, R, cam, vw, vh, t) {
 }
 
 // Grand Prix: när spelaren ska boxa blinkar vägen in i depån och stallets ruta
-function drawPitGuide(ctx, R, c, P, t) {
+// tiden heter tt: «t» är översättningen (t('DEPÅ')), och med samma namn kastade skylten ett fel varannan
+// tredjedels sekund, så att bilden stod still på väg in i depån (0.7.0–0.10.0)
+function drawPitGuide(ctx, R, c, P, tt) {
   if (!(c.boxing || c.pitPhase === 'in')) return;
   const T = R.T, PT = T.pit, side = PT.side;
   const at = (s, lat) => { const i = idxAt(T, s); return P(T.X[i] + T.NX[i] * lat, T.Y[i] + T.NY[i] * lat, T.Z[i]); };
@@ -155,7 +157,7 @@ function drawPitGuide(ctx, R, c, P, t) {
   // vandrande pilar från banan in i depåfilen + en blinkande skylt ovanför infarten
   if (!c.pitPhase) {
     for (let k = 0, s = PT.s0 - 230; s < PT.s0 + PT.ramp + 40; s += 34, k++) {
-      if (((t * 7 - k) % 5 + 5) % 5 > 2.6) continue;
+      if (((tt * 7 - k) % 5 + 5) % 5 > 2.6) continue;
       const lat = latAt(s), back = s - 9, tip = s + 9;
       // V-formad pil (chevron) med mörk kant
       const v = (w, ds) => [at(back + ds, lat - w), at(s + ds, lat - w), at(tip + ds, lat), at(s + ds, lat + w), at(back + ds, lat + w), at(back + 8 + ds, lat)];
@@ -163,7 +165,7 @@ function drawPitGuide(ctx, R, c, P, t) {
       poly(v(9, 0), 'rgba(255,214,40,0.98)');
     }
     const [sx, sy] = at(PT.s0 + 30, side * (T.HW[0] + 6));
-    if (((t * 3) | 0) % 2 === 0) {
+    if (((tt * 3) | 0) % 2 === 0) {
       ctx.fillStyle = '#1a1426'; ctx.fillRect(sx - 18, sy - 44, 36, 15);
       ctx.fillStyle = '#ffd628'; ctx.fillRect(sx - 17, sy - 43, 34, 13);
       ctx.fillStyle = '#1a1426'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText(t('DEPÅ'), sx, sy - 33); ctx.textAlign = 'left';
@@ -171,7 +173,7 @@ function drawPitGuide(ctx, R, c, P, t) {
     }
   }
   // stallets ruta i depån
-  if (((t * 3) | 0) % 2 === 0 || c.pitPhase === 'in') {
+  if (((tt * 3) | 0) % 2 === 0 || c.pitPhase === 'in') {
     const box = PT.boxS[Math.max(0, c.teamIdx)], po = pitOff(T, box);
     if (po !== null) {
       const l0 = po + side * 0.5, l1 = po + side * 14.5;
