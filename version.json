@@ -1,6 +1,6 @@
 {
-  "version": "0.10.2",
-  "title": "Startpaketet som erbjudande, Dubbla pengar på resultatet och påminnelser",
-  "zip": "app-paket/kurvkungen-0.10.2.zip",
-  "sha256": "4e4a6bc79fb5467fde08389a9daaa11222b443eb59f39a4b61f64dd84797bacb"
+  "version": "0.10.3",
+  "title": "Lättare första GP, ett vapen i taget och tydligare lopp",
+  "zip": "app-paket/kurvkungen-0.10.3.zip",
+  "sha256": "af47975ec1e9730bd6d0bde37ba322b0af0a825949d32c80b4ec03fb9dd90776"
 }
