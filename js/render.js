@@ -166,6 +166,18 @@ export function drawRace(ctx, R, cam, vw, vh, t) {
     ctx.fillStyle = '#fff2a0'; ctx.fillRect(sx - 7, by - 8, 15, 1);
     drawText(ctx, 'DU', sx, by - 6, { color: 0x1a1426, align: 'c', outline: null, shadow: false });
   }
+  // m10: pil från bilen mot vägen när den varit utanför banan en stund
+  if (Pl && R.vagPil && R.T) {
+    const T = R.T, i = Pl.si | 0, [sx, sy] = P(Pl.x, Pl.y, Pl.z), [rx, ry] = P(T.X[i], T.Y[i], T.Z[i]);
+    let dx = rx - sx, dy = ry - sy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const px = -dy, py = dx, on = ((t * 4) | 0) % 2, ox = sx + dx * 14, oy = sy - 6 + dy * 14;
+    const dot = (x, y, c, w) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) - (w >> 1), Math.round(y) - (w >> 1), w, w); };
+    for (const [c, w] of [['#1a1426', 5], [on ? '#fff2a0' : '#f2c21c', 3]]) {
+      for (let k = 0; k <= 12; k++) dot(ox + dx * k, oy + dy * k, c, w);
+      for (let k = 0; k <= 6; k++) { dot(ox + dx * (16 - k), oy + dy * (16 - k), c, w); dot(ox + dx * (16 - k) + px * k, oy + dy * (16 - k) + py * k, c, w); dot(ox + dx * (16 - k) - px * k, oy + dy * (16 - k) - py * k, c, w); }
+    }
+    drawText(ctx, 'VÄGEN', Math.round(ox + dx * 24), Math.round(oy + dy * 24) - 3, { color: 0xfff2a0, align: 'c' });
+  }
   return { x0, y0 };
 }
 

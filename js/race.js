@@ -449,8 +449,9 @@ export class Race {
     if (c.wreckT > 0) { if (Math.random() < 0.5) this.fx.smoke(c.x, c.y, c.z + 6, 1, true, 6); if (Math.random() < 0.3) this.fx.add('fire', c.x + (Math.random() - 0.5) * 8, c.y + (Math.random() - 0.5) * 8, c.z + 6, 0, 0, 20, 0.4, 2, -10, 1); }
     else if (c.dmg > 55 && Math.random() < (c.dmg - 50) / 140) this.fx.smoke(c.x + fx * 7, c.y + fy * 7, c.z + 7, 1, c.dmg > 78);
     // punka: gnistor och gummirök från fälgen
-    if (c.punct && c.speed > 40 && !c.air) {
-      const ox = c.len / 2 - 5, oy = c.punct * (c.wid / 2 - 1), wx = c.x + fx * ox - fy * oy, wy = c.y + fy * ox + fx * oy;
+    // a6: även spikmattans punka (punkT) gnistrar så länge den varar
+    if ((c.punct || c.punkT > 0) && c.speed > 40 && !c.air) {
+      const ox = c.len / 2 - 5, oy = (c.punct || 1) * (c.wid / 2 - 1), wx = c.x + fx * ox - fy * oy, wy = c.y + fy * ox + fx * oy;
       if (Math.random() < 0.7) this.fx.sparks(wx, wy, c.z + 1, 1, 70);
       if (Math.random() < 0.25) this.fx.smoke(wx, wy, c.z + 2, 1, true, 2);
     }
@@ -620,7 +621,7 @@ export class Race {
         if ((c.x - p.x) ** 2 + (c.y - p.y) ** 2 > (c.cr + 7) ** 2 || Math.abs(c.z - p.z) > 12) continue;
         p.respawn = 9;
         if (p.kind === 'pengar') c.money += 50 + ((Math.random() * 4) | 0) * 25;
-        else if (p.kind === 'reparera') c.dmg = Math.max(0, c.dmg - 35);
+        else if (p.kind === 'reparera') { c.dmg = Math.max(0, c.dmg - 35); c.punkT = 0; }   // m16: reparationen lagar också punkan
         else if (p.kind === 'ammo') { c.ammoF = Math.min(c.maxF, c.ammoF + Math.ceil(c.maxF * 0.5)); c.ammoR = Math.min(c.maxR, c.ammoR + Math.ceil(c.maxR * 0.5)); }
         else if (p.kind === 'nitro') c.nitro = Math.min(c.st.nitro + 2, c.nitro + 1);
         this.events('pick', c, p.kind, null, this.picks.indexOf(p));

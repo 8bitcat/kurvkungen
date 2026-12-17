@@ -10,10 +10,13 @@ import { trackName } from './tracks.js?v=7';
 
 // ---------- Grand Prix-stegen ----------
 // samma form som de gamla cuperna (ui.js CUPS) så att mästerskapskoden i main.js kan köra dem
+// Carl 17 dec: «för svårt att svänga … kan vi vända på första banan». Sjöviken framlänges startar med bilen på väg
+// nedåt mot kameran (hela första sjättedelen), där styrningen känns spegelvänd. Baklänges kör man uppåt, bort från kameran.
+// Samma för Höstgården och Palmön. Första GP:t kör därför alla tre baklänges, och framlänges-varianterna flyttade till GP 2 och 3.
 export const GPS = [
-  { id: 'gp1', name: 'SJÖVIKENS GP', tracks: ['sjoviken', 'hostgarden', 'palmon'], car: 'traktorn', prize: 1, skill: [0.15, 0.45], laps: 3, cars: 5, models: ['bubblan', 'pirat', 'komet', 'traktorn', 'pirat'], upg: 0 },
-  { id: 'gp2', name: 'HÖSTGÅRDENS GP', tracks: ['hostgarden_r', 'kanjonen', 'sjoviken_r'], car: 'komet', prize: 1.25, skill: [0.22, 0.52], laps: 3, cars: 5, models: ['pirat', 'traktorn', 'komet', 'bubblan', 'buffel'], upg: 0 },
-  { id: 'gp3', name: 'KANJONENS GP', tracks: ['kanjonen_r', 'fjallet', 'palmon_r'], car: 'buffel', prize: 1.5, skill: [0.3, 0.6], laps: 3, cars: 6, models: ['komet', 'buffel', 'pirat', 'traktorn', 'komet'], upg: 1 },
+  { id: 'gp1', name: 'SJÖVIKENS GP', tracks: ['sjoviken_r', 'hostgarden_r', 'palmon_r'], car: 'traktorn', prize: 1, skill: [0.15, 0.45], laps: 3, cars: 5, models: ['bubblan', 'pirat', 'komet', 'traktorn', 'pirat'], upg: 0 },
+  { id: 'gp2', name: 'HÖSTGÅRDENS GP', tracks: ['hostgarden', 'kanjonen', 'sjoviken'], car: 'komet', prize: 1.25, skill: [0.22, 0.52], laps: 3, cars: 5, models: ['pirat', 'traktorn', 'komet', 'bubblan', 'buffel'], upg: 0 },
+  { id: 'gp3', name: 'KANJONENS GP', tracks: ['kanjonen_r', 'fjallet', 'palmon'], car: 'buffel', prize: 1.5, skill: [0.3, 0.6], laps: 3, cars: 6, models: ['komet', 'buffel', 'pirat', 'traktorn', 'komet'], upg: 1 },
   { id: 'gp4', name: 'HAMNSTADENS GP', tracks: ['hamnstaden', 'hamnstaden_r', 'sjoviken_n'], car: 'polisen', prize: 1.8, skill: [0.36, 0.66], laps: 3, cars: 6, models: ['komet', 'buffel', 'polisen', 'muskel', 'skolbussen'], upg: 1 },
   { id: 'gp5', name: 'PALMÖNS GP', tracks: ['palmon', 'hostgarden_n', 'kanjonen_n'], car: 'skolbussen', prize: 2.1, skill: [0.42, 0.72], laps: 3, cars: 6, models: ['polisen', 'skolbussen', 'buffel', 'muskel', 'komet'], upg: 1 },
   { id: 'gp6', name: 'FJÄLLETS GP', tracks: ['fjallet', 'fjallet_r', 'hamnstaden_n'], car: 'muskel', prize: 2.4, skill: [0.48, 0.78], laps: 3, cars: 6, models: ['muskel', 'polisen', 'skolbussen', 'monstret', 'buffel'], upg: 2 },

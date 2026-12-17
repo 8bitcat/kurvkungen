@@ -86,14 +86,16 @@ export class Hud {
       }
       // skada
       const dmg = Math.min(100, car.dmg);
-      drawText(ctx, 'SKADA', vw - 6, 5, { color: 0xffe080, align: 'r' });
+      drawText(ctx, 'SKADA', vw - 6, 5, { color: dmg > 74 && ((t * 6) | 0) % 2 ? 0xff5a40 : 0xffe080, align: 'r' });
       const seg = 10, bw = 4, bx0 = vw - 6 - seg * (bw + 1) + 1, by0 = 12;
       ctx.fillStyle = 'rgba(16,12,28,0.8)'; ctx.fillRect(bx0 - 2, by0 - 2, seg * (bw + 1) + 3, 11);
+      // m9: över 74 % blinkar stapeln och ordet SKADA rött – innan bilen slås ut
       const lit = Math.ceil(dmg / 10), danger = dmg > 74 && ((t * 6) | 0) % 2;
+      if (dmg > 74) { ctx.fillStyle = danger ? '#e83a2a' : 'rgba(232,58,42,0.45)'; ctx.fillRect(bx0 - 3, by0 - 3, seg * (bw + 1) + 5, 13); }
       for (let k = 0; k < seg; k++) {
         const on = k < lit;
         const col = !on ? '#3a3448' : k < 4 ? '#48c838' : k < 7 ? '#f0c020' : '#e83a2a';
-        ctx.fillStyle = danger && on ? '#ffffff' : col;
+        ctx.fillStyle = danger && on ? '#ff8a70' : col;
         ctx.fillRect(bx0 + k * (bw + 1), by0, bw, 7);
         if (on) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(bx0 + k * (bw + 1), by0, bw, 1); }
       }
@@ -250,12 +252,17 @@ export class Hud {
   }
   tower(ctx, vw, vh, t, me) {
     const R = this.R, order = R.order || R.cars;
-    const rows = Math.max(6, Math.min(order.length, Math.floor((vh - 110) / 8)));
+    // m18: på mobilen de fem närmaste förarna – ett tryck på tabellen visar hela listan
+    const full = !input.touch || this.f1Full;
+    const rows = full ? Math.max(6, Math.min(order.length, Math.floor((vh - 110) / 8))) : Math.min(5, order.length);
     const mi = order.indexOf(me);
     let from = 0;
-    if (rows < order.length && mi >= rows - 2) from = Math.min(order.length - rows, mi - Math.floor(rows / 2));
+    if (full) { if (rows < order.length && mi >= rows - 2) from = Math.min(order.length - rows, mi - Math.floor(rows / 2)); }
+    else from = Math.max(0, Math.min(order.length - rows, mi - 2));
     const lead = order[0], y0 = 26, x0 = 4, W = 78;
     ctx.fillStyle = 'rgba(14,10,26,0.72)'; ctx.fillRect(x0, y0 - 2, W, rows * 8 + 3);
+    this.tabR = { x: x0, y: y0 - 2, w: W, h: rows * 8 + 3 + (input.touch ? 10 : 0) };
+    if (input.touch && order.length > 5) drawText(ctx, full ? 'VISA FEM' : 'VISA ALLA', x0 + 2, y0 + rows * 8 + 3, { color: 0x9a94b0 });
     for (let r = 0; r < rows && from + r < order.length; r++) {
       const c = order[from + r], k = from + r, y = y0 + r * 8;
       if (c === me) { ctx.fillStyle = 'rgba(200,38,46,0.85)'; ctx.fillRect(x0, y - 1, W, 8); }

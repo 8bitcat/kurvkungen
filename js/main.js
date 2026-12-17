@@ -110,6 +110,8 @@ const G = { state: 'boot', t: 0, world: null, race: null, hud: null, cam: { x: 0
 window.G = G;
 
 // ---------- pekknappar ----------
+// m7: bakvapnets knapp heter som vapnet (MINOR, OLJA, RÖK …) i stället för BAK
+function rearLbl() { const w = G.race?.player?.rearW || save.weapons?.rear || 'minor'; return w === 'bakraket' ? 'RAKET' : REAR[w]?.short || 'MINOR'; }
 function layoutTouch() {
   touchButtons.length = 0;
   if (!input.touch) return;
@@ -119,7 +121,7 @@ function layoutTouch() {
   if (G.state === 'race' && input.touchMode !== 'knappar') {
     // peka/dra: hela skärmen är gas och ratt – bara vapen/nitro (DRS/depå/däck i F1) som knappar
     if (G.race && G.race.f1) touchButtons.push({ id: 'fire', x: RX - 34, y: BY - 36, r: 20, label: 'DRS' }, { id: 'box', x: RX - 34, y: BY - 86, r: 15, label: 'BOX' }, { id: 'tyre', x: RX - 82, y: BY - 30, r: 15, label: 'DÄCK' });
-    else touchButtons.push({ id: 'fire', x: RX - 34, y: BY - 36, r: 20, label: 'SKJUT' }, { id: 'rear', x: RX - 34, y: BY - 86, r: 15, label: 'BAK' }, { id: 'nitro', x: RX - 82, y: BY - 30, r: 15, label: 'NOS' });
+    else touchButtons.push({ id: 'fire', x: RX - 34, y: BY - 36, r: 20, label: 'SKJUT' }, { id: 'rear', x: RX - 34, y: BY - 86, r: 15, label: rearLbl() }, { id: 'nitro', x: RX - 82, y: BY - 30, r: 15, label: 'NITRO' });
     if (input.touchMode === 'dra') touchButtons.push({ id: 'back', x: RX - 82, y: BY - 74, r: 13, label: 'BACKA' });
     touchButtons.push(PAUS);
   } else if (G.state === 'race') {
@@ -127,14 +129,30 @@ function layoutTouch() {
     touchButtons.push({ id: 'brake', x: RX - 32, y: BY - 32, r: 20, label: 'BROMS' });
     if (!input.autoGas) touchButtons.push({ id: 'gas', x: RX - 80, y: BY - 32, r: 20, label: 'GAS' });
     if (G.race && G.race.f1) touchButtons.push({ id: 'fire', x: RX - 30, y: BY - 82, r: 17, label: 'DRS' }, { id: 'box', x: RX - 72, y: BY - 78, r: 14, label: 'BOX' }, { id: 'tyre', x: RX - (input.autoGas ? 76 : 122), y: BY - 30, r: 14, label: 'DÄCK' });
-    else touchButtons.push({ id: 'fire', x: RX - 30, y: BY - 82, r: 17, label: 'SKJUT' }, { id: 'rear', x: RX - 72, y: BY - 78, r: 14, label: 'BAK' }, { id: 'nitro', x: RX - (input.autoGas ? 76 : 122), y: BY - 30, r: 14, label: 'NOS' });
+    else touchButtons.push({ id: 'fire', x: RX - 30, y: BY - 82, r: 17, label: 'SKJUT' }, { id: 'rear', x: RX - 72, y: BY - 78, r: 14, label: rearLbl() }, { id: 'nitro', x: RX - (input.autoGas ? 76 : 122), y: BY - 30, r: 14, label: 'NITRO' });
     touchButtons.push(PAUS);
   }
 }
 // m5: spakens «hem» – där vänstertummen brukar landa (innanför den säkra zonen)
 const spakHem = () => [SAFE.l + 64, VH - SAFE.b - 56];
 // introduktion i de första loppen: pulserande ringar och etiketter vid knapparna
-const COACH = { left: 'STYR' }, RING = new Set(['left', 'right', 'fire', 'nitro', 'gas']);
+const COACH = { left: 'STYR' }, RING = new Set(['left', 'right', 'gas']), VAPEN = new Set(['fire', 'nitro', 'rear']);
+const VAPEN_TIPS = { fire: 'TRYCK SKJUT NÄR EN BIL ÄR FRAMFÖR DIG', nitro: 'TRYCK NITRO PÅ RAKSTRÄCKAN – EXTRA FART', rear: 'TRYCK MINOR – BILARNA BAKOM DIG KÖR PÅ DEM' };
+// m7: efter startrutan pulserar loppets vapen med en rad tills spelaren har tryckt på det (högst 40 s)
+function drawVapenTips(t, rt) {
+  const id = G.vapen; if (!id || G.vapenKlar || rt < 9 || rt > 40) return;
+  const b = touchButtons.find((x) => x.id === id);
+  const txt = VAPEN_TIPS[id], w = tw(txt) + 12, cy = VH - SAFE.b - 50;   // ovanför vapenlisten
+  ctx.globalAlpha = Math.min(1, (rt - 9) * 2);
+  card(ctx, Math.round(VW / 2 - w / 2), cy, w, 14, { fill: 'rgba(14,10,30,0.88)', border: '#f2c21c' });
+  drawText(ctx, txt, VW / 2, cy + 3, { color: 0xfff2a0, align: 'c' });
+  if (b) {
+    const pulse = 3 + Math.round((Math.sin(t * 6) + 1) * 1.5);
+    ctx.fillStyle = '#fff2a0';
+    for (let k = 0; k < 64; k++) { const an = k / 64 * 6.283; ctx.fillRect(Math.round(b.x + Math.cos(an) * (b.r + pulse)), Math.round(b.y + Math.sin(an) * (b.r + pulse)), 1, 1); }
+  }
+  ctx.globalAlpha = 1;
+}
 function drawCoach(t, rt) {
   const a = rt > 8 ? 9 - rt : Math.min(1, rt * 2);
   ctx.globalAlpha = Math.max(0, a);
@@ -160,7 +178,7 @@ function drawCoach(t, rt) {
   if (input.touch) {
     const pulse = 3 + Math.round((Math.sin(t * 6) + 1) * 1.5);
     for (const b of touchButtons) {
-      const lbl = COACH[b.id]; if (!RING.has(b.id)) continue;
+      const lbl = COACH[b.id]; if (VAPEN.has(b.id) ? b.id !== G.vapen : !RING.has(b.id)) continue;
       ctx.fillStyle = '#fff2a0';
       for (let k = 0; k < 64; k++) { const an = k / 64 * 6.283; ctx.fillRect(Math.round(b.x + Math.cos(an) * (b.r + pulse)), Math.round(b.y + Math.sin(an) * (b.r + pulse)), 1, 1); }
       if (!lbl) continue;
@@ -216,6 +234,14 @@ function drawTouch() {
   }
 }
 
+// m8: första gången ett paket tas – en kort rad om vad det gör
+const PAKET_INFO = { pengar: 'PENGAR – KÖP UPPGRADERINGAR I GARAGET', reparera: 'REPARATION – LAGAR SKADAN PÅ BILEN', ammo: 'AMMUNITION – FLER SKOTT OCH BAKVAPEN', nitro: 'NITRO – TRYCK NITRO FÖR EXTRA FART' };
+function paketInfo(k) {
+  const sett = save.paketSett || (save.paketSett = []);
+  if (!PAKET_INFO[k] || sett.includes(k) || G.race?.mode === 'attract') return;
+  sett.push(k); persist();
+  G.hud?.say(PAKET_INFO[k], 3.5, GRAD.white, false);
+}
 // ---------- ljud kopplat till loppets händelser ----------
 function camDist(o) { const c = G.cam; return Math.hypot((o.x ?? 0) - c.x, (o.y ?? 0) - c.y); }
 const near = (o) => Math.max(0, 1 - camDist(o) / 420);
@@ -246,13 +272,17 @@ function onEvent(type, a, b, c) {
       break;
     case 'wreck':
       sfx('boom', v(a));
-      if (a === P) { hud.say('UTSLAGEN!', 2, GRAD.red); G.cam.shake = 0.5; }
+      if (a === P) {
+        // m9: vem som slog ut dig, och första gången tipset om reparation
+        hud.say(b && b !== P ? `UTSLAGEN AV ${b.name.toUpperCase()}!` : 'UTSLAGEN!', 2, GRAD.red); G.cam.shake = 0.5;
+        if (!save.utslagenTips && R.mode !== 'attract') { save.utslagenTips = true; persist(); hud.say('TIPS: KÖR ÖVER REPARATION NÄR SKADAN BLINKAR RÖTT', 4, GRAD.white, false); }
+      }
       else if (b && b === P) { hud.say(`${a.name.toUpperCase()} UTSLAGEN  +150 KR`, 2, GRAD.green, false); }
       break;
     case 'splash': sfx('splash', v(a)); if (a === P) hud.say('PLASK!', 1.6, GRAD.blue); break;
     case 'crash': sfx('crash', Math.min(1, b / 200) * v(a)); if ((a === P || c === P) && b > 90) G.cam.shake = Math.min(0.35, b / 600); break;
     case 'bump': sfx('bump', Math.min(1, b / 150) * v(a)); if (a === P) G.cam.shake = 0.15; break;
-    case 'pick': if (a === P) { sfx(b === 'pengar' ? 'cash' : b === 'reparera' ? 'repair' : 'pick'); hud.say({ pengar: 'PENGAR!', reparera: 'REPARERAD', ammo: 'AMMUNITION', nitro: '+1 NITRO' }[b], 1, GRAD.green, false); } break;
+    case 'pick': if (a === P) { sfx(b === 'pengar' ? 'cash' : b === 'reparera' ? 'repair' : 'pick'); hud.say({ pengar: 'PENGAR!', reparera: 'REPARERAD', ammo: 'AMMUNITION', nitro: '+1 NITRO' }[b], 1, GRAD.green, false); paketInfo(b); } break;
     case 'gun': sfx('gun', v(a) * (a === P ? 0.7 : 0.5)); break;
     case 'missile': sfx('missile', v(a)); break;
     case 'boom': sfx('boom', v(a) * 0.8); break;
@@ -266,7 +296,7 @@ function onEvent(type, a, b, c) {
     case 'laser': sfx('laser', v(a) * 0.8); break;
     case 'flame': sfx('flame', v(a) * 0.8); break;
     case 'zap': sfx('zap', v(a)); if (b === P) hud.say('MOTORN SLÅR AV!', 1.4, GRAD.blue, false); break;
-    case 'spike': sfx('spike', v(a)); if (a === P) hud.say('PUNKA!', 1.4, GRAD.red, false); break;
+    case 'spike': sfx('spike', v(a)); if (a === P) { hud.say('PUNKA!', 1.4, GRAD.red, false); if (!save.punkaTips && R.mode !== 'attract') { save.punkaTips = true; persist(); hud.say('KÖR ÖVER REPARATION SÅ LAGAS PUNKAN', 3.5, GRAD.white, false); } } break;
     case 'glue': sfx('glue', v(a)); if (a === P) hud.say('FAST I LIMMET!', 1.2, GRAD.green, false); break;
     case 'splat': sfx('splat', v(a)); if (b === P) { G.cam.shake = 0.06; hud.say(['MOS!', 'PANNKAKA!', 'OJ!', 'PLATT!'][(Math.random() * 4) | 0], 0.9, GRAD.red, false); } break;
     case 'animal': sfx('animalhit', v(a)); if (b === P) hud.say('VÄÄÄ!', 0.9, GRAD.red, false); break;
@@ -370,6 +400,8 @@ async function startRace(cfg) {
   // de tre första loppen visar vilka knappar som gör vad
   G.coach = !cfg.f1 && (save.coach || 0) < 3;
   if (G.coach) { save.coach = (save.coach || 0) + 1; persist(); }
+  // m7: ett vapen i taget – lopp 1 SKJUT, lopp 2 NITRO, lopp 3 MINOR
+  G.vapen = G.coach ? ['fire', 'nitro', 'rear'][save.coach - 1] : null; G.vapenKlar = false;
   if (!!G.wide !== !!cfg.f1) { G.wide = !!cfg.f1; resize(); }
   G.state = 'loading'; G.loadP = 0; G.msg = trackName(cfg.track);
   stopEngines();
@@ -662,7 +694,7 @@ function preRace() {
   ], { w: 250, back: () => { openLadder(); } });
   G.state = 'sub';
 }
-let qTrack = 0, qLaps = 3, qLevel = 1, qRev = false, qNight = false, qCars = 6;
+let qTrack = 0, qLaps = 3, qLevel = 1, qRev = true, qNight = false, qCars = 6;
 const LEVELS = ['LÄTT', 'MEDEL', 'SVÅR', 'GALET'];
 const qId = () => BASE_TRACKS[qTrack] + (qRev ? '_r' : '') + (qNight ? '_n' : '');
 const trackItems = () => [
@@ -928,10 +960,15 @@ function drawResults(t) {
     const RH = Math.max(9, Math.min(12, Math.floor((resBtnTop() - 6 - 10 - 44 - 52 - extra) / Math.max(1, res.rows.length))));
     const H = 44 + res.rows.length * RH + 52 + extra;
     panel(ctx, X, 10, W, H);
+    // a7: den egna raden glider in och pengarna räknas upp den första sekunden
+    if (res.t0 == null) res.t0 = t;
+    const rt = t - res.t0, ease = (x) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
+    const glid = Math.round((1 - ease((rt - 0.15) / 0.45)) * (W + 20)), upp = ease((rt - 0.4) / 1.1);
     drawText(ctx, 'RESULTAT – ' + trackName(res.cfg.track), VW / 2, 18, { big: true, grad: GRAD.gold, align: 'c' });
     drawText(ctx, 'FÖRARE', X + 30, 34, { color: 0x9a94b0 }); drawText(ctx, 'TID', X + W * 0.5, 34, { color: 0x9a94b0 }); drawText(ctx, 'BÄSTA VARV', X + W * 0.68, 34, { color: 0x9a94b0 }); drawText(ctx, 'PRIS', X + W - 10, 34, { color: 0x9a94b0, align: 'r' });
     res.rows.forEach((r, k) => {
       const y = 46 + k * RH;
+      if (r.me && glid) { ctx.save(); ctx.beginPath(); ctx.rect(X + 2, y - 4, W - 4, RH + 2); ctx.clip(); ctx.translate(glid, 0); }
       if (r.me) { ctx.fillStyle = 'rgba(200,38,46,0.7)'; ctx.fillRect(X + 4, y - 3, W - 8, RH - 1); }
       drawText(ctx, ordinal(k + 1), X + 8, y, { color: k === 0 ? 0xffd040 : 0xffffff });
       ctx.fillStyle = '#1a1426'; ctx.fillRect(X + 22, y - 1, 6, 7); ctx.fillStyle = css(r.color); ctx.fillRect(X + 23, y, 4, 5);
@@ -939,12 +976,15 @@ function drawResults(t) {
       drawText(ctx, fmtTime(r.time), X + W * 0.5, y, { color: 0xd8d4e8 });
       drawText(ctx, fmtTime(r.best), X + W * 0.68, y, { color: 0xd8d4e8 });
       drawText(ctx, r.prize + ' KR', X + W - 10, y, { color: 0xffe080, align: 'r' });
+      if (r.me && glid) ctx.restore();
     });
     const y = 46 + res.rows.length * RH + 6;
     drawText(ctx, `PRIS ${res.prize} KR  +  UPPLOCKAT ${res.pickup} KR`, VW / 2, y, { color: 0xffe080, align: 'c' });
     let yb = y + 10;
     for (const [txt, b] of res.bonus || []) { drawText(ctx, `${txt}  +${fmtKr(b)} KR`, VW / 2, yb, { color: 0x7ae06a, align: 'c' }); yb += 9; }
-    drawText(ctx, `+${fmtKr(res.money)} KR   ·   I KASSAN ${fmtKr(save.money)} KR`, VW / 2, yb + 2, { big: true, grad: GRAD.gold, align: 'c' });
+    const vis = Math.round(res.money * upp);
+    const tk = (rt * 10) | 0; if (upp > 0 && upp < 1 && tk !== res.tk) { res.tk = tk; sfx('pick', 0.15); }
+    drawText(ctx, `+${fmtKr(vis)} KR   ·   I KASSAN ${fmtKr(save.money - res.money + vis)} KR`, VW / 2, yb + 2, { big: true, grad: GRAD.gold, align: 'c' });
     drawText(ctx, `KUNGAPASSET +${res.xp || 0} XP${res.levels && res.levels.length ? '  ·  NIVÅ ' + res.levels[res.levels.length - 1] + '!' : ''}${res.challenge ? '  ·  DAGENS UTMANING KLAR! +1 000 KR +5 GULD' : ''}`, VW / 2, yb + 16, { color: res.challenge ? 0x7ae06a : 0xd8d4e8, align: 'c' });
     drawText(ctx, `UTSLAGNA BILAR: ${res.kills || 0}   ÖVERKÖRDA DJUR: ${res.roadkill || 0}`, VW / 2, yb + 26, { color: 0x9a94b0, align: 'c' });
     if (tip) { rrect(ctx, X + 10, yb + 35, W - 20, 10, '#2a2448', 3); drawText(ctx, tip, VW / 2, yb + 37, { color: 0xffe080, align: 'c' }); }
@@ -1049,7 +1089,7 @@ function afterRace() {
   startAttract();
   backToMain();
   startMusic('menu');
-  visaStartErbjudande();
+  if (!visaStartErbjudande() && save.loppN === 1 && !save.bonusEfterForsta) { save.bonusEfterForsta = true; persist(); openDaily(); }
 }
 // ---------- p4: påminnelsefrågan – efter första loppet i mål, med en egen ruta före iOS-rutan ----------
 // INTE NU → frågan kommer en gång till, efter första vinsten. JA → iOS-rutan (askOnce) och push-registreringen.
@@ -1718,7 +1758,8 @@ const toasts = [];
 function kollaMars() { const b = marsSamling(); if (b) { sfx('buy'); toast(`MARSSAMLINGEN KLAR! +${b} GULD`, GRAD.gold, 4); gcAchieve('marssamling'); } }
 function toast(text, grad = GRAD.gold, dur = 2.8) { toasts.push({ text: String(text).toUpperCase(), grad, t: dur }); if (toasts.length > 3) toasts.shift(); }
 function drawToasts(dt) {
-  let y = 30 + (toasts.length - 1) * 18;
+  // a8: på startskärmen ligger notiserna längst ner, inte över GP-kortet
+  let y = (G.state === 'menu' ? VH - SAFE.b - 21 : 30 + (toasts.length - 1) * 18);
   for (let k = toasts.length - 1; k >= 0; k--) {
     const m = toasts[k]; m.t -= dt;
     if (m.t <= 0) { toasts.splice(k, 1); continue; }
@@ -1822,6 +1863,8 @@ function startChallenge() {
 // ---------- dagbonus och streak ----------
 const DAY_SHORT = ['500 KR', '750 KR', '20 GULD', '1000 KR', '2× KR', '1500 KR', '60 GULD'];
 function openDaily() {
+  // m2: en ny spelare kör sitt första lopp innan dagens bonus visas
+  if (!save.loppN && !Object.keys(save.cups || {}).length) return false;
   const r = checkDaily();
   if (!r) return false;
   if (r.tillbaka && !r.dag && !r.hot) { toast('VÄLKOMMEN TILLBAKA! +2 000 KR', GRAD.green); return false; }
@@ -2306,7 +2349,8 @@ function drawTitle(t) {
   const wob = Math.round(Math.sin(t * 2) * 2);
   drawText(ctx, 'KURVKUNGEN', VW / 2, y + wob, { big: true, scale: 5, grad: GRAD.fire, align: 'c' });
   drawText(ctx, 'ISOMETRISK PIXELRACING MED VAPEN', VW / 2, y + 44, { color: 0xfff2c0, align: 'c' });
-  if (((t * 2) | 0) % 2) drawText(ctx, input.touch ? 'TRYCK FÖR ATT STARTA' : 'TRYCK ENTER', VW / 2, VH * 0.62, { big: true, grad: GRAD.white, align: 'c' });
+  // m1: raden syns alltid och skiftar mellan vitt och guld, så att ingen väntar på att något ska hända
+  drawText(ctx, input.touch ? 'TRYCK FÖR ATT STARTA' : 'TRYCK ENTER', VW / 2, VH * 0.62 + (((t * 2) | 0) % 2 ? 0 : 1), { big: true, grad: ((t * 2) | 0) % 2 ? GRAD.white : GRAD.gold, align: 'c' });
   const help = input.touch ? (input.touchMode === 'peka' ? 'DRA DIT DU VILL KÖRA · DRA BAKÅT = BACKA' : input.touchMode === 'dra' ? 'HÅLL FINGRET = GAS · DRA I SIDLED = STYR · SLÄPP = BROMS' : 'STYR MED KNAPPARNA · BILEN GASAR SJÄLV (AUTOGAS)') : 'PILAR = KÖR · MELLANSLAG = SKJUT · Z = BAKVAPEN · SHIFT = NITRO · T = TUTA · R = TILLBAKA';
   drawText(ctx, help, VW / 2, VH - 26, { color: 0xd8d4e8, align: 'c' });
   drawText(ctx, 'V' + VERSION, VW - 4, VH - 10, { color: 0x9a94b0, align: 'r' });
@@ -2355,6 +2399,11 @@ function frameBody(now) {
     const racing = G.state === 'race' || (G.state === 'pause' && NET.role && R.mode !== 'attract');
     const steps = racing || R.mode === 'attract' ? (Q.has('fast') ? FAST : 1) : 0;
     if (G.state === 'race' && R.player && !R.player.ai) driveInput(R.player.inp, R.player, R.phase === 'race');
+    if (R.player && R.mode !== 'attract') {   // m10: pil mot vägen när bilen varit utanför banan en stund
+      const Pl = R.player, ute = G.state === 'race' && R.phase === 'race' && !Pl.finished && Pl.wreckT <= 0 && !['road', 'shoulder', 'hover'].includes(Pl.surf) && Math.abs(Pl.d) > Pl.hw + 4;
+      G.uteT = ute ? (G.uteT || 0) + dt : 0; R.vagPil = G.uteT > 1.2;
+    }
+    if (G.vapen && R.player && R.player.inp[G.vapen] && R.phase === 'race' && !G.vapenKlar) { G.vapenKlar = true; st8en('vapen_lart:' + G.vapen); }
     if (R.mirror && NET.mirror) {
       NET.mirror.update(dt); NET.mirror.tickProps(dt);
       NET.sendT -= dt;
@@ -2392,6 +2441,7 @@ function frameBody(now) {
     try { drawUI(t, dt); drawFade(dt); } finally { if (inset) { VW = fullVW; ctx.restore(); SAFE.ox = 0; } }
     drawTouch();
     if (G.state === 'race' && G.coach && R.time < 9 && R.mode !== 'attract') drawCoach(t, R.time);
+    if (G.state === 'race' && G.coach && R.mode !== 'attract' && !R.player?.finished) drawVapenTips(t, R.time);
     pumpMail();
   }
   sctx.imageSmoothingEnabled = false;
@@ -2442,6 +2492,8 @@ function handle(a) {
   if (guideHandle(a)) return;
   if (MENU_STATES.has(st)) { if (a === 'pause' && st === 'pause') { G.state = 'race'; layoutTouch(); return; } if (a !== 'pause') G.menu.action(a); return; }
   if (st === 'race' && G.race.f1) {
+    const tr2 = G.hud?.tabR;   // m18: tryck på tidtabellen växlar mellan fem förare och alla
+    if (a && a.tap && tr2) { const x = a.tap[0] - SAFE.l, y = a.tap[1]; if (x >= tr2.x - 4 && x <= tr2.x + tr2.w + 4 && y >= tr2.y - 4 && y <= tr2.y + tr2.h + 4) { G.hud.f1Full = !G.hud.f1Full; sfx('ok'); return; } }
     const P = G.race.player;
     if (P && !P.ai && G.race.mode === 'time' && (a === 'box' || a === 'tyre' || /^tyre[123]$/.test(a))) { sfx('deny'); G.hud.say('KVAL – DEPÅN ÖPPNAR FÖRST I LOPPET', 2, GRAD.gold, false); return; }
     if (!P || P.ai || G.race.mode === 'time') { if (a !== 'pause' && a !== 'reset') return; }
