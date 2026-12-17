@@ -23,7 +23,8 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reportAchievement", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "delaBild", returnType: CAPPluginReturnPromise)
     ]
 
     // allt nedan läses och skrivs bara på huvudtråden
@@ -42,6 +43,27 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         }
         if let e = senasteFel { r["error"] = e }
         return r
+    }
+
+    // 1.4 (s7 Dela segern): delningsrutan med målgångsbilden. delaBild({base64, text?, url?}) → {ok, delad}
+    @objc func delaBild(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("base64"), let data = Data(base64Encoded: b64), let bild = UIImage(data: data) else {
+            call.reject("base64 saknas eller är ingen bild"); return
+        }
+        var saker: [Any] = [bild]
+        if let t = call.getString("text"), !t.isEmpty { saker.append(t) }
+        if let u = call.getString("url"), let url = URL(string: u) { saker.append(url) }
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else { call.resolve(["ok": false]); return }
+            let ruta = UIActivityViewController(activityItems: saker, applicationActivities: nil)
+            if let pop = ruta.popoverPresentationController {
+                pop.sourceView = vc.view
+                pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.midY, width: 1, height: 1)
+                pop.permittedArrowDirections = []
+            }
+            ruta.completionWithItemsHandler = { _, klar, _, _ in call.resolve(["ok": true, "delad": klar]) }
+            vc.present(ruta, animated: true)
+        }
     }
 
     @objc func status(_ call: CAPPluginCall) {

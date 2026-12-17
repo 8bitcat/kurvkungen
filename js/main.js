@@ -1063,8 +1063,8 @@ function resultsTap(a) {
   resultsNext();
 }
 // ---------- s7: dela segern – målgångsbilden med banan, tiden och «SLÅ MIG!» ----------
-// Bilden tas 0,6 s efter målgången (MÅL!-bandet syns). I appen delas den som fil när bygget har @capacitor/filesystem
-// (från 1.4), annars delas texten med vänkoden – kompisen lägger till koden och möter tiden i Veckans GP.
+// Bilden tas 0,6 s efter målgången (MÅL!-bandet syns). I appen delas bilden från 1.4 (GameCenter.delaBild i appens
+// egen plugin), annars delas texten med vänkoden – kompisen lägger till koden och möter tiden i Veckans GP.
 function segerBild(R) {
   const cfg = G.cfg || {}, tid = R.player?.finishTime;
   G.seger = null;
@@ -1090,10 +1090,9 @@ async function delaSeger(res) {
   const url = `https://apps.apple.com/app/id${APP_ID}`, b64 = sg.url.split(',')[1];
   const Pl = window.Capacitor?.Plugins || {};
   try {
-    if (Pl.Filesystem?.writeFile && Pl.Share?.share) {
-      const w = await Pl.Filesystem.writeFile({ path: 'seger.png', data: b64, directory: 'CACHE' });
-      await Pl.Share.share({ title: 'Kurvkungen', text, url, files: [w.uri], dialogTitle: 'Kurvkungen' });
-      st8('dela_seger:bild'); return;
+    if (Pl.GameCenter?.delaBild) {   // från 1.4: delningsrutan med bilden (appens egen plugin)
+      const r = await Pl.GameCenter.delaBild({ base64: b64, text, url });
+      if (r?.ok) { st8(r.delad ? 'dela_seger:bild' : 'dela_seger:avbruten'); return; }
     }
     const blob = await (await fetch(sg.url)).blob(), fil = new File([blob], 'seger.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [fil] })) { await navigator.share({ files: [fil], text: `${text} ${url}` }); st8('dela_seger:bild'); return; }
