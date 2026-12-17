@@ -632,7 +632,12 @@ export const T = {
 "AUG": "AUG",
 "SEP": "SEP",
 "NOV": "NOV",
-"DEC": "DES"
+"DEC": "DES",
+"MENY": "MENY",
+"ERBJUDANDE": "TILBUD",
+"NY VÄRLD: MARS · GP 13–14": "NY VERDEN: MARS · GP 13–14",
+"TRYCK PÅ MENY": "TRYKK PÅ MENY",
+"PAUSA": "PAUSE",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KONGEPASSET +$1 XP  ·  NIVÅ $2!  ·  DAGENS UTFORDRING FERDIG! +1 000 KR +5 GULL"],

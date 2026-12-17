@@ -632,7 +632,12 @@ export const T = {
 "AUG": "ELO",
 "SEP": "SYYS",
 "NOV": "MARRAS",
-"DEC": "JOULU"
+"DEC": "JOULU",
+"MENY": "VALIKKO",
+"ERBJUDANDE": "TARJOUS",
+"NY VÄRLD: MARS · GP 13–14": "UUSI MAAILMA: MARS · GP 13–14",
+"TRYCK PÅ MENY": "NAPAUTA VALIKKOA",
+"PAUSA": "TAUKO",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KUNINGASPASSI +$1 XP  ·  TASO $2!  ·  PÄIVÄN HAASTE TEHTY! +1 000 CR +5 KULTAA"],

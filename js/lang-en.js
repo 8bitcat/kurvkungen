@@ -632,7 +632,12 @@ export const EN = {
 "AUG": "AUG",
 "SEP": "SEP",
 "NOV": "NOV",
-"DEC": "DEC"
+"DEC": "DEC",
+"MENY": "MENU",
+"ERBJUDANDE": "OFFER",
+"NY VÄRLD: MARS · GP 13–14": "NEW WORLD: MARS · GP 13–14",
+"TRYCK PÅ MENY": "TAP MENU",
+"PAUSA": "PAUSE",
 };
 export const PAT = [
 [

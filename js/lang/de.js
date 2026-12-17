@@ -634,7 +634,12 @@ export const T = {
 "AUG": "AUG",
 "SEP": "SEP",
 "NOV": "NOV",
-"DEC": "DEZ"
+"DEC": "DEZ",
+"MENY": "MENÜ",
+"ERBJUDANDE": "ANGEBOT",
+"NY VÄRLD: MARS · GP 13–14": "NEUE WELT: MARS · GP 13–14",
+"TRYCK PÅ MENY": "TIPPE AUF MENÜ",
+"PAUSA": "PAUSE",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Deine Serie von $1 Tagen endet um Mitternacht. Ein Rennen reicht."],
