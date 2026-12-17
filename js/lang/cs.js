@@ -641,6 +641,7 @@ export const T = {
 "KÖR IGEN": "ZNOVU",
 "ALLA ERBJUDANDEN": "VŠECHNY NABÍDKY",
 "ACCELERATION": "ZRYCHLENÍ",
+"BARA FÖR NYA SPELARE": "JEN PRO NOVÉ HRÁČE",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRÁLOVSKÝ PAS +$1 XP  ·  ÚROVEŇ $2!  ·  DENNÍ VÝZVA SPLNĚNA! +1 000 KR +5 ZLATA"],

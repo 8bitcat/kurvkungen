@@ -34,6 +34,10 @@ startaAppuppdatering(); // tidigt: Capgo vill ha notifyAppReady inom 15 s, på w
 // anonym statistik till stats.8bitcat.io (js/stats8.js): slumpat id, vilka dagar och vilka steg nedan
 try { window.stats8?.start('kurvkungen', { version: VERSION, befintlig: hadSave }); } catch { /* utan statistik */ }
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ok */ } };
+// p3: speltillfällen – en ny start eller en återkomst efter minst 30 minuter räknas som ett nytt tillfälle
+function nyttTillfalle() { const nu = Date.now(); if (!save.sistStart || nu - save.sistStart > 30 * 60e3) save.sessN = (save.sessN || 0) + 1; save.sistStart = nu; persist(); }
+nyttTillfalle();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save.sistStart = Date.now(); persist(); } else nyttTillfalle(); });
 gcLogin();
 setTimeout(() => kollaMars(), 3000);   // Marssamlingen för den som redan har lackerna // Game Center: tyst inloggning i appen, ingenting på webben – spelet väntar aldrig
 // steg som bara räknas första gången (sparas i profilen)
@@ -524,10 +528,23 @@ function tab(ic, label, extra) {
 }
 // u2/p3: BUTIK får märket ERBJUDANDE när ett erbjudande gäller som spelaren inte har sett i dag
 function erbjudandeNu() {
-  if (typeof startErbjudande === 'function' && startErbjudande()) return 'start';
+  if (startErbjudande()) return 'start';
   if (handelseAktiv() && !save.kop?.marspaket) return 'marspaket';
   return null;
 }
+// p3: Startpaketet som erbjudande – en gång efter ett lopp från tredje speltillfället, i 72 timmar. Priset är detsamma;
+// efter 72 timmar försvinner Startpaketet ur butiken (det är «bara för nya spelare»), så nedräkningen är på riktigt.
+const START_H = 72;
+const startErbjudande = () => !!save.startErbj && !save.kop?.start && Date.now() < save.startErbj.t0 + START_H * 3600e3;
+const startBorta = () => !!save.startErbj && !save.kop?.start && !startErbjudande();
+function visaStartErbjudande() {
+  if (NET.role || save.kop?.start || save.startErbj || (save.sessN || 0) < 3 || !canBuy()) return false;
+  save.startErbj = { t0: Date.now() }; persist();
+  st8('erbjudande_visat:start_pop');
+  openShop(backToMain, null, 'erbjudande');
+  return true;
+}
+function nedrakning(ms) { const s2 = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s2 / 3600), m = Math.floor(s2 / 60) % 60, x = s2 % 60; return `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; }
 const erbjudandeNytt = () => { const k = erbjudandeNu(); if (!k || save.butikSedd === dayKey()) return false; if (!erbjudandeNytt.sett?.[k]) { (erbjudandeNytt.sett ||= {})[k] = 1; st8('erbjudande_visat:' + k); } return true; };
 const backToMain = () => { G.menu = mainMenu(); G.state = 'menu'; handelseGava(); };
 // Marsveckan (js/handelse.js): dagens gåva när startskärmen visas
@@ -997,6 +1014,7 @@ function afterRace() {
   startAttract();
   backToMain();
   startMusic('menu');
+  visaStartErbjudande();
 }
 
 // ---------- Grand Prix ----------
@@ -1817,7 +1835,7 @@ function openShop(back = backToMain, tab = null, fran = 'annat') {
     vcol: () => (PRODUCTS[k].once && save.kop[k] ? 0x7ae06a : 0xffe080),
     ok: () => buyIAP(k),
   });
-  const offers = () => sub('ERBJUDANDEN', ['marspaket', 'start', 'dubbla', 'allabilar', 'pass'].map(iap));
+  const offers = () => sub('ERBJUDANDEN', ['marspaket', 'start', 'dubbla', 'allabilar', 'pass'].filter((k) => saljs(k)).map(iap));
   const gold = () => sub('GULD', ['guld120', 'guld650', 'guld1400', 'guld3000'].map(iap));
   const legends = () => sub('LEGENDBILAR', SHOP_LEGENDS.map((id) => ({
     label: CARS[id].name.toUpperCase(), shop: { kind: 'legend', id },
@@ -1830,8 +1848,9 @@ function openShop(back = backToMain, tab = null, fran = 'annat') {
   ]);
   // u4: första nivån visar de tre bästa köpen med pris (Startpaketet först för nya, Marspaketet, Dubbla pengar;
   // det som redan är köpt ersätts av Hela garaget), sedan kategorierna. Priserna och köpen är oförändrade.
-  const topp = ['start', 'marspaket', 'dubbla', 'allabilar'].filter((k) => !save.kop?.[k]).slice(0, 3);
-  for (const k of ['start', 'marspaket', 'dubbla']) if (topp.length < 3 && !topp.includes(k)) topp.push(k);
+  const saljs = (k) => !(k === 'start' && startBorta());
+  const topp = ['start', 'marspaket', 'dubbla', 'allabilar'].filter((k) => !save.kop?.[k] && saljs(k)).slice(0, 3);
+  for (const k of ['start', 'marspaket', 'dubbla']) if (topp.length < 3 && !topp.includes(k) && saljs(k)) topp.push(k);
   const root = new Menu('BUTIK', [
     ...topp.map(iap),
     { label: 'GULD  >', shop: { kind: 'cat', k: 'gold' }, ok: () => { sfx('ok'); gold(); } },
@@ -1879,7 +1898,10 @@ function drawShop(t) {
   if (sh.kind === 'iap') {
     const P2 = PRODUCTS[sh.k]; title = P2.name; desc = P2.desc;
     if (sh.k === 'marspaket') spinCar('stjarnbussen', cx, py, t);
-    else if (sh.k === 'start') spinCar('komet', cx, py, t);
+    else if (sh.k === 'start') {
+      spinCar('komet', cx, py, t);
+      if (startErbjudande()) { const tx = 'BARA FÖR NYA SPELARE', w2 = tw(tx) + 10; rrect(ctx, cx - w2 / 2, 38, w2, 10, '#c8262e', 3); drawText(ctx, tx, cx, 40, { color: 0xffffff, align: 'c' }); drawText(ctx, nedrakning(save.startErbj.t0 + START_H * 3600e3 - Date.now()), cx, 52, { big: true, grad: GRAD.gold, align: 'c' }); }
+    }
     else if (sh.k === 'allabilar') spinCar('formeln', cx, py, t);
     else if (sh.k === 'pass') spinCar(passCar(), cx, py, t);
     else if (sh.k === 'dubbla') drawText(ctx, '×2', cx, py, { big: true, scale: 4, grad: GRAD.gold, align: 'c' });
