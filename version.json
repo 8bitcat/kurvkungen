@@ -1,6 +1,6 @@
 {
-  "version": "0.10.1",
-  "title": "Ny styrning SPAK, knappar på resultatet och tydligare butik",
-  "zip": "app-paket/kurvkungen-0.10.1.zip",
-  "sha256": "6da404c93c2353c58371b7ae27502055bd615f7bc82685e55e017fe54e7057f9"
+  "version": "0.10.2",
+  "title": "Startpaketet som erbjudande, Dubbla pengar på resultatet och påminnelser",
+  "zip": "app-paket/kurvkungen-0.10.2.zip",
+  "sha256": "4e4a6bc79fb5467fde08389a9daaa11222b443eb59f39a4b61f64dd84797bacb"
 }
