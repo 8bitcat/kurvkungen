@@ -59,3 +59,4 @@
 - 2026-12-18: s1 Tre stjärnor per bana byggd (vinn/uppdrag/bästa varv under banlängd/255; 2 guld per ny stjärna; lackerna Pilar/Guldstänk/Kungaguld vid 9/24/45). Följer med OTA 0.10.5 efter att 1.3 godkänts.
 - 2026-12-18: s4 Rivalen i varje GP byggd (14 namngivna rivaler, hån vid start och efter lopp, 10 guld per slagen rival första gången, lacken Racerrand vid första). Målkortet för stjärnorna räknar nu på loppets klocka. Följer med OTA 0.10.5.
 - 2026-12-18: s3 Arenan byggd som LÄGE i Snabbt lopp (inte en ny bricka på startskärmen, för att inte bygga om rutnätet): 3 liv, vraket ligger kvar, storm efter 60/90 s. Hel match provkörd: 2 min 15 s, slut av sig själv. Följer med OTA 0.10.5.
+- 2026-12-18: s2 Spöket i tidsjakten byggt (eget bästa varv lokalt, vännens från servern i Veckans GP). Servern driftsatt med /spoke/spara och /spoke/van; server/test.mjs 72 ok. Klienten följer med OTA 0.10.5.
