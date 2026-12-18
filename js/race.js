@@ -15,6 +15,7 @@ const TACKLE = 1.9; // hur mycket extra knuff en tackling ger (1 = ren fysik)
 const TREES_FELL = new Set(['lov', 'gran', 'bjork', 'snogran', 'buske', 'kaktus', 'torr', 'palm', 'hostlov', 'lampa']);
 const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
+const ARENA_LIV = 3, ARENA_STORM = 60;
 export class Race {
   constructor(world, opt) {
     this.world = world; this.T = world.T; this.q = {};
@@ -49,6 +50,9 @@ export class Race {
       this.cars.push(car);
     });
     this.player = this.cars.find((c) => c.isPlayer) || null;
+    // s3: arenan – tre liv var, den som är kvar sist vinner
+    this.utslagna = [];
+    if (this.mode === 'arena') for (const c of this.cars) c.liv = ARENA_LIV;
     this.order = [...this.cars].sort((a, b) => b.progress - a.progress);
     this.order.forEach((c, k) => { c.place = k + 1; });
     // upplockningar längs banan
@@ -113,6 +117,18 @@ export class Race {
       this.projectiles(dt);
       this.pickups(dt);
       this.laps_(dt);
+      if (this.mode === 'arena' && this.phase === 'race') this.storm_(dt);
+    }
+  }
+  // s3: stormen efter 60 s (dubbelt så stark efter 90 s) – varje arenamatch tar slut
+  storm_(dt) {
+    if (!this.storm && this.raceTime > ARENA_STORM) { this.storm = true; this.events('storm'); }
+    if (!this.storm) return;
+    const dps = this.raceTime > ARENA_STORM + 30 ? 3 : 1.5;
+    for (const c of this.cars) {
+      if (c.ute || c.inv > 0 || c.wreckT > 0 || c.sinkT > 0) continue;
+      c.dmg += dps * dt * c.st.armor;
+      if (c.dmg >= 100) this.wreck(c, 'storm');
     }
   }
 
@@ -167,6 +183,7 @@ export class Race {
   wreck(car) {
     car.dmg = 100; car.wreckT = 2.4; car.air = true; car.vz = 150;
     car.wrecks = (car.wrecks || 0) + 1;   // s1: stjärnuppdraget «utan att slås ut»
+    if (this.mode === 'arena' && !car.ute) { car.liv = (car.liv ?? ARENA_LIV) - 1; if (car.liv <= 0) { car.ute = true; car.finished = true; car.finishTime = this.raceTime; this.utslagna.push(car); } }
     car.angVel += (Math.random() - 0.5) * 8;
     car.burnT = 0; car.empT = 0;
     this.fx.explosion(car.x, car.y, car.z, car.color, 1);
@@ -634,9 +651,11 @@ export class Race {
 
   laps_(dt) {
     const T = this.T;
+    const arena = this.mode === 'arena';
     for (const c of this.cars) {
       if (c.finished) continue;
       const lap = Math.floor(c.progress / T.L);
+      if (arena) { c.lap = Math.max(c.lap, lap); continue; }
       if (lap > c.lap && lap >= 1) {
         const lt = this.raceTime - c.lapStart;
         c.lapTimes.push(lt); c.lapStart = this.raceTime;
@@ -652,13 +671,19 @@ export class Race {
       }
       c.lap = Math.max(c.lap, lap);
     }
-    const order = [...this.cars].sort((a, b) => {
+    const order = arena ? [...this.cars.filter((c) => !c.ute).sort((a, b) => (b.liv - a.liv) || (a.dmg - b.dmg)), ...this.utslagna.slice().reverse()] : [...this.cars].sort((a, b) => {
       if (a.finished && b.finished) return a.finishTime - b.finishTime;
       if (a.finished !== b.finished) return a.finished ? -1 : 1;
       return b.progress - a.progress;
     });
     order.forEach((c, k) => { c.place = k + 1; });
     this.order = order;
+    if (arena && this.phase === 'race' && (order.filter((c) => !c.ute).length <= 1 || this.player?.ute)) {
+      for (const c of order) if (!c.ute) { c.finished = true; c.finishTime = this.raceTime; }
+      this.finishOrder = order.slice();
+      if (this.player) this.events('finish', this.player, this.player.place);
+      this.phase = 'finish'; this.endT = 0;
+    }
     // flera människor: loppet tar slut senast 45 s efter att den första gått i mål
     if (this.phase === 'race' && this.firstHuman && this.raceTime - this.firstHuman > 45) { this.phase = 'finish'; this.endT = 99; }
     if (this.phase === 'finish') {
@@ -667,7 +692,7 @@ export class Race {
       // m13/a4: ensam spelare – resultatet 1,5 s efter målgången (+0,5 s i main.js) med uppskattad tid för de andra,
       // i stället för att vänta 14 s (30 s i F1). Med flera människor väntar loppet som förut.
       const multi = this.cars.filter((h) => h.isPlayer || h.human).length > 1;
-      if (allDone || this.endT > (multi ? (this.f1 ? 30 : 14) : 1.5)) {
+      if ((allDone && !arena) || this.endT > (multi ? (this.f1 ? 30 : 14) : 1.5)) {
         let prev = 0;
         for (const c of order) if (c.finished) prev = Math.max(prev, c.finishTime); else {
           c.finished = true;
@@ -677,7 +702,7 @@ export class Race {
           if (this.f1) gpFinish(this, c);
           this.finishOrder.push(c);
         }
-        this.finishOrder.sort((a, b) => a.finishTime - b.finishTime);
+        if (!arena) this.finishOrder.sort((a, b) => a.finishTime - b.finishTime);
         this.finishOrder.forEach((c, k) => { c.place = k + 1; });
         this.phase = 'done';
         this.events('done');

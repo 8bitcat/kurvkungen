@@ -107,7 +107,7 @@ export class Car {
       this.x += this.vx * dt; this.y += this.vy * dt;
       if (this.air) { this.vz -= grav * dt; this.z += this.vz * dt; const g = W.groundAt(this.x, this.y, this.si); if (this.z < g) { this.z = g; this.air = false; this.vz = 0; } }
       if (this.sinkT > 0) { this.sinkT -= dt; this.z -= 6 * dt; if (this.sinkT <= 0) R.respawn(this); }
-      else { this.wreckT -= dt; if (this.wreckT <= 0) R.respawn(this); }
+      else { this.wreckT -= dt; if (this.wreckT <= 0) { if (this.ute) this.wreckT = 0.5; else R.respawn(this); } }   // s3: ute ur arenan = vraket ligger kvar
       return;
     }
     // underlag

@@ -21,6 +21,11 @@ export class Hud {
     this.R = R; this.msgs = []; this.map = null;
     this.buildMap();
   }
+  // s3: arenans liv som tre pixelhjärtan (9×8), tomma när de är förbrukade
+  liv(ctx, x, y, n) {
+    const H = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+    for (let k = 0; k < 3; k++) H.forEach((rad, j) => { for (let i = 0; i < 7; i++) if (rad[i] === '#') { ctx.fillStyle = k < n ? (j === 0 || (j === 1 && i < 3) ? '#ff9a8a' : '#e83a2a') : '#3a3448'; ctx.fillRect(x + k * 10 + i, y + j + 2, 1, 1); } });
+  }
   say(text, dur = 1.6, grad = GRAD.gold, big = true) {
     this.msgs = this.msgs.filter((m) => m.text !== text);
     this.msgs.push({ text, t: 0, dur, grad, big });
@@ -100,19 +105,20 @@ export class Hud {
         if (on) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(bx0 + k * (bw + 1), by0, bw, 1); }
       }
       // pengar
-      if (R.mode === 'race') drawText(ctx, (car.money + (car.prize || 0)) + ' KR', vw - 6, 26, { color: 0xffe080, align: 'r' });
+      if (R.mode === 'race' || R.mode === 'arena') drawText(ctx, (car.money + (car.prize || 0)) + ' KR', vw - 6, 26, { color: 0xffe080, align: 'r' });
       // varv
       const lapN = Math.min(R.laps, Math.max(1, car.lap + 1));
       const ly = input.touch ? 32 : vh - 30, sy = input.touch ? 36 : vh - 30;
-      drawText(ctx, 'VARV', 6, ly, { color: 0xd8d4e0 });
-      drawText(ctx, `${lapN}/${R.laps}`, 6, ly + 8, { big: true, scale: 2 });
+      if (R.mode === 'arena') { drawText(ctx, 'LIV', 6, ly, { color: 0xd8d4e0 }); this.liv(ctx, 6, ly + 8, car.liv ?? 0); }   // s3
+      else { drawText(ctx, 'VARV', 6, ly, { color: 0xd8d4e0 }); drawText(ctx, `${lapN}/${R.laps}`, 6, ly + 8, { big: true, scale: 2 }); }
       // fart
       const sp = String(car.kmh);
       drawText(ctx, 'KM/H', vw - (input.touch ? 30 : 6), sy, { color: 0xd8d4e0, align: 'r' });
       drawText(ctx, sp, vw - (input.touch ? 30 : 6), sy + 8, { big: true, scale: 2, grad: car.nitroT > 0 ? GRAD.blue : GRAD.white, align: 'r' });
       // tider
       drawText(ctx, fmtTime(R.raceTime), vw / 2, 5, { color: 0xffffff, align: 'c' });
-      if (car.bestLap) drawText(ctx, 'BÄSTA ' + fmtTime(car.bestLap), vw / 2, 13, { color: 0xa8d0ff, align: 'c' });
+      if (R.mode === 'arena') { const kvar = R.cars.filter((c) => !c.ute).length; drawText(ctx, `${kvar} BILAR KVAR`, vw / 2, 13, { color: R.storm ? 0xff8a70 : 0xa8d0ff, align: 'c' }); }
+      else if (car.bestLap) drawText(ctx, 'BÄSTA ' + fmtTime(car.bestLap), vw / 2, 13, { color: 0xa8d0ff, align: 'c' });
       // vapen och nitro
       this.weaponPanel(ctx, vw, vh, t, car);
       // minikarta
@@ -194,8 +200,8 @@ export class Hud {
     // (på pekskärm ligger styrknapparna där – tidtabellen och varvet överst räcker)
     if (!input.touch) {
       this.drawMap(ctx, 4, vh - this.map.MH - 34, t, car);
-      drawText(ctx, `VARV`, 6, vh - 30, { color: 0xd8d4e0 });
-      drawText(ctx, `${lapN}/${R.laps}`, 6, vh - 22, { big: true, scale: 2 });
+      if (R.mode === 'arena') { drawText(ctx, 'LIV', 6, vh - 30, { color: 0xd8d4e0 }); this.liv(ctx, 6, vh - 22, car.liv ?? 0); }
+      else { drawText(ctx, `VARV`, 6, vh - 30, { color: 0xd8d4e0 }); drawText(ctx, `${lapN}/${R.laps}`, 6, vh - 22, { big: true, scale: 2 }); }
     }
     // startljus
     if (time && (R.phase === 'countdown' || R.raceTime < 4)) {

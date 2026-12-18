@@ -693,6 +693,19 @@ export const T = {
 "UPPLÅST – PÅ ALLA BILAR": "DÉBLOQUÉ – SUR TOUTES LES VOITURES",
 "SLÅ RIVALEN I ETT GP FÖR ATT LÅSA UPP": "BATS UN RIVAL DANS UN GP POUR DÉBLOQUER",
 "RACERRAND": "BANDES DE COURSE",
+"ARENAN": "ARÈNE",
+"LOPP": "COURSE",
+"LIV": "VIES",
+"ARENAN: 3 LIV VAR – SISTA BILEN KVAR VINNER": "ARÈNE : 3 VIES CHACUN – LA DERNIÈRE VOITURE GAGNE",
+"EFTER 60 S KOMMER STORMEN": "APRÈS 60 S, LA TEMPÊTE ARRIVE",
+"VANLIGT LOPP MED VARV": "COURSE NORMALE AVEC DES TOURS",
+"LOPP ELLER ARENA": "COURSE OU ARÈNE",
+"DU ÄR UTE UR ARENAN!": "TU ES ÉLIMINÉ DE L'ARÈNE !",
+"SISTA LIVET!": "DERNIÈRE VIE !",
+"STORMEN KOMMER!": "LA TEMPÊTE ARRIVE !",
+"ALLA BILAR TAPPAR HÄLSA – SLÅ UT DE ANDRA!": "TOUTES LES VOITURES PERDENT DE LA VIE – DÉTRUIS LES AUTRES !",
+"HÖLL UT": "TENU",
+"SLOG UT": "DÉTRUITS",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Ta série de $1 jours se termine à minuit. Une course suffit."],
@@ -893,5 +906,10 @@ export const PAT = [
 ["DU LÅG FÖRE RIVALEN (.+)!", "TU AS FINI DEVANT TON RIVAL $1 !"],
 ["DU SLOG RIVALEN (.+)!", "TU AS BATTU TON RIVAL $1 !"],
 ["RIVAL: (.+) – (\\d+) P MOT DINA (\\d+) P", "RIVAL : $1 – $2 PTS CONTRE TES $3 PTS"],
-["\\+(\\d+) GULD", "+$1 OR"]
+["\\+(\\d+) GULD", "+$1 OR"],
+["(\\d) LIV KVAR", "$1 VIES RESTANTES"],
+["(.+) ÄR UTE · (\\d+) BILAR KVAR", "$1 EST ÉLIMINÉ · $2 VOITURES RESTANTES"],
+["(.+) ÄR UTE", "$1 EST ÉLIMINÉ"],
+["(\\d+) BILAR KVAR", "$1 VOITURES RESTANTES"],
+["ARENAN – (.+)", "ARÈNE – $1"]
 ];

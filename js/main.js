@@ -276,10 +276,13 @@ function onEvent(type, a, b, c) {
       if (a === P) {
         // m9: vem som slog ut dig, och första gången tipset om reparation
         hud.say(b && b !== P ? `UTSLAGEN AV ${b.name.toUpperCase()}!` : 'UTSLAGEN!', 2, GRAD.red); G.cam.shake = 0.5;
+        if (R.mode === 'arena') hud.say(a.ute ? 'DU ÄR UTE UR ARENAN!' : a.liv === 1 ? 'SISTA LIVET!' : `${a.liv} LIV KVAR`, 2.4, a.ute ? GRAD.red : GRAD.white, false);
         if (!save.utslagenTips && R.mode !== 'attract') { save.utslagenTips = true; persist(); hud.say('TIPS: KÖR ÖVER REPARATION NÄR SKADAN BLINKAR RÖTT', 4, GRAD.white, false); }
       }
       else if (b && b === P) { hud.say(`${a.name.toUpperCase()} UTSLAGEN  +150 KR`, 2, GRAD.green, false); }
+      if (R.mode === 'arena' && a.ute && a !== P && !P?.ute) { const kvar = R.cars.filter((c) => !c.ute).length; hud.say(kvar > 1 ? `${a.name.toUpperCase()} ÄR UTE · ${kvar} BILAR KVAR` : `${a.name.toUpperCase()} ÄR UTE`, 2.4, GRAD.gold, false); }
       break;
+    case 'storm': if (!att) { hud.say('STORMEN KOMMER!', 2.5, GRAD.fire); hud.say('ALLA BILAR TAPPAR HÄLSA – SLÅ UT DE ANDRA!', 3.5, GRAD.white, false); sfx('final'); } break;
     case 'splash': sfx('splash', v(a)); if (a === P) hud.say('PLASK!', 1.6, GRAD.blue); break;
     case 'crash': sfx('crash', Math.min(1, b / 200) * v(a)); if ((a === P || c === P) && b > 90) G.cam.shake = Math.min(0.35, b / 600); break;
     case 'bump': sfx('bump', Math.min(1, b / 150) * v(a)); if (a === P) G.cam.shake = 0.15; break;
@@ -465,7 +468,7 @@ function mainMenu() {
     { id: 'play', ok: () => { sfx('ok'); playNext(); }, draw: drawPlayBtn },
     { id: 'daily', ok: () => { sfx('ok'); startChallenge(); }, draw: tile('star', 'DAGENS UTMANING', () => (challengeDone() ? 'KLAR' : '+1 000 KR'), () => (challengeDone() ? 0x7ae06a : 0xffe080), () => (challengeDone() ? null : 'dot')) },
     { id: 'friends', ok: () => { sfx('ok'); openFriends(); }, draw: tile('friends', 'SPELA MED KOMPISAR', () => (online() ? online() + ' INNE' : '+25 % IHOP'), () => (online() ? 0x7ae06a : 0x9a94b0), () => (online() ? ['' + online(), '#2f9a44'] : null)) },
-    { id: 'quick', ok: () => { sfx('ok'); G.menu = quickMenu(); G.state = 'sub'; }, draw: tile('flag', 'SNABBT LOPP', () => 'VÄLJ BANA', () => 0x9a94b0) },
+    { id: 'quick', ok: () => { sfx('ok'); G.menu = quickMenu(); G.state = 'sub'; }, draw: tile('flag', 'SNABBT LOPP', () => 'LOPP ELLER ARENA', () => 0x9a94b0) },
     { id: 'time', ok: () => { sfx('ok'); G.menu = timeMenu(); G.state = 'sub'; }, draw: tile('watch', 'TIDSJAKT', () => 'ENSAM PÅ BANAN', () => 0x9a94b0) },
     { id: 'f1', ok: () => { sfx('ok'); G.menu = gpMenu(); G.state = 'gp'; }, draw: tile('f1', 'FORMEL 1', () => 'INGA VAPEN – DÄCK, DEPÅ OCH DRS', () => 0x9a94b0) },
     { id: 'garage', ok: () => { sfx('ok'); openGarage(() => go('menu')); }, draw: tab('car', 'GARAGET', () => `${Object.keys(save.garage).length}/${ALL_CARS.length}`) },
@@ -704,7 +707,7 @@ function preRace() {
   ], { w: 250, back: () => { openLadder(); } });
   G.state = 'sub';
 }
-let qTrack = 0, qLaps = 3, qLevel = 1, qRev = true, qNight = false, qCars = 6;
+let qTrack = 0, qLaps = 3, qLevel = 1, qRev = true, qNight = false, qCars = 6, qArena = false;
 const LEVELS = ['LÄTT', 'MEDEL', 'SVÅR', 'GALET'];
 const qId = () => BASE_TRACKS[qTrack] + (qRev ? '_r' : '') + (qNight ? '_n' : '');
 const trackItems = () => [
@@ -714,11 +717,12 @@ const trackItems = () => [
 ];
 function quickMenu() {
   return new Menu('SNABBT LOPP', [
+    { label: 'LÄGE', value: () => (qArena ? 'ARENAN' : 'LOPP'), vcol: () => (qArena ? 0xff8a70 : 0xffe080), left: () => { qArena = !qArena; }, right: () => { qArena = !qArena; }, ok: () => { qArena = !qArena; }, info: () => (qArena ? ['ARENAN: 3 LIV VAR – SISTA BILEN KVAR VINNER', 'EFTER 60 S KOMMER STORMEN'] : 'VANLIGT LOPP MED VARV') },
     ...trackItems(),
-    { label: 'VARV', value: () => qLaps, left: () => { qLaps = Math.max(1, qLaps - 1); }, right: () => { qLaps = Math.min(9, qLaps + 1); } },
+    { label: 'VARV', dis: () => qArena, value: () => (qArena ? '–' : qLaps), left: () => { qLaps = Math.max(1, qLaps - 1); }, right: () => { qLaps = Math.min(9, qLaps + 1); } },
     { label: 'MOTSTÅNDARE', value: () => LEVELS[qLevel], left: () => { qLevel = (qLevel + 3) % 4; }, right: () => { qLevel = (qLevel + 1) % 4; } },
     { label: 'ANTAL BILAR', value: () => qCars + 1, left: () => { qCars = Math.max(1, qCars - 1); }, right: () => { qCars = Math.min(9, qCars + 1); } },
-    { label: 'KÖR!', ok: () => { sfx('ok'); startRace({ track: qId(), laps: qLaps, mode: 'race', opponents: makeOpponents(CUPS[Math.min(CUPS.length - 1, qLevel)], qCars), prizeMul: 0.4 }); }, info: () => { const m = stjMal(qId()); return m ? [`STJÄRNOR PÅ BANAN: ${stjAntal(stjHar(qId()))}/3`, stjTexter(m).map(tr).join(' · ')] : 'SNABBA LOPP GER LÄGRE PRISPENGAR.'; } },
+    { label: 'KÖR!', ok: () => { sfx('ok'); if (qArena) st8('arena_start'); startRace({ track: qId(), laps: qArena ? 99 : qLaps, mode: qArena ? 'arena' : 'race', opponents: makeOpponents(CUPS[Math.min(CUPS.length - 1, qLevel)], qCars), prizeMul: 0.4 }); }, info: () => { if (qArena) return ['ARENAN: 3 LIV VAR – SISTA BILEN KVAR VINNER', 'EFTER 60 S KOMMER STORMEN']; const m = stjMal(qId()); return m ? [`STJÄRNOR PÅ BANAN: ${stjAntal(stjHar(qId()))}/3`, stjTexter(m).map(tr).join(' · ')] : 'SNABBA LOPP GER LÄGRE PRISPENGAR.'; } },
     { label: 'TILLBAKA', ok: backToMain },
   ], { w: 280, back: backToMain, rowH: 14 });
 }
@@ -910,6 +914,7 @@ function showResults() {
     res.xp = raceXP(res.place); res.levels = passXP(res.xp);
     if (res.place === 1) notisVinst();
     if (cfg.challenge) res.challenge = challengeCheck(cfg.challenge, res);
+    if (cfg.mode === 'arena') st8('arena_plats:' + res.place);
     if (stjGaller(cfg)) { res.stj = stjRakna(cfg.track, { place: res.place, kills: res.kills, pickup: res.pickup, wrecks: P.wrecks || 0, best: P.bestLap }); stjToast(res.stj); }
     if (cfg.online) afterOnline();
     if (P.bestLap && (!save.records[cfg.track] || P.bestLap < save.records[cfg.track])) save.records[cfg.track] = P.bestLap;
@@ -982,8 +987,9 @@ function drawResults(t) {
     if (res.t0 == null) res.t0 = t;
     const rt = t - res.t0, ease = (x) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
     const glid = Math.round((1 - ease((rt - 0.15) / 0.45)) * (W + 20)), upp = ease((rt - 0.4) / 1.1);
-    drawText(ctx, 'RESULTAT – ' + trackName(res.cfg.track), VW / 2, 18, { big: true, grad: GRAD.gold, align: 'c' });
-    drawText(ctx, 'FÖRARE', X + 30, 34, { color: 0x9a94b0 }); drawText(ctx, 'TID', X + W * 0.5, 34, { color: 0x9a94b0 }); drawText(ctx, 'BÄSTA VARV', X + W * 0.68, 34, { color: 0x9a94b0 }); drawText(ctx, 'PRIS', X + W - 10, 34, { color: 0x9a94b0, align: 'r' });
+    const arena = res.cfg.mode === 'arena';
+    drawText(ctx, (arena ? 'ARENAN – ' : 'RESULTAT – ') + trackName(res.cfg.track), VW / 2, 18, { big: true, grad: GRAD.gold, align: 'c' });
+    drawText(ctx, 'FÖRARE', X + 30, 34, { color: 0x9a94b0 }); drawText(ctx, arena ? 'HÖLL UT' : 'TID', X + W * 0.5, 34, { color: 0x9a94b0 }); drawText(ctx, arena ? 'SLOG UT' : 'BÄSTA VARV', X + W * 0.68, 34, { color: 0x9a94b0 }); drawText(ctx, 'PRIS', X + W - 10, 34, { color: 0x9a94b0, align: 'r' });
     res.rows.forEach((r, k) => {
       const y = 46 + k * RH;
       if (r.me && glid) { ctx.save(); ctx.beginPath(); ctx.rect(X + 2, y - 4, W - 4, RH + 2); ctx.clip(); ctx.translate(glid, 0); }
@@ -992,7 +998,7 @@ function drawResults(t) {
       ctx.fillStyle = '#1a1426'; ctx.fillRect(X + 22, y - 1, 6, 7); ctx.fillStyle = css(r.color); ctx.fillRect(X + 23, y, 4, 5);
       drawText(ctx, r.name, X + 32, y, { color: 0xffffff });
       drawText(ctx, fmtTime(r.time), X + W * 0.5, y, { color: 0xd8d4e8 });
-      drawText(ctx, fmtTime(r.best), X + W * 0.68, y, { color: 0xd8d4e8 });
+      drawText(ctx, arena ? String(r.kills || 0) : fmtTime(r.best), X + W * 0.68, y, { color: 0xd8d4e8 });
       drawText(ctx, r.prize + ' KR', X + W - 10, y, { color: 0xffe080, align: 'r' });
       if (r.me && glid) ctx.restore();
     });
