@@ -19,11 +19,12 @@ import { css } from './pix.js?v=7';
 import { Host, Client, snapshot } from './net.js?v=7';
 import { Mirror } from './mirror.js?v=7';
 import { buildTrack } from './trackgeo.js?v=7';
+import { SPOKE_DT, egetSpoke, sparaEget, sampel, lage as spokeLage, avkoda, koda } from './spoke.js?v=7';
 import { makeAI } from './ai.js?v=7';
 import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey, marsHar, marsSamling } from './prog.js?v=7';
 import { HANDELSE, aktiv as handelseAktiv, taGava, uppdragVunnet, uppdragKlart, dagNr, dagar as handelseDagar, isMars } from './handelse.js?v=7';
 import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=7';
-import { V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, bytNamn } from './vanner.js?v=7';
+import { spokeSpara, spokeVan, V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, bytNamn } from './vanner.js?v=7';
 import { FLERSPEL_RESERV } from './flerspel-lista.js?v=7';
 import { gcLogin, gcScore, gcAchieve, gcShow, gcState } from './gamecenter.js?v=7';
 import { betygOgonblick, betygsatt } from './betyg.js?v=7';
@@ -256,8 +257,8 @@ function onEvent(type, a, b, c) {
   switch (type) {
     case 'count': if (!att) sfx('count'); break;
     case 'go': if (!att) sfx('go'); break;
-    case 'lap': if (a === P) { if (b === R.laps - 1) { hud.say('SISTA VARVET!', 2, GRAD.fire); sfx('final'); } else { hud.say('VARV ' + (b + 1), 1.4, GRAD.white); sfx('lap'); } } break;
-    case 'finish': if (a === P) { if (R.f1 && R.mode === 'time') hud.say('KVALET ÄR KLART', 3, GRAD.gold); else if (NET.role) hud.say('MÅL! ' + ordinal(b), 4, b === 1 ? GRAD.gold : GRAD.white); else hud.maal = { t: 0, place: b }; sfx('finish'); if (b === 1 && R.mode !== 'time') segerBild(R); } break;
+    case 'lap': if (a === P && G.spokeRec) spokeVarv(R, P); if (a === P) { if (b === R.laps - 1) { hud.say('SISTA VARVET!', 2, GRAD.fire); sfx('final'); } else { hud.say('VARV ' + (b + 1), 1.4, GRAD.white); sfx('lap'); } } break;
+    case 'finish': if (a === P && G.spokeRec && R.mode === 'time') spokeVarv(R, P); if (a === P) { if (R.f1 && R.mode === 'time') hud.say('KVALET ÄR KLART', 3, GRAD.gold); else if (NET.role) hud.say('MÅL! ' + ordinal(b), 4, b === 1 ? GRAD.gold : GRAD.white); else hud.maal = { t: 0, place: b }; sfx('finish'); if (b === 1 && R.mode !== 'time') segerBild(R); } break;
     case 'light': if (!att) sfx('light'); break;
     case 'pitin': if (a === P) hud.say('DEPÅN – FARTBEGRÄNSAREN PÅ', 1.6, GRAD.gold, false); break;
     case 'pitstop': sfx('airgun', v(a) * (a === P ? 1 : 0.6)); break;
@@ -430,6 +431,7 @@ async function startRace(cfg) {
   R.markera = G.coach ? 'pil' : 'ring';   // m6/a5: DU-pil de tre första loppen, sedan en tunn ring
   if (cfg.quali) R.poleRef = Math.min(...gpField(cfg.gp).filter((c) => !c.isPlayer).map((c) => lapEstimate(w.T, f1Stats(teamById(c.team).perf), c.skill)));
   if (NET.role === 'guest') { NET.mirror = new Mirror(R, cfg.myIndex); }
+  spokeStart(R, cfg);
   const pl = R.player;
   G.cam.x = pl.x; G.cam.y = pl.y; G.cam.z = pl.z;
   // förrendera bilarna i bitar och vänta in rutorna runt start
@@ -730,6 +732,7 @@ function timeMenu() {
   return new Menu('TIDSJAKT', [
     ...trackItems(),
     { label: 'REKORD', value: () => fmtTime(save.records[qId()]) },
+    { label: 'SPÖKE', value: () => (save.spokeAv ? 'AV' : 'PÅ'), left: () => { save.spokeAv = !save.spokeAv; persist(); }, right: () => { save.spokeAv = !save.spokeAv; persist(); }, ok: () => { save.spokeAv = !save.spokeAv; persist(); }, info: () => (save.spokeAv ? 'INGET SPÖKE PÅ BANAN' : ['EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV', 'I VECKANS GP: DEN SNABBASTE VÄNNENS']) },
     { label: 'VECKANS GP', value: () => trackName(weeklyTrack()), ok: () => { sfx('ok'); openWeekly(); }, info: () => 'BÄSTA TID PÅ VECKANS BANA BLAND DINA VÄNNER' },
     { label: 'KÖR!', ok: () => { sfx('ok'); startRace({ track: qId(), laps: 5, mode: 'time', opponents: [], prizeMul: 0 }); } },
     { label: 'TILLBAKA', ok: backToMain },
@@ -1120,6 +1123,47 @@ async function delaSeger(res) {
   const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Kurvkungen' }) : 'avbruten';
   if (r === 'kopierad') toast('LÄNKEN ÄR KOPIERAD', GRAD.green);
   st8('dela_seger:text');
+}
+// ---------- s2: spöket i tidsjakten – ditt bästa varv, eller den snabbaste vännens i Veckans GP ----------
+const bilNyckel = () => { const g = save.garage[save.car] || {}; return `${save.car}|${(g.color ?? 0xd8282c).toString(16)}|${g.pattern || 'rander'}`; };
+function spokeBil(bil) {
+  const [model, f, pat] = String(bil || bilNyckel()).split('|');
+  const ok = CARS[model] ? model : save.car;
+  return { model: CARS[ok]?.model || ok, look: { pal: palette(parseInt(f, 16) || 0xd8282c), pattern: PATTERNS[pat] ? pat : 'rander', spoiler: false, ramm: 0 } };
+}
+function spokeStart(R, cfg) {
+  G.spokeRec = null; R.spoke = null;
+  if (cfg.mode !== 'time' || cfg.f1 || NET.role || !R.player) return;
+  G.spokeRec = []; G.spokeLast = -1;
+  if (save.spokeAv) return;
+  const eget = egetSpoke(cfg.track);
+  if (eget && eget.s) R.spoke = { s: eget.s, tid: eget.tid, ...spokeBil(eget.bil), namn: null, eget: true };
+  if (cfg.weekly && V.kod) spokeVan(cfg.track).then((v) => {
+    const s = v && avkoda(v.d);
+    if (!s || G.race !== R) return;
+    R.spoke = { s, tid: v.tid / 1000, ...spokeBil(v.bil), namn: String(v.namn || '').toUpperCase().slice(0, 14), eget: false };
+    st8('spoke_van');
+    if (R.phase === 'countdown' || R.raceTime < 3) G.hud.say(`SPÖKE: ${R.spoke.namn} ${fmtTime(R.spoke.tid)}`, 2.6, GRAD.blue, false);
+  });
+}
+function spokeTick(R, P) {
+  const lapT = R.phase === 'race' ? R.raceTime - (P.lapStart || 0) : 0;
+  if (R.phase === 'race' && !P.finished && lapT - G.spokeLast >= SPOKE_DT - 1e-6) { G.spokeRec.push(sampel(lapT, P)); G.spokeLast = lapT; }
+  if (R.spoke) R.spoke.pos = spokeLage(R.spoke, lapT);
+}
+function spokeVarv(R, P) {
+  const lt = P.lapTimes[P.lapTimes.length - 1], rec = G.spokeRec;
+  G.spokeRec = []; G.spokeLast = -1;
+  if (!lt || rec.length < 20) return;
+  rec.push(sampel(lt, P));
+  if (R.spoke && R.spoke.tid) { const d = lt - R.spoke.tid; G.hud.say(`MOT SPÖKET ${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(2)} S`, 2.2, d < 0 ? GRAD.green : GRAD.red, false); }
+  const eget = egetSpoke(G.cfg.track);
+  if (!eget || lt < eget.tid) {
+    sparaEget(G.cfg.track, lt, rec, bilNyckel());
+    if (V.kod) spokeSpara(G.cfg.track, lt, koda(rec), bilNyckel());
+    st8('spoke_nytt');
+    if (!R.spoke || R.spoke.eget) R.spoke = { s: rec, tid: lt, ...spokeBil(), namn: null, eget: true };
+  }
 }
 // ---------- s4: rivalen i varje GP – en namngiven förare med egen bil som utmanar och hånar dig ----------
 // Rivalen är cupens skickligaste datorförare (lite vassare än förut). Slår du rivalen i GP:ts slutställning får du
@@ -2590,6 +2634,7 @@ function frameBody(now) {
     if (R.player && R.mode !== 'attract') {   // m10: pil mot vägen när bilen varit utanför banan en stund
       const Pl = R.player, ute = G.state === 'race' && R.phase === 'race' && !Pl.finished && Pl.wreckT <= 0 && !['road', 'shoulder', 'hover'].includes(Pl.surf) && Math.abs(Pl.d) > Pl.hw + 4;
       G.uteT = ute ? (G.uteT || 0) + dt : 0; R.vagPil = G.uteT > 1.2;
+      if (G.spokeRec) spokeTick(R, Pl);
       // s4: rivalen hånar dig när GO! har slocknat
       if (!R.rivalSagt && R.raceTime > 1.5 && G.cfg?.champ && rivalNamn()) { R.rivalSagt = true; G.hud.say(`${rivalNamn().toUpperCase()}: «${tr(RIVAL_START[(save.champ.race || 0) % RIVAL_START.length])}»`, 3.5, GRAD.fire, false); }
     }

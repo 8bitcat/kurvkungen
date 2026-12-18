@@ -122,7 +122,7 @@ export default {
   },
 };
 const VAGAR = new Set(['/registrera', '/token', '/van/lagg-till', '/van/ta-bort', '/van/lista', '/inne', '/bjud', '/lopp', '/present',
-  '/brevlada', '/forsta-gp', '/rekord', '/topplista', '/veckotid']);
+  '/brevlada', '/forsta-gp', '/rekord', '/topplista', '/veckotid', '/spoke/spara', '/spoke/van']);
 
 // ---------- Hubben: allt som sparas, i SQLite ----------
 // spelare  kod (vänkod), h = sha256(hemlig), namn, vervad_av, belonade (värvningar som gett guld), gp (första GP klart),
@@ -155,6 +155,8 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS veckotid (vecka TEXT NOT NULL, bana TEXT NOT NULL, kod TEXT NOT NULL, tid INTEGER NOT NULL, t INTEGER NOT NULL,
         PRIMARY KEY (vecka, bana, kod));
       CREATE TABLE IF NOT EXISTS bjudlogg (kod TEXT NOT NULL, t INTEGER NOT NULL, n INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS spoke (kod TEXT NOT NULL, bana TEXT NOT NULL, tid INTEGER NOT NULL, d TEXT NOT NULL, bil TEXT, t INTEGER NOT NULL,
+        PRIMARY KEY (kod, bana));
       CREATE INDEX IF NOT EXISTS bjudlogg_kod ON bjudlogg (kod, t);
     `);
   }
@@ -338,6 +340,23 @@ export class Hub extends DurableObject {
         return ok({ plats: this.topplista(mig, bana, vecka).findIndex((r) => r.du) + 1 });
       }
 
+      // s2: spöket i tidsjakten – bästa varvet per spelare och bana (positionerna som «t,x,y,z,a;…», högst 60 000 tecken)
+      case '/spoke/spara': {
+        const bana = String(d.bana || ''), tid = Math.round(+d.tid), data = String(d.d || ''), bil = ren(d.bil, 40) || null;
+        if (!BANA_RE.test(bana) || !(tid > 0 && tid < 36e5) || data.length < 20 || data.length > 60000 || !/^[-0-9,;]+$/.test(data)) return fel('ogiltigt spöke');
+        const forr = this.rad('SELECT tid FROM spoke WHERE kod = ? AND bana = ?', mig, bana);
+        if (forr && forr.tid <= tid) return ok({ sparad: false });
+        this.sql.exec('INSERT OR REPLACE INTO spoke (kod, bana, tid, d, bil, t) VALUES (?, ?, ?, ?, ?, ?)', mig, bana, tid, data, bil, nu);
+        return ok({ sparad: true });
+      }
+      case '/spoke/van': {   // den snabbaste vännens spöke på banan
+        const bana = String(d.bana || '');
+        if (!BANA_RE.test(bana)) return fel('ogiltig bana');
+        const r = this.rad(`SELECT s.kod, p.namn, s.tid, s.d, s.bil FROM spoke s JOIN vanner v ON v.b = s.kod AND v.a = ? JOIN spelare p ON p.kod = s.kod
+            WHERE s.bana = ? ORDER BY s.tid, s.t LIMIT 1`, mig, bana);
+        return ok({ spoke: r ? { kod: r.kod, namn: r.namn, tid: r.tid, d: r.d, bil: r.bil } : null });
+      }
+
       case '/topplista': {
         const bana = String(d.bana || ''), vecka = String(d.vecka || '');
         if (!BANA_RE.test(bana) || !VECKA_RE.test(vecka)) return fel('ogiltig bana eller vecka');
@@ -372,7 +391,7 @@ export class Hub extends DurableObject {
     if (!koder.length) return { borttagna: 0 };
     const q = koder.map(() => '?').join(', ');
     const n = this.rad(`SELECT COUNT(*) AS n FROM spelare WHERE kod IN (${q})`, ...koder).n;
-    for (const [tab, villkor] of [['tokens', 'kod'], ['brevlada', 'kod'], ['rekord', 'kod'], ['veckotid', 'kod'], ['bjudlogg', 'kod'], ['spelare', 'kod']])
+    for (const [tab, villkor] of [['tokens', 'kod'], ['brevlada', 'kod'], ['rekord', 'kod'], ['veckotid', 'kod'], ['bjudlogg', 'kod'], ['spoke', 'kod'], ['spelare', 'kod']])
       this.sql.exec(`DELETE FROM ${tab} WHERE ${villkor} IN (${q})`, ...koder);
     this.sql.exec(`DELETE FROM brevlada WHERE fran IN (${q})`, ...koder);
     for (const tab of ['vanner', 'par']) this.sql.exec(`DELETE FROM ${tab} WHERE a IN (${q}) OR b IN (${q})`, ...koder, ...koder);

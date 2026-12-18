@@ -706,6 +706,10 @@ export const T = {
 "ALLA BILAR TAPPAR HÄLSA – SLÅ UT DE ANDRA!": "TOUTES LES VOITURES PERDENT DE LA VIE – DÉTRUIS LES AUTRES !",
 "HÖLL UT": "TENU",
 "SLOG UT": "DÉTRUITS",
+"SPÖKE": "FANTÔME",
+"INGET SPÖKE PÅ BANAN": "PAS DE FANTÔME SUR LE CIRCUIT",
+"EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "UNE VOITURE TRANSPARENTE ROULE TON MEILLEUR TOUR",
+"I VECKANS GP: DEN SNABBASTE VÄNNENS": "DANS LE GP DE LA SEMAINE : CELUI DE TON AMI LE PLUS RAPIDE",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Ta série de $1 jours se termine à minuit. Une course suffit."],
@@ -911,5 +915,7 @@ export const PAT = [
 ["(.+) ÄR UTE · (\\d+) BILAR KVAR", "$1 EST ÉLIMINÉ · $2 VOITURES RESTANTES"],
 ["(.+) ÄR UTE", "$1 EST ÉLIMINÉ"],
 ["(\\d+) BILAR KVAR", "$1 VOITURES RESTANTES"],
-["ARENAN – (.+)", "ARÈNE – $1"]
+["ARENAN – (.+)", "ARÈNE – $1"],
+["MOT SPÖKET ([−+][\\d.]+) S", "CONTRE FANTÔME $1 S"],
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "FANTÔME : $1 $2"]
 ];

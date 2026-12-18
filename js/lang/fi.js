@@ -704,6 +704,10 @@ export const T = {
 "ALLA BILAR TAPPAR HÄLSA – SLÅ UT DE ANDRA!": "KAIKKI AUTOT MENETTÄVÄT KUNTOA – ROMUTA MUUT!",
 "HÖLL UT": "KESTI",
 "SLOG UT": "ROMUTTI",
+"SPÖKE": "HAAMU",
+"INGET SPÖKE PÅ BANAN": "EI HAAMUA RADALLA",
+"EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "LÄPINÄKYVÄ AUTO AJAA PARHAAN KIERROKSESI",
+"I VECKANS GP: DEN SNABBASTE VÄNNENS": "VIIKON GP:SSÄ: NOPEIMMAN KAVERIN",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KUNINGASPASSI +$1 XP  ·  TASO $2!  ·  PÄIVÄN HAASTE TEHTY! +1 000 CR +5 KULTAA"],
@@ -908,5 +912,7 @@ export const PAT = [
 ["(.+) ÄR UTE · (\\d+) BILAR KVAR", "$1 PUTOSI · $2 AUTOA JÄLJELLÄ"],
 ["(.+) ÄR UTE", "$1 PUTOSI"],
 ["(\\d+) BILAR KVAR", "$1 AUTOA JÄLJELLÄ"],
-["ARENAN – (.+)", "AREENA – $1"]
+["ARENAN – (.+)", "AREENA – $1"],
+["MOT SPÖKET ([−+][\\d.]+) S", "HAAMUA VASTAAN $1 S"],
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "HAAMU: $1 $2"]
 ];

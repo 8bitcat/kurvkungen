@@ -704,6 +704,10 @@ export const T = {
 "ALLA BILAR TAPPAR HÄLSA – SLÅ UT DE ANDRA!": "VŠECHNA AUTA ZTRÁCEJÍ ZDRAVÍ – VYŘAĎ OSTATNÍ!",
 "HÖLL UT": "VYDRŽEL",
 "SLOG UT": "VYŘADIL",
+"SPÖKE": "DUCH",
+"INGET SPÖKE PÅ BANAN": "ŽÁDNÝ DUCH NA TRATI",
+"EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "PRŮHLEDNÉ AUTO JEDE TVOJE NEJLEPŠÍ KOLO",
+"I VECKANS GP: DEN SNABBASTE VÄNNENS": "VE TÝDENNÍ GP: NEJRYCHLEJŠÍHO KAMARÁDA",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRÁLOVSKÝ PAS +$1 XP  ·  ÚROVEŇ $2!  ·  DENNÍ VÝZVA SPLNĚNA! +1 000 KR +5 ZLATA"],
@@ -906,5 +910,7 @@ export const PAT = [
 ["(.+) ÄR UTE · (\\d+) BILAR KVAR", "$1 VYPADL · ZBÝVÁ $2 AUT"],
 ["(.+) ÄR UTE", "$1 VYPADL"],
 ["(\\d+) BILAR KVAR", "ZBÝVÁ $1 AUT"],
-["ARENAN – (.+)", "ARÉNA – $1"]
+["ARENAN – (.+)", "ARÉNA – $1"],
+["MOT SPÖKET ([−+][\\d.]+) S", "PROTI DUCHOVI $1 S"],
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "DUCH: $1 $2"]
 ];

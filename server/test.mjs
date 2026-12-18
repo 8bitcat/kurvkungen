@@ -154,6 +154,21 @@ try {
   ok(r.j.rader?.map((x) => x.kod).join() === [A.kod, B.kod].join(), `B:s topplista (C är inte B:s vän): ${r.j.rader?.length} rader`);
   ok((await api('/topplista', { hemlig: A.h, bana: 'test-bana', vecka: '2026-50' })).status === 400, 'ogiltig vecka → 400');
 
+  // ---------- s2: spöket ----------
+  console.log('\n— Spöket i tidsjakten');
+  const spd = Array.from({ length: 30 }, (_, k) => `${k * 10},${100 + k},${200 - k},0,${k}`).join(';');
+  r = await api('/spoke/spara', { hemlig: B.h, bana: 'test-bana', tid: 30000, d: spd, bil: 'pirat|d8282c|rander' });
+  ok(r.status === 200 && r.j.sparad === true, 'B sparar spöke 30,0 s');
+  r = await api('/spoke/spara', { hemlig: C.h, bana: 'test-bana', tid: 29000, d: spd, bil: 'komet|2a5ad8|flammor' });
+  ok(r.status === 200 && r.j.sparad === true, 'C sparar spöke 29,0 s');
+  r = await api('/spoke/spara', { hemlig: B.h, bana: 'test-bana', tid: 31000, d: spd });
+  ok(r.status === 200 && r.j.sparad === false, 'B:s sämre varv sparas inte');
+  r = await api('/spoke/van', { hemlig: A.h, bana: 'test-bana' });
+  ok(r.status === 200 && r.j.spoke?.kod === C.kod && r.j.spoke.tid === 29000 && r.j.spoke.d === spd && r.j.spoke.bil === 'komet|2a5ad8|flammor', `A får den snabbaste vännens spöke (${r.j.spoke?.namn} ${r.j.spoke?.tid})`);
+  r = await api('/spoke/van', { hemlig: A.h, bana: 'annan-bana' });
+  ok(r.status === 200 && r.j.spoke === null, 'ingen vän har spöke på banan → null');
+  ok((await api('/spoke/spara', { hemlig: A.h, bana: 'test-bana', tid: 1000, d: 'x<script>' })).status === 400, 'trasigt spöke → 400');
+
   // ---------- ta bort vän ----------
   console.log('\n— Ta bort vän');
   r = await api('/van/ta-bort', { hemlig: A.h, kod: C.kod });

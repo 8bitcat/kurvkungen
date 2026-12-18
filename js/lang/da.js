@@ -704,6 +704,10 @@ export const T = {
 "ALLA BILAR TAPPAR HÄLSA – SLÅ UT DE ANDRA!": "ALLE BILER MISTER LIV – SLÅ DE ANDRE UD!",
 "HÖLL UT": "HOLDT UD",
 "SLOG UT": "SLOG UD",
+"SPÖKE": "SPØGELSE",
+"INGET SPÖKE PÅ BANAN": "INTET SPØGELSE PÅ BANEN",
+"EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "EN GENNEMSIGTIG BIL KØRER DIN BEDSTE OMGANG",
+"I VECKANS GP: DEN SNABBASTE VÄNNENS": "I UGENS GP: DEN HURTIGSTE VENS",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KONGEPASSET +$1 XP  ·  NIVEAU $2!  ·  DAGENS UDFORDRING KLARET! +1 000 KR +5 GULD"],
@@ -906,5 +910,7 @@ export const PAT = [
 ["(.+) ÄR UTE · (\\d+) BILAR KVAR", "$1 ER UDE · $2 BILER TILBAGE"],
 ["(.+) ÄR UTE", "$1 ER UDE"],
 ["(\\d+) BILAR KVAR", "$1 BILER TILBAGE"],
-["ARENAN – (.+)", "ARENAEN – $1"]
+["ARENAN – (.+)", "ARENAEN – $1"],
+["MOT SPÖKET ([−+][\\d.]+) S", "MOD SPØGELSET $1 S"],
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "SPØGELSE: $1 $2"]
 ];

@@ -704,6 +704,10 @@ export const T = {
 "ALLA BILAR TAPPAR HÄLSA – SLÅ UT DE ANDRA!": "TÜM ARABALAR CAN KAYBEDER – DİĞERLERİNİ HURDAYA ÇEVİR!",
 "HÖLL UT": "DAYANDI",
 "SLOG UT": "HURDA",
+"SPÖKE": "HAYALET",
+"INGET SPÖKE PÅ BANAN": "PİSTTE HAYALET YOK",
+"EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "SAYDAM BİR ARABA EN İYİ TURUNU SÜRER",
+"I VECKANS GP: DEN SNABBASTE VÄNNENS": "HAFTANIN GP'SİNDE: EN HIZLI ARKADAŞININ",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRAL PASI +$1 XP  ·  SEVİYE $2!  ·  GÜNLÜK MÜCADELE TAMAM! +1 000 KR +5 ALTIN"],
@@ -906,5 +910,7 @@ export const PAT = [
 ["(.+) ÄR UTE · (\\d+) BILAR KVAR", "$1 ELENDİ · $2 ARABA KALDI"],
 ["(.+) ÄR UTE", "$1 ELENDİ"],
 ["(\\d+) BILAR KVAR", "$1 ARABA KALDI"],
-["ARENAN – (.+)", "ARENA – $1"]
+["ARENAN – (.+)", "ARENA – $1"],
+["MOT SPÖKET ([−+][\\d.]+) S", "HAYALETE GÖRE $1 SN"],
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "HAYALET: $1 $2"]
 ];

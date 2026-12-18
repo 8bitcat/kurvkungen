@@ -704,6 +704,10 @@ export const EN = {
 "ALLA BILAR TAPPAR HÄLSA – SLÅ UT DE ANDRA!": "ALL CARS LOSE HEALTH – WRECK THE OTHERS!",
 "HÖLL UT": "SURVIVED",
 "SLOG UT": "WRECKED",
+"SPÖKE": "GHOST",
+"INGET SPÖKE PÅ BANAN": "NO GHOST ON THE TRACK",
+"EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "A SEE-THROUGH CAR DRIVES YOUR BEST LAP",
+"I VECKANS GP: DEN SNABBASTE VÄNNENS": "IN THE WEEKLY GP: YOUR FASTEST FRIEND'S",
 };
 export const PAT = [
 [
@@ -1380,5 +1384,7 @@ export const PAT = [
 ["(.+) ÄR UTE · (\\d+) BILAR KVAR", "$1 IS OUT · $2 CARS LEFT"],
 ["(.+) ÄR UTE", "$1 IS OUT"],
 ["(\\d+) BILAR KVAR", "$1 CARS LEFT"],
-["ARENAN – (.+)", "ARENA – $1"]
+["ARENAN – (.+)", "ARENA – $1"],
+["MOT SPÖKET ([−+][\\d.]+) S", "VS GHOST $1 S"],
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "GHOST: $1 $2"]
 ];

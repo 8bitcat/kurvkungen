@@ -61,5 +61,8 @@ export const forstaGP = () => api('/forsta-gp');
 export const rekord = (bana, banaNamn, tid) => api('/rekord', { bana, banaNamn, tid: Math.round(tid * 1000) });
 export const veckotid = (bana, vecka, tid) => api('/veckotid', { bana, vecka, tid: Math.round(tid * 1000) });
 export async function topplista(bana, vecka) { const j = await api('/topplista', { bana, vecka }); return j?.rader || null; }
+// s2: spöket i tidsjakten
+export const spokeSpara = (bana, tid, d, bil) => api('/spoke/spara', { bana, tid: Math.round(tid * 1000), d, bil }, 12000);
+export async function spokeVan(bana) { const j = await api('/spoke/van', { bana }); return j?.spoke || null; }
 export const pushToken = (token, lang = 'sv') => api('/token', { token, lang });
 export const vanMed = (kod) => V.vanner.find((v) => v.kod === kod);

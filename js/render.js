@@ -93,6 +93,7 @@ export function drawRace(ctx, R, cam, vw, vh, t) {
   for (const p of props) list.push({ d: p.depth, k: 0, o: p });
   props.length = 0;
   for (const c of R.cars) list.push({ d: c.x + c.y, k: 1, o: c });
+  if (R.spoke && R.spoke.pos) list.push({ d: R.spoke.pos.x + R.spoke.pos.y, k: 9, o: R.spoke });   // s2: spöket
   for (const p of R.picks) if (p.respawn <= 0) list.push({ d: p.x + p.y, k: 2, o: p });
   for (const m of R.mines) list.push({ d: m.x + m.y - 4, k: 3, o: m });
   for (const m of R.missiles) list.push({ d: m.x + m.y, k: 4, o: m });
@@ -107,7 +108,8 @@ export function drawRace(ctx, R, cam, vw, vh, t) {
       const [sx, sy] = P(o.x, o.y, o.z + (o.zz || 0));
       ctx.drawImage(o.spr.cv, sx - o.spr.ox, sy - o.spr.oy);
       if (plR && !skymd) { const x1 = sx - o.spr.ox, y1 = sy - o.spr.oy; if (x1 < plR.x + plR.w && x1 + o.spr.cv.width > plR.x && y1 < plR.y + plR.h && y1 + o.spr.cv.height > plR.y) skymd = tacker(o.spr.cv, x1, y1, plR); }
-    } else if (e.k === 1) { drawCar(ctx, R, o, P, t); if (o === Pl) { const [sx, sy] = P(o.x, o.y, o.z); plR = { x: sx - 8, y: sy - 12, w: 16, h: 12 }; } }
+    } else if (e.k === 9) drawSpoke(ctx, o, P);
+    else if (e.k === 1) { drawCar(ctx, R, o, P, t); if (o === Pl) { const [sx, sy] = P(o.x, o.y, o.z); plR = { x: sx - 8, y: sy - 12, w: 16, h: 12 }; } }
     else if (e.k === 2) {
       const [sx, sy] = P(o.x, o.y, o.z + 7 + Math.sin(t * 3 + o.x) * 1.5);
       const s = PICKUPS[o.kind];
@@ -242,6 +244,14 @@ function silhuett(spr) {
   const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff2a0'; g.fillRect(0, 0, c.width, c.height);
   silCache.set(src, c);
   return c;
+}
+// s2: spöket – samma bil, genomskinlig, med förarens namn när det är en väns spöke
+function drawSpoke(ctx, g, P) {
+  const p = g.pos;
+  const spr = carSprite(g.model, g.look, p.a);
+  const [sx, sy] = P(p.x, p.y, p.z);
+  ctx.globalAlpha = p.klar ? 0.18 : 0.42; ctx.drawImage(spr, sx - spr.ox, sy - spr.oy); ctx.globalAlpha = 1;
+  if (g.namn) drawText(ctx, g.namn, sx, sy - spr.oy - 7, { color: 0xc8e8ff, align: 'c' });
 }
 function drawCar(ctx, R, c, P, t) {
   if (c.inv > 0 && ((t * 12) | 0) % 2 && c.wreckT <= 0) return;
