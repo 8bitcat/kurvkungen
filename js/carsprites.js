@@ -394,6 +394,22 @@ function paintColor(M, look, lp, n) {
     if ((cx < 0.32 && cell > 0.35) || (cy < 0.32 && cell < 0.65)) return 0x40d0f0;
     return mul(pal.paint, 0.7);
   }
+  // s1: stjärnlackerna
+  if (pat === 'pilar') {
+    const u = Math.abs(nz > 0.5 ? lp[1] : lp[2] - 2.6);
+    if ((((lp[0] + u * 0.9) % 4) + 4) % 4 < 1.1) return pal.stripe;
+    return pal.paint;
+  }
+  if (pat === 'guldstank') {
+    const h = hash(Math.floor(lp[0] / 1.1), Math.floor((lp[1] + (nz > 0.5 ? 0 : lp[2])) / 1.1), 59);
+    if (h > 0.86) return 0xffd040; if (h > 0.78) return 0xc8901c;
+    return pal.paint;
+  }
+  if (pat === 'kungaguld') {
+    if (nz > 0.5 && Math.abs(lp[1]) < 0.8) return pal.paint;
+    if (nz < 0.3 && lp[2] < 1.6) return 0x9a6414;
+    return 0xe0a820;
+  }
   return pal.paint;
 }
 

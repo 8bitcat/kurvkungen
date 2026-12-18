@@ -668,6 +668,15 @@ export const T = {
 "SLÅ MIG!": "VOITA MINUT!",
 "Jag vann i Kurvkungen! Slå mig – min kod:": "Voitin Pixel Kartissa! Voita minut – koodini:",
 "Jag vann i Kurvkungen! Slå mig!": "Voitin Pixel Kartissa! Voita minut!",
+"VINN LOPPET": "VOITA KISA",
+"SLÅ UT 2 BILAR": "ROMUTA 2 AUTOA",
+"KOM I MÅL UTAN ATT SLÅS UT": "MAALIIN ILMAN ROMUTUSTA",
+"PLOCKA UPP 500 KR": "KERÄÄ 500 CR",
+"BANANS STJÄRNOR": "RADAN TÄHDET",
+"PILAR": "NUOLET",
+"GULDSTÄNK": "KULTAROISKEET",
+"KUNGAGULD": "KUNINKAAN KULTA",
+"UPPLÅST MED STJÄRNOR – PÅ ALLA BILAR": "AVATTU TÄHDILLÄ – KAIKKIIN AUTOIHIN",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KUNINGASPASSI +$1 XP  ·  TASO $2!  ·  PÄIVÄN HAASTE TEHTY! +1 000 CR +5 KULTAA"],
@@ -855,5 +864,13 @@ export const PAT = [
 ["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "TUPLARAHOILLA: +$1 CR LISÄÄ"],
 ["UTSLAGEN AV (.+)!", "$1 TYRMÄSI SINUT!"],
 ["KUNGAPASSET SÄSONG (\\d+): (.+)", "KUNINGASPASSI KAUSI $1: $2"],
-["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "SEURAAVA KAUSI $1: $2"]
+["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "SEURAAVA KAUSI $1: $2"],
+["BÄSTA VARV UNDER (.+)", "PARAS KIERROS ALLE $1"],
+["STJÄRNOR PÅ BANAN: (\\d)/3", "TÄHDET RADALLA: $1/3"],
+["\\+(\\d+) STJÄRNA · \\+(\\d+) GULD", "+$1 TÄHTI · +$2 KULTAA"],
+["\\+(\\d+) STJÄRNOR · \\+(\\d+) GULD", "+$1 TÄHTEÄ · +$2 KULTAA"],
+["NY LACK: (.+)!", "UUSI MAALAUS: $1!"],
+["LÅS UPP MED (\\d+) STJÄRNOR", "AVAA $1 TÄHDELLÄ"],
+["STJÄRNOR (\\d+)/(\\d+) · VINN, UPPDRAG OCH TID PÅ VARJE BANA", "TÄHDET $1/$2 · VOITTO, TEHTÄVÄ JA AIKA JOKAISELLA RADALLA"],
+["(\\d+) STJÄRNOR", "$1 TÄHTEÄ"]
 ];

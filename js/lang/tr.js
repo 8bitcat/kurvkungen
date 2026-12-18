@@ -668,6 +668,15 @@ export const T = {
 "SLÅ MIG!": "BENİ YEN!",
 "Jag vann i Kurvkungen! Slå mig – min kod:": "Pixel Kart'ta kazandım! Beni yen – kodum:",
 "Jag vann i Kurvkungen! Slå mig!": "Pixel Kart'ta kazandım! Beni yen!",
+"VINN LOPPET": "YARIŞI KAZAN",
+"SLÅ UT 2 BILAR": "2 ARABAYI HURDAYA ÇEVİR",
+"KOM I MÅL UTAN ATT SLÅS UT": "HURDAYA DÖNMEDEN BİTİR",
+"PLOCKA UPP 500 KR": "500 CR TOPLA",
+"BANANS STJÄRNOR": "PİST YILDIZLARI",
+"PILAR": "OKLAR",
+"GULDSTÄNK": "ALTIN SERPİNTİ",
+"KUNGAGULD": "KRAL ALTINI",
+"UPPLÅST MED STJÄRNOR – PÅ ALLA BILAR": "YILDIZLARLA AÇILDI – TÜM ARABALARDA",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRAL PASI +$1 XP  ·  SEVİYE $2!  ·  GÜNLÜK MÜCADELE TAMAM! +1 000 KR +5 ALTIN"],
@@ -853,5 +862,13 @@ export const PAT = [
 ["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "ÇİFT PARAYLA: +$1 KR DAHA"],
 ["UTSLAGEN AV (.+)!", "$1 SENİ SAF DIŞI BIRAKTI!"],
 ["KUNGAPASSET SÄSONG (\\d+): (.+)", "KRAL PASI SEZON $1: $2"],
-["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "SONRAKİ SEZON $1: $2"]
+["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "SONRAKİ SEZON $1: $2"],
+["BÄSTA VARV UNDER (.+)", "EN İYİ TUR $1 ALTINDA"],
+["STJÄRNOR PÅ BANAN: (\\d)/3", "BU PİSTTEKİ YILDIZLAR: $1/3"],
+["\\+(\\d+) STJÄRNA · \\+(\\d+) GULD", "+$1 YILDIZ · +$2 ALTIN"],
+["\\+(\\d+) STJÄRNOR · \\+(\\d+) GULD", "+$1 YILDIZ · +$2 ALTIN"],
+["NY LACK: (.+)!", "YENİ BOYA: $1!"],
+["LÅS UPP MED (\\d+) STJÄRNOR", "$1 YILDIZLA AÇ"],
+["STJÄRNOR (\\d+)/(\\d+) · VINN, UPPDRAG OCH TID PÅ VARJE BANA", "YILDIZLAR $1/$2 · HER PİSTTE ZAFER, GÖREV VE SÜRE"],
+["(\\d+) STJÄRNOR", "$1 YILDIZ"]
 ];

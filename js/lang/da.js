@@ -668,6 +668,15 @@ export const T = {
 "SLÅ MIG!": "SLÅ MIG!",
 "Jag vann i Kurvkungen! Slå mig – min kod:": "Jeg vandt i Pixel Kart! Slå mig – min kode:",
 "Jag vann i Kurvkungen! Slå mig!": "Jeg vandt i Pixel Kart! Slå mig!",
+"VINN LOPPET": "VIND LØBET",
+"SLÅ UT 2 BILAR": "SLÅ 2 BILER UD",
+"KOM I MÅL UTAN ATT SLÅS UT": "KOM I MÅL UDEN AT BLIVE SLÅET UD",
+"PLOCKA UPP 500 KR": "SAML 500 KR OP",
+"BANANS STJÄRNOR": "BANENS STJERNER",
+"PILAR": "PILE",
+"GULDSTÄNK": "GULDSTÆNK",
+"KUNGAGULD": "KONGEGULD",
+"UPPLÅST MED STJÄRNOR – PÅ ALLA BILAR": "LÅST OP MED STJERNER – PÅ ALLE BILER",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KONGEPASSET +$1 XP  ·  NIVEAU $2!  ·  DAGENS UDFORDRING KLARET! +1 000 KR +5 GULD"],
@@ -853,5 +862,13 @@ export const PAT = [
 ["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "MED DOBBELTE PENGE: +$1 KR MERE"],
 ["UTSLAGEN AV (.+)!", "SLÅET UD AF $1!"],
 ["KUNGAPASSET SÄSONG (\\d+): (.+)", "KONGEPASSET SÆSON $1: $2"],
-["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "NÆSTE SÆSON $1: $2"]
+["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "NÆSTE SÆSON $1: $2"],
+["BÄSTA VARV UNDER (.+)", "BEDSTE OMGANG UNDER $1"],
+["STJÄRNOR PÅ BANAN: (\\d)/3", "STJERNER PÅ BANEN: $1/3"],
+["\\+(\\d+) STJÄRNA · \\+(\\d+) GULD", "+$1 STJERNE · +$2 GULD"],
+["\\+(\\d+) STJÄRNOR · \\+(\\d+) GULD", "+$1 STJERNER · +$2 GULD"],
+["NY LACK: (.+)!", "NY LAK: $1!"],
+["LÅS UPP MED (\\d+) STJÄRNOR", "LÅS OP MED $1 STJERNER"],
+["STJÄRNOR (\\d+)/(\\d+) · VINN, UPPDRAG OCH TID PÅ VARJE BANA", "STJERNER $1/$2 · SEJR, OPGAVE OG TID PÅ HVER BANE"],
+["(\\d+) STJÄRNOR", "$1 STJERNER"]
 ];

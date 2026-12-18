@@ -166,6 +166,7 @@ export class Race {
   }
   wreck(car) {
     car.dmg = 100; car.wreckT = 2.4; car.air = true; car.vz = 150;
+    car.wrecks = (car.wrecks || 0) + 1;   // s1: stjärnuppdraget «utan att slås ut»
     car.angVel += (Math.random() - 0.5) * 8;
     car.burnT = 0; car.empT = 0;
     this.fx.explosion(car.x, car.y, car.z, car.color, 1);

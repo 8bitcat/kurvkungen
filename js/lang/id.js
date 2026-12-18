@@ -668,6 +668,15 @@ export const T = {
 "SLÅ MIG!": "KALAHKAN AKU!",
 "Jag vann i Kurvkungen! Slå mig – min kod:": "Aku menang di Pixel Kart! Kalahkan aku – kodeku:",
 "Jag vann i Kurvkungen! Slå mig!": "Aku menang di Pixel Kart! Kalahkan aku!",
+"VINN LOPPET": "MENANGKAN BALAPAN",
+"SLÅ UT 2 BILAR": "HANCURKAN 2 MOBIL",
+"KOM I MÅL UTAN ATT SLÅS UT": "FINIS TANPA HANCUR",
+"PLOCKA UPP 500 KR": "AMBIL 500 CR",
+"BANANS STJÄRNOR": "BINTANG LINTASAN",
+"PILAR": "PANAH",
+"GULDSTÄNK": "PERCIKAN EMAS",
+"KUNGAGULD": "EMAS RAJA",
+"UPPLÅST MED STJÄRNOR – PÅ ALLA BILAR": "TERBUKA DENGAN BINTANG – DI SEMUA MOBIL",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "PAS RAJA +$1 XP  ·  LEVEL $2!  ·  TANTANGAN HARIAN SELESAI! +1 000 KR +5 EMAS"],
@@ -853,5 +862,13 @@ export const PAT = [
 ["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "DENGAN UANG GANDA: +$1 KR LAGI"],
 ["UTSLAGEN AV (.+)!", "DIHANCURKAN OLEH $1!"],
 ["KUNGAPASSET SÄSONG (\\d+): (.+)", "PAS RAJA MUSIM $1: $2"],
-["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "MUSIM BERIKUTNYA $1: $2"]
+["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "MUSIM BERIKUTNYA $1: $2"],
+["BÄSTA VARV UNDER (.+)", "LAP TERBAIK DI BAWAH $1"],
+["STJÄRNOR PÅ BANAN: (\\d)/3", "BINTANG DI LINTASAN INI: $1/3"],
+["\\+(\\d+) STJÄRNA · \\+(\\d+) GULD", "+$1 BINTANG · +$2 EMAS"],
+["\\+(\\d+) STJÄRNOR · \\+(\\d+) GULD", "+$1 BINTANG · +$2 EMAS"],
+["NY LACK: (.+)!", "CAT BARU: $1!"],
+["LÅS UPP MED (\\d+) STJÄRNOR", "BUKA DENGAN $1 BINTANG"],
+["STJÄRNOR (\\d+)/(\\d+) · VINN, UPPDRAG OCH TID PÅ VARJE BANA", "BINTANG $1/$2 · MENANG, MISI DAN WAKTU DI TIAP LINTASAN"],
+["(\\d+) STJÄRNOR", "$1 BINTANG"]
 ];

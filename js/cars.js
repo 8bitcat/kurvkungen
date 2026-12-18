@@ -45,8 +45,10 @@ export const PATTERNS = {
   // 1.2: Marssamlingen – alla fyra (på vilka bilar som helst) ger 300 guld och prestationen Marssamlaren
   stjarnor: { name: 'Stjärnhimmel', price: 1800, mars: true }, kratrar: { name: 'Kratrar', price: 2000, mars: true },
   stoftstorm: { name: 'Stoftstorm', price: 2200, mars: true }, kretskort: { name: 'Kretskort', price: 2500, mars: true },
+  // s1: låses upp med stjärnor (9, 24 och 45) och gäller då alla bilar – går inte att köpa
+  pilar: { name: 'Pilar', price: 0, stj: true }, guldstank: { name: 'Guldstänk', price: 0, stj: true }, kungaguld: { name: 'Kungaguld', price: 0, stj: true },
 };
-export const PATTERN_ORDER = ['rander', 'enfarg', 'flammor', 'rutor', 'kamo', 'blixtar', 'prickar', 'tiger', 'stjarnor', 'kratrar', 'stoftstorm', 'kretskort'];
+export const PATTERN_ORDER = ['rander', 'enfarg', 'flammor', 'rutor', 'kamo', 'blixtar', 'prickar', 'tiger', 'stjarnor', 'kratrar', 'stoftstorm', 'kretskort', 'pilar', 'guldstank', 'kungaguld'];
 export const MARS_PATTERNS = ['stjarnor', 'kratrar', 'stoftstorm', 'kretskort'];
 export const MARS_BONUS = 300;
 

@@ -670,6 +670,15 @@ export const T = {
 "SLÅ MIG!": "SCHLAG MICH!",
 "Jag vann i Kurvkungen! Slå mig – min kod:": "Ich habe in Pixel Kart gewonnen! Schlag mich – mein Code:",
 "Jag vann i Kurvkungen! Slå mig!": "Ich habe in Pixel Kart gewonnen! Schlag mich!",
+"VINN LOPPET": "GEWINNE DAS RENNEN",
+"SLÅ UT 2 BILAR": "SCHALTE 2 AUTOS AUS",
+"KOM I MÅL UTAN ATT SLÅS UT": "KOMM INS ZIEL OHNE AUSFALL",
+"PLOCKA UPP 500 KR": "SAMMLE 500 CR",
+"BANANS STJÄRNOR": "STERNE DER STRECKE",
+"PILAR": "PFEILE",
+"GULDSTÄNK": "GOLDSPRENKEL",
+"KUNGAGULD": "KÖNIGSGOLD",
+"UPPLÅST MED STJÄRNOR – PÅ ALLA BILAR": "MIT STERNEN FREIGESCHALTET – FÜR ALLE AUTOS",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Deine Serie von $1 Tagen endet um Mitternacht. Ein Rennen reicht."],
@@ -858,5 +867,13 @@ export const PAT = [
 ["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "MIT DOPPELTEM GELD: +$1 CR MEHR"],
 ["UTSLAGEN AV (.+)!", "AUSGESCHALTET VON $1!"],
 ["KUNGAPASSET SÄSONG (\\d+): (.+)", "KÖNIGSPASS SAISON $1: $2"],
-["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "NÄCHSTE SAISON $1: $2"]
+["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "NÄCHSTE SAISON $1: $2"],
+["BÄSTA VARV UNDER (.+)", "BESTE RUNDE UNTER $1"],
+["STJÄRNOR PÅ BANAN: (\\d)/3", "STERNE AUF DIESER STRECKE: $1/3"],
+["\\+(\\d+) STJÄRNA · \\+(\\d+) GULD", "+$1 STERN · +$2 GOLD"],
+["\\+(\\d+) STJÄRNOR · \\+(\\d+) GULD", "+$1 STERNE · +$2 GOLD"],
+["NY LACK: (.+)!", "NEUE LACKIERUNG: $1!"],
+["LÅS UPP MED (\\d+) STJÄRNOR", "FREISCHALTEN MIT $1 STERNEN"],
+["STJÄRNOR (\\d+)/(\\d+) · VINN, UPPDRAG OCH TID PÅ VARJE BANA", "STERNE $1/$2 · SIEG, AUFGABE UND ZEIT AUF JEDER STRECKE"],
+["(\\d+) STJÄRNOR", "$1 STERNE"]
 ];

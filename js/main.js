@@ -18,6 +18,7 @@ import { VERSION } from './version.js?v=7';
 import { css } from './pix.js?v=7';
 import { Host, Client, snapshot } from './net.js?v=7';
 import { Mirror } from './mirror.js?v=7';
+import { buildTrack } from './trackgeo.js?v=7';
 import { makeAI } from './ai.js?v=7';
 import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey, marsHar, marsSamling } from './prog.js?v=7';
 import { HANDELSE, aktiv as handelseAktiv, taGava, uppdragVunnet, uppdragKlart, dagNr, dagar as handelseDagar, isMars } from './handelse.js?v=7';
@@ -717,7 +718,7 @@ function quickMenu() {
     { label: 'VARV', value: () => qLaps, left: () => { qLaps = Math.max(1, qLaps - 1); }, right: () => { qLaps = Math.min(9, qLaps + 1); } },
     { label: 'MOTSTÅNDARE', value: () => LEVELS[qLevel], left: () => { qLevel = (qLevel + 3) % 4; }, right: () => { qLevel = (qLevel + 1) % 4; } },
     { label: 'ANTAL BILAR', value: () => qCars + 1, left: () => { qCars = Math.max(1, qCars - 1); }, right: () => { qCars = Math.min(9, qCars + 1); } },
-    { label: 'KÖR!', ok: () => { sfx('ok'); startRace({ track: qId(), laps: qLaps, mode: 'race', opponents: makeOpponents(CUPS[Math.min(CUPS.length - 1, qLevel)], qCars), prizeMul: 0.4 }); }, info: () => 'SNABBA LOPP GER LÄGRE PRISPENGAR.' },
+    { label: 'KÖR!', ok: () => { sfx('ok'); startRace({ track: qId(), laps: qLaps, mode: 'race', opponents: makeOpponents(CUPS[Math.min(CUPS.length - 1, qLevel)], qCars), prizeMul: 0.4 }); }, info: () => { const m = stjMal(qId()); return m ? [`STJÄRNOR PÅ BANAN: ${stjAntal(stjHar(qId()))}/3`, stjTexter(m).map(tr).join(' · ')] : 'SNABBA LOPP GER LÄGRE PRISPENGAR.'; } },
     { label: 'TILLBAKA', ok: backToMain },
   ], { w: 280, back: backToMain, rowH: 14 });
 }
@@ -803,6 +804,7 @@ function openGarage(back) {
     persist(); garage = null; back();
   };
   const toMain = () => { G.menu = main; };
+  const harLack = (p) => g().patterns.includes(p) || (PATTERNS[p].stj && stjLackHar(p));
   const sub = (title, items) => new Menu(title, [...items, { label: 'TILLBAKA', ok: () => { sfx('back'); toMain(); } }], { w: 254, back: toMain, rowH: 14 });
   const main = new Menu('GARAGET', [
     {
@@ -821,11 +823,14 @@ function openGarage(back) {
     { label: 'FÄRG', value: () => '', swatch: () => (owned() ? css(g().color) : null), dis: () => !owned(), left: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + colorList.length - 1 + (i < 0 ? 1 : 0)) % colorList.length]; persist(); }, right: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + 1) % colorList.length]; persist(); } },
     {
       label: 'LACK', dis: () => !owned(),
-      value: () => PATTERNS[pat].name.toUpperCase() + (owned() && !g().patterns.includes(pat) ? '  ' + PATTERNS[pat].price + ' KR' : ''),
-      left: () => { const i = PATTERN_ORDER.indexOf(pat); pat = PATTERN_ORDER[(i + PATTERN_ORDER.length - 1) % PATTERN_ORDER.length]; if (g().patterns.includes(pat)) { g().pattern = pat; persist(); } },
-      right: () => { const i = PATTERN_ORDER.indexOf(pat); pat = PATTERN_ORDER[(i + 1) % PATTERN_ORDER.length]; if (g().patterns.includes(pat)) { g().pattern = pat; persist(); } },
-      ok: () => { if (g().patterns.includes(pat)) return; if (pay(PATTERNS[pat].price)) { g().patterns.push(pat); g().pattern = pat; persist(); kollaMars(); } },
-      info: () => { const a = owned() && !g().patterns.includes(pat) ? `KÖP LACKEN FÖR ${PATTERNS[pat].price} KR (ENTER)` : 'BLÄDDRA MED VÄNSTER/HÖGER'; return PATTERNS[pat].mars ? [a, save.marsSamling ? 'MARSSAMLINGEN KLAR' : `MARSSAMLINGEN ${marsHar().length}/${MARS_PATTERNS.length} · ALLA FYRA = ${MARS_BONUS} GULD`] : a; },
+      value: () => PATTERNS[pat].name.toUpperCase() + (owned() && !harLack(pat) ? (PATTERNS[pat].stj ? '  ' + tr(`${stjLackKrav(pat)} STJÄRNOR`) : '  ' + PATTERNS[pat].price + ' KR') : ''),
+      left: () => { const i = PATTERN_ORDER.indexOf(pat); pat = PATTERN_ORDER[(i + PATTERN_ORDER.length - 1) % PATTERN_ORDER.length]; if (harLack(pat)) { g().pattern = pat; persist(); } },
+      right: () => { const i = PATTERN_ORDER.indexOf(pat); pat = PATTERN_ORDER[(i + 1) % PATTERN_ORDER.length]; if (harLack(pat)) { g().pattern = pat; persist(); } },
+      ok: () => { if (harLack(pat)) return; if (PATTERNS[pat].stj) { sfx('deny'); toast(`LÅS UPP MED ${stjLackKrav(pat)} STJÄRNOR`, GRAD.gold); return; } if (pay(PATTERNS[pat].price)) { g().patterns.push(pat); g().pattern = pat; persist(); kollaMars(); } },
+      info: () => {
+        if (PATTERNS[pat].stj) return [harLack(pat) ? 'UPPLÅST MED STJÄRNOR – PÅ ALLA BILAR' : `LÅS UPP MED ${stjLackKrav(pat)} STJÄRNOR`, `STJÄRNOR ${stjTotalt()}/${STJ_MAX} · VINN, UPPDRAG OCH TID PÅ VARJE BANA`];
+        const a = owned() && !harLack(pat) ? `KÖP LACKEN FÖR ${PATTERNS[pat].price} KR (ENTER)` : 'BLÄDDRA MED VÄNSTER/HÖGER'; return PATTERNS[pat].mars ? [a, save.marsSamling ? 'MARSSAMLINGEN KLAR' : `MARSSAMLINGEN ${marsHar().length}/${MARS_PATTERNS.length} · ALLA FYRA = ${MARS_BONUS} GULD`] : a;
+      },
     },
     { label: 'UPPGRADERINGAR  >', dis: () => !owned(), ok: () => { sfx('ok'); G.menu = sub('UPPGRADERINGAR', UPG_ORDER.map(upItem)); }, info: () => 'MOTOR, DÄCK, PANSAR, NITRO, RAMBOCK, STRÅLKASTARE' },
     { label: 'TILLBEHÖR  >', dis: () => !owned(), ok: () => { sfx('ok'); G.menu = sub('TILLBEHÖR', ACC_ORDER.map(accItem)); }, info: () => 'SPOILER, SPIKDÄCK, SJÄLVLAGNING, NEON, TUTA, TURBO' },
@@ -904,6 +909,7 @@ function showResults() {
     res.xp = raceXP(res.place); res.levels = passXP(res.xp);
     if (res.place === 1) notisVinst();
     if (cfg.challenge) res.challenge = challengeCheck(cfg.challenge, res);
+    if (stjGaller(cfg)) { res.stj = stjRakna(cfg.track, { place: res.place, kills: res.kills, pickup: res.pickup, wrecks: P.wrecks || 0, best: P.bestLap }); stjToast(res.stj); }
     if (cfg.online) afterOnline();
     if (P.bestLap && (!save.records[cfg.track] || P.bestLap < save.records[cfg.track])) save.records[cfg.track] = P.bestLap;
     if (cfg.champ && save.champ) {
@@ -964,7 +970,7 @@ function drawResults(t) {
     if (res.cfg.weekly) drawText(ctx, res.weeklyPlace ? `VECKANS GP: ${ordinal(res.weeklyPlace)} BLAND DINA VÄNNER` : 'VECKANS GP: TIDEN SKICKAS…', VW / 2, 154, { color: 0xffe080, align: 'c' });
   } else {
     const tip = resTips(res), dub = resDubbla(res);
-    const extra = (res.bonus ? res.bonus.length : 0) * 9 + 10 + (tip ? 11 : 0) + (dub ? 11 : 0);
+    const sh = res.stj ? 11 : 0, extra = (res.bonus ? res.bonus.length : 0) * 9 + 10 + sh + (tip ? 11 : 0) + (dub ? 11 : 0);
     // u3: raderna krymper hellre än att panelen går in i knapparna längst ner
     const RH = Math.max(9, Math.min(12, Math.floor((resBtnTop() - 6 - 10 - 44 - 52 - extra) / Math.max(1, res.rows.length))));
     const H = 44 + res.rows.length * RH + 52 + extra;
@@ -996,8 +1002,9 @@ function drawResults(t) {
     drawText(ctx, `+${fmtKr(vis)} KR   ·   I KASSAN ${fmtKr(save.money - res.money + vis)} KR`, VW / 2, yb + 2, { big: true, grad: GRAD.gold, align: 'c' });
     drawText(ctx, `KUNGAPASSET +${res.xp || 0} XP${res.levels && res.levels.length ? '  ·  NIVÅ ' + res.levels[res.levels.length - 1] + '!' : ''}${res.challenge ? '  ·  DAGENS UTMANING KLAR! +1 000 KR +5 GULD' : ''}`, VW / 2, yb + 16, { color: res.challenge ? 0x7ae06a : 0xd8d4e8, align: 'c' });
     drawText(ctx, `UTSLAGNA BILAR: ${res.kills || 0}   ÖVERKÖRDA DJUR: ${res.roadkill || 0}`, VW / 2, yb + 26, { color: 0x9a94b0, align: 'c' });
-    if (tip) { rrect(ctx, X + 10, yb + 35, W - 20, 10, '#2a2448', 3); drawText(ctx, tip, VW / 2, yb + 37, { color: 0xffe080, align: 'c' }); }
-    if (dub) { const yd = yb + 35 + (tip ? 11 : 0); rrect(ctx, X + 10, yd, W - 20, 10, '#5a3a08', 3); drawText(ctx, dub, VW / 2, yd + 2, { color: 0xffd040, align: 'c' }); }
+    if (sh) drawStjRad(t, X, W, yb + 35);
+    if (tip) { rrect(ctx, X + 10, yb + 35 + sh, W - 20, 10, '#2a2448', 3); drawText(ctx, tip, VW / 2, yb + 37 + sh, { color: 0xffe080, align: 'c' }); }
+    if (dub) { const yd = yb + 35 + sh + (tip ? 11 : 0); rrect(ctx, X + 10, yd, W - 20, 10, '#5a3a08', 3); drawText(ctx, dub, VW / 2, yd + 2, { color: 0xffd040, align: 'c' }); }
   }
   drawResBtns(t, resKnappar(res));
 }
@@ -1100,6 +1107,80 @@ async function delaSeger(res) {
   const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Kurvkungen' }) : 'avbruten';
   if (r === 'kopierad') toast('LÄNKEN ÄR KOPIERAD', GRAD.green);
   st8('dela_seger:text');
+}
+// ---------- s1: tre stjärnor per bana – vinn, ett uppdrag och ett bästa varv under målet ----------
+// Gäller snabba lopp, cuperna och dagens utmaning (inte tidsjakt, F1 eller online). Natt räknas som samma bana,
+// baklänges är en egen bana. Varje ny stjärna ger 2 guld; vid 9, 24 och 45 stjärnor låses en lack upp på alla bilar.
+const STJ_UPPDRAG = [
+  { text: 'SLÅ UT 2 BILAR', ok: (r) => (r.kills || 0) >= 2 },
+  { text: 'KOM I MÅL UTAN ATT SLÅS UT', ok: (r) => !r.wrecks },
+  { text: 'PLOCKA UPP 500 KR', ok: (r) => (r.pickup || 0) >= 500 },
+];
+const STJ_LACK = [[9, 'pilar'], [24, 'guldstank'], [45, 'kungaguld']], STJ_GULD = 2, STJ_FART = 255;
+const STJ_BANOR = BASE_TRACKS.flatMap((b) => [b, b + '_r']).filter((id) => TRACKS[id]);
+const STJ_MAX = STJ_BANOR.length * 3, stjPar = {};
+function stjMal(track) {
+  const id = String(track || '').replace(/_n$/, ''), def = TRACKS[id];
+  if (!def || def.f1 || !STJ_BANOR.includes(id)) return null;
+  if (stjPar[id] == null) stjPar[id] = Math.ceil(buildTrack(def).L / STJ_FART * 10) / 10;
+  const k = BASE_TRACKS.indexOf(id.replace(/_r$/, '')) + (id.endsWith('_r') ? 1 : 0);
+  return { id, u: STJ_UPPDRAG[k % 3], par: stjPar[id] };
+}
+const stjGaller = (cfg) => cfg && cfg.mode === 'race' && !cfg.f1 && !cfg.online && !NET.role && stjMal(cfg.track);
+const stjHar = (track) => { const m = stjMal(track); return m ? (save.stj?.[m.id] | 0) : 0; };
+const stjAntal = (mask) => (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
+const stjTotalt = () => Object.values(save.stj || {}).reduce((a, m) => a + stjAntal(m | 0), 0);
+const stjTexter = (m) => ['VINN LOPPET', m.u.text, `BÄSTA VARV UNDER ${fmtTime(m.par)}`];
+const stjLackHar = (p) => (save.stjLack || []).includes(p);
+const stjLackKrav = (p) => (STJ_LACK.find(([, q]) => q === p) || [0])[0];
+function stjRakna(track, r) {
+  const m = stjMal(track); if (!m) return null;
+  const got = [r.place === 1, m.u.ok(r), !!r.best && r.best <= m.par];
+  const old = save.stj?.[m.id] | 0, mask = got.reduce((a, g, k) => a | (g ? 1 << k : 0), 0);
+  const fore = stjTotalt();
+  save.stj = save.stj || {}; save.stj[m.id] = old | mask;
+  const nya = [0, 1, 2].filter((k) => got[k] && !(old & (1 << k))), efter = fore + nya.length;
+  const guld = nya.length * STJ_GULD;
+  if (guld) addGuld(guld);
+  const lack = [];
+  for (const [n, p] of STJ_LACK) if (fore < n && efter >= n && !stjLackHar(p)) { save.stjLack = [...(save.stjLack || []), p]; lack.push(p); }
+  for (const k of nya) st8('stjarna:' + ['vinst', 'uppdrag', 'tid'][k]);
+  if (nya.length && stjAntal(old | mask) === 3) st8('stjarna:alla_tre');
+  for (const p of lack) st8('stjarna_lack:' + p);
+  return { m, got, nya, guld, lack, tot: efter, mask: old | mask };
+}
+// pixelstjärna 7×7 (på = guld med ljus överkant, av = mörk)
+const STJ_RITA = ['...#...', '..###..', '#######', '.#####.', '..###..', '.##.##.', '##...##'];
+function ritaStjarna(c, x, y, on, blink) {
+  STJ_RITA.forEach((rad, j) => { for (let i = 0; i < 7; i++) if (rad[i] === '#') { c.fillStyle = on ? (blink ? '#fff8ec' : j < 2 ? '#fff2a0' : j < 4 ? '#ffd040' : '#d89a20') : '#4a4470'; c.fillRect(x + i, y + j, 1, 1); } });
+}
+// kortet under nedräkningen: banans tre mål, de man redan tagit lyser
+function drawStjMal(t) {
+  const R = G.race; if (!R || R.mode === 'attract' || !stjGaller(G.cfg)) return;
+  if (!(R.phase === 'countdown' || (R.time || 0) < 5)) return;
+  const m = stjMal(G.cfg.track), har = save.stj?.[m.id] | 0, rader = stjTexter(m);
+  const w = Math.max(...rader.map((x) => tw(x))) + 26, h = 12 + rader.length * 10, x = Math.round(VW / 2 - w / 2), y = Math.round(VH * 0.6);
+  panel(ctx, x, y, w, h, 'rgba(14,10,30,0.86)', '#f2c21c');
+  drawText(ctx, 'BANANS STJÄRNOR', VW / 2, y + 3, { color: 0xffe080, align: 'c' });
+  rader.forEach((txt, k) => { const on = !!(har & (1 << k)); ritaStjarna(ctx, x + 6, y + 12 + k * 10, on); drawText(ctx, txt, x + 16, y + 13 + k * 10, { color: on ? 0xffe080 : 0xd8d4e8 }); });
+}
+// raden på resultatet: tre stjärnor med sina mål, nya blinkar
+function drawStjRad(t, X, W, y) {
+  const s = G.results.stj; if (!s) return;
+  const rader = stjTexter(s.m), bl = ((t * 4) | 0) % 2 === 0;
+  const del = rader.map((x) => tw(x) + 10), tot = del.reduce((a, b) => a + b, 0) + 12 * 2;
+  let x = Math.round(VW / 2 - tot / 2);
+  rader.forEach((txt, k) => {
+    const on = !!(s.mask & (1 << k)), ny = s.nya.includes(k), denna = s.got[k];
+    ritaStjarna(ctx, x, y, on, ny && bl);
+    drawText(ctx, txt, x + 10, y + 1, { color: ny ? 0x7ae06a : denna ? 0xffe080 : on ? 0xb8a860 : 0x8a84a0 });
+    x += del[k] + 12;
+  });
+}
+function stjToast(s) {
+  if (!s || !s.nya.length) return;
+  toast(`+${s.nya.length} ${s.nya.length === 1 ? 'STJÄRNA' : 'STJÄRNOR'} · +${s.guld} GULD`, GRAD.gold, 3.5);
+  for (const p of s.lack) toast(`NY LACK: ${PATTERNS[p].name.toUpperCase()}!`, GRAD.green, 4.5);
 }
 // p5: Dubbla pengar under vinsten, med en knapp till köpet (bara där köp finns och inte redan köpt)
 function resDubbla(res) {
@@ -2499,6 +2580,7 @@ function frameBody(now) {
     drawTouch();
     if (G.state === 'race' && G.coach && R.time < 9 && R.mode !== 'attract') drawCoach(t, R.time);
     if (G.state === 'race' && G.coach && R.mode !== 'attract' && !R.player?.finished) drawVapenTips(t, R.time);
+    if (G.state === 'race' && !G.coach) drawStjMal(t);
     pumpMail();
   }
   sctx.imageSmoothingEnabled = false;
@@ -2581,6 +2663,6 @@ boot().catch((e) => { console.error(e); G.msg = 'FEL: ' + e.message; });
 requestAnimationFrame(frame);
 
 // testkrokar
-window.KK = { G, handle, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE, setTouch, segerBild };
+window.KK = { G, handle, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE, setTouch, segerBild, stjRakna, stjMal };
 void onlineMenu; void SHOP_LEGENDS; void dayKey; void payGuld; void carGP; void notisApp; void CAR_ORDER;
 void THEMES; void TRACKS; void carSprite; void tw; void stopMusic; void REAR;

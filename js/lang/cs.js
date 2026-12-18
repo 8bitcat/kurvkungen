@@ -668,6 +668,15 @@ export const T = {
 "SLÅ MIG!": "PORAZ MĚ!",
 "Jag vann i Kurvkungen! Slå mig – min kod:": "Vyhrál jsem v Pixel Kart! Poraz mě – můj kód:",
 "Jag vann i Kurvkungen! Slå mig!": "Vyhrál jsem v Pixel Kart! Poraz mě!",
+"VINN LOPPET": "VYHRAJ ZÁVOD",
+"SLÅ UT 2 BILAR": "VYŘAĎ 2 AUTA",
+"KOM I MÅL UTAN ATT SLÅS UT": "DOJEĎ BEZ VYŘAZENÍ",
+"PLOCKA UPP 500 KR": "SEBER 500 CR",
+"BANANS STJÄRNOR": "HVĚZDY TRATĚ",
+"PILAR": "ŠIPKY",
+"GULDSTÄNK": "ZLATÉ SKVRNY",
+"KUNGAGULD": "KRÁLOVSKÉ ZLATO",
+"UPPLÅST MED STJÄRNOR – PÅ ALLA BILAR": "ODEMČENO HVĚZDAMI – NA VŠECH AUTECH",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRÁLOVSKÝ PAS +$1 XP  ·  ÚROVEŇ $2!  ·  DENNÍ VÝZVA SPLNĚNA! +1 000 KR +5 ZLATA"],
@@ -853,5 +862,13 @@ export const PAT = [
 ["MED DUBBLA PENGAR: \\+(\\d[\\d ]*) KR TILL", "S DVOJNÁSOBNÝMI PENĚZI: +$1 KR NAVÍC"],
 ["UTSLAGEN AV (.+)!", "VYŘADIL TĚ $1!"],
 ["KUNGAPASSET SÄSONG (\\d+): (.+)", "KRÁLOVSKÝ PAS SEZÓNA $1: $2"],
-["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "PŘÍŠTÍ SEZÓNA $1: $2"]
+["NÄSTA SÄSONG (\\d{1,2} [A-Z]+): (.+)", "PŘÍŠTÍ SEZÓNA $1: $2"],
+["BÄSTA VARV UNDER (.+)", "NEJLEPŠÍ KOLO POD $1"],
+["STJÄRNOR PÅ BANAN: (\\d)/3", "HVĚZDY NA TRATI: $1/3"],
+["\\+(\\d+) STJÄRNA · \\+(\\d+) GULD", "+$1 HVĚZDA · +$2 ZLATA"],
+["\\+(\\d+) STJÄRNOR · \\+(\\d+) GULD", "+$1 HVĚZDY · +$2 ZLATA"],
+["NY LACK: (.+)!", "NOVÝ LAK: $1!"],
+["LÅS UPP MED (\\d+) STJÄRNOR", "ODEMKNI ZA $1 HVĚZD"],
+["STJÄRNOR (\\d+)/(\\d+) · VINN, UPPDRAG OCH TID PÅ VARJE BANA", "HVĚZDY $1/$2 · VÝHRA, ÚKOL A ČAS NA KAŽDÉ TRATI"],
+["(\\d+) STJÄRNOR", "$1 HVĚZD"]
 ];
