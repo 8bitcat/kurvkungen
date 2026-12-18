@@ -122,7 +122,7 @@ export default {
   },
 };
 const VAGAR = new Set(['/registrera', '/token', '/van/lagg-till', '/van/ta-bort', '/van/lista', '/inne', '/bjud', '/lopp', '/present',
-  '/brevlada', '/forsta-gp', '/rekord', '/topplista', '/veckotid', '/spoke/spara', '/spoke/van']);
+  '/brevlada', '/forsta-gp', '/rekord', '/topplista', '/veckotid', '/spoke/spara', '/spoke/van', '/turnering']);
 
 // ---------- Hubben: allt som sparas, i SQLite ----------
 // spelare  kod (vänkod), h = sha256(hemlig), namn, vervad_av, belonade (värvningar som gett guld), gp (första GP klart),
@@ -355,6 +355,22 @@ export class Hub extends DurableObject {
         const r = this.rad(`SELECT s.kod, p.namn, s.tid, s.d, s.bil FROM spoke s JOIN vanner v ON v.b = s.kod AND v.a = ? JOIN spelare p ON p.kod = s.kod
             WHERE s.bana = ? ORDER BY s.tid, s.t LIMIT 1`, mig, bana);
         return ok({ spoke: r ? { kod: r.kod, namn: r.namn, tid: r.tid, d: r.d, bil: r.bil } : null });
+      }
+
+      // s5: veckoturneringen – alla spelares tider på veckans bana, i divisioner (Kung topp 2 %, Guld 12 %, Silver 40 %, resten Brons)
+      case '/turnering': {
+        const bana = String(d.bana || ''), vecka = String(d.vecka || '');
+        if (!BANA_RE.test(bana) || !VECKA_RE.test(vecka)) return fel('ogiltig bana eller vecka');
+        const alla = this.rader(`SELECT w.kod, s.namn, w.tid FROM veckotid w JOIN spelare s ON s.kod = w.kod
+            WHERE w.vecka = ? AND w.bana = ? ORDER BY w.tid, w.t`, vecka, bana);
+        const n = alla.length, plats = alla.findIndex((r) => r.kod === mig) + 1;
+        const grans = (andel) => Math.max(1, Math.ceil(n * andel));
+        const G = { kung: grans(0.02), guld: grans(0.12), silver: grans(0.4) };
+        const div = !plats ? null : plats <= G.kung ? 'kung' : plats <= G.guld ? 'guld' : plats <= G.silver ? 'silver' : 'brons';
+        const tidVid = (k) => (n ? alla[Math.min(n, k) - 1].tid : null);
+        return ok({ antal: n, plats, div, tid: plats ? alla[plats - 1].tid : null,
+          gransar: { kung: tidVid(G.kung), guld: tidVid(G.guld), silver: tidVid(G.silver) },
+          topp: alla.slice(0, 5).map((r) => ({ namn: r.namn, tid: r.tid, du: r.kod === mig })) });
       }
 
       case '/topplista': {

@@ -708,6 +708,14 @@ export const T = {
 "INGET SPÖKE PÅ BANAN": "PİSTTE HAYALET YOK",
 "EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "SAYDAM BİR ARABA EN İYİ TURUNU SÜRER",
 "I VECKANS GP: DEN SNABBASTE VÄNNENS": "HAFTANIN GP'SİNDE: EN HIZLI ARKADAŞININ",
+"KUNG": "KRAL",
+"SILVER": "GÜMÜŞ",
+"BRONS": "BRONZ",
+"VÄRLDEN: HÄMTAR…": "DÜNYA: YÜKLENİYOR…",
+"VÄRLDEN: INGEN KONTAKT": "DÜNYA: BAĞLANTI YOK",
+"DU ÄR BÄST I VÄRLDEN DEN HÄR VECKAN!": "BU HAFTA DÜNYANIN EN İYİSİSİN!",
+"BELÖNING PÅ MÅNDAG: BRONS 5 · SILVER 10 · GULD 20 · KUNG 40 GULD": "PAZARTESİ ÖDÜL: BRONZ 5 · GÜMÜŞ 10 · ALTIN 20 · KRAL 40 ALTIN",
+"VÄRLDENS BÄSTA DEN HÄR VECKAN": "BU HAFTA DÜNYANIN EN İYİLERİ",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRAL PASI +$1 XP  ·  SEVİYE $2!  ·  GÜNLÜK MÜCADELE TAMAM! +1 000 KR +5 ALTIN"],
@@ -912,5 +920,9 @@ export const PAT = [
 ["(\\d+) BILAR KVAR", "$1 ARABA KALDI"],
 ["ARENAN – (.+)", "ARENA – $1"],
 ["MOT SPÖKET ([−+][\\d.]+) S", "HAYALETE GÖRE $1 SN"],
-["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "HAYALET: $1 $2"]
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "HAYALET: $1 $2"],
+["VÄRLDEN: (\\d+) FÖRARE · KÖR FÖR ATT FÅ EN DIVISION", "DÜNYA: $1 SÜRÜCÜ · LİG İÇİN YARIŞ"],
+["VÄRLDEN: (.+) AV (\\d+) · DIVISION (.+)", "DÜNYA: $2 KİŞİDEN $1 · LİG $3"],
+["(KUNG|GULD|SILVER) KRÄVER (.+)", "$1 İÇİN $2"],
+["VECKOTURNERINGEN: DIVISION (.+) \\+(\\d+) GULD", "HAFTALIK TURNUVA: LİG $1 +$2 ALTIN"]
 ];

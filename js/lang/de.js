@@ -710,6 +710,14 @@ export const T = {
 "INGET SPÖKE PÅ BANAN": "KEIN GEIST AUF DER STRECKE",
 "EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "EIN DURCHSICHTIGES AUTO FÄHRT DEINE BESTE RUNDE",
 "I VECKANS GP: DEN SNABBASTE VÄNNENS": "IM WOCHEN-GP: DIE DES SCHNELLSTEN FREUNDES",
+"KUNG": "KÖNIG",
+"SILVER": "SILBER",
+"BRONS": "BRONZE",
+"VÄRLDEN: HÄMTAR…": "WELT: LÄDT…",
+"VÄRLDEN: INGEN KONTAKT": "WELT: KEINE VERBINDUNG",
+"DU ÄR BÄST I VÄRLDEN DEN HÄR VECKAN!": "DU BIST DIESE WOCHE DER BESTE DER WELT!",
+"BELÖNING PÅ MÅNDAG: BRONS 5 · SILVER 10 · GULD 20 · KUNG 40 GULD": "BELOHNUNG AM MONTAG: BRONZE 5 · SILBER 10 · GOLD 20 · KÖNIG 40 GOLD",
+"VÄRLDENS BÄSTA DEN HÄR VECKAN": "DIE BESTEN DER WELT DIESE WOCHE",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Deine Serie von $1 Tagen endet um Mitternacht. Ein Rennen reicht."],
@@ -917,5 +925,9 @@ export const PAT = [
 ["(\\d+) BILAR KVAR", "NOCH $1 AUTOS"],
 ["ARENAN – (.+)", "ARENA – $1"],
 ["MOT SPÖKET ([−+][\\d.]+) S", "GEGEN GEIST $1 S"],
-["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "GEIST: $1 $2"]
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "GEIST: $1 $2"],
+["VÄRLDEN: (\\d+) FÖRARE · KÖR FÖR ATT FÅ EN DIVISION", "WELT: $1 FAHRER · FAHR FÜR EINE DIVISION"],
+["VÄRLDEN: (.+) AV (\\d+) · DIVISION (.+)", "WELT: $1 VON $2 · DIVISION $3"],
+["(KUNG|GULD|SILVER) KRÄVER (.+)", "$1 BRAUCHT $2"],
+["VECKOTURNERINGEN: DIVISION (.+) \\+(\\d+) GULD", "WOCHENTURNIER: DIVISION $1 +$2 GOLD"]
 ];

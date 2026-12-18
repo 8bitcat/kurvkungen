@@ -151,6 +151,37 @@
         "duration": "PT168H",
         "rule": "FREQ=DAILY;INTERVAL=7"
       }
+    },
+    {
+      "id": "veckansgp",
+      "referens": "Veckans GP – bästa varvet (hundradelar)",
+      "namn": {
+        "sv": "Veckans GP",
+        "en": "Weekly GP",
+        "de": "Wochen-GP",
+        "fr": "GP de la semaine",
+        "es": "GP semanal",
+        "it": "GP della settimana",
+        "pt": "GP da semana",
+        "nl": "Week-GP",
+        "nb": "Ukens GP",
+        "da": "Ugens GP",
+        "fi": "Viikon GP",
+        "pl": "GP tygodnia",
+        "tr": "Haftanın GP'si",
+        "id": "GP Mingguan",
+        "cs": "Týdenní GP"
+      },
+      "format": "ELAPSED_TIME_CENTISECOND",
+      "sort": "ASC",
+      "typ": "BEST_SCORE",
+      "min": 1500,
+      "max": 60000,
+      "recurring": {
+        "start": "2026-12-20T23:00:00Z",
+        "duration": "PT168H",
+        "rule": "FREQ=DAILY;INTERVAL=7"
+      }
     }
   ],
   "achievements": [

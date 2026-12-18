@@ -24,7 +24,7 @@ import { makeAI } from './ai.js?v=7';
 import { GPS, gpById, gpIndex, gpOpen, gpWon, nextGP, GP_BONUS, LEGENDS, SHOP_LEGENDS, ALL_CARS, giveCar, carState, carLockText, carGP, P as prof, earn, addGuld, payGuld, checkDaily, saveStreak, DAILY, MILESTONES, FRYS_PRIS, buyFrys, freeFrysLeft, passState, passXP, raceXP, passReward, passCar, seasonEnds, seasonIndex, PASS_LEVELS, XP_PER_LEVEL, dailyChallenge, challengeDone, challengeCheck, weeklyTrack, isoWeek, EXCHANGE, exchange, buyLegend, teamOpen, unlockTeam, TEAM_ORDER, dayKey, marsHar, marsSamling } from './prog.js?v=7';
 import { HANDELSE, aktiv as handelseAktiv, taGava, uppdragVunnet, uppdragKlart, dagNr, dagar as handelseDagar, isMars } from './handelse.js?v=7';
 import { PRODUCTS, buy, restore, startShop, canBuy, priceText } from './butik.js?v=7';
-import { spokeSpara, spokeVan, V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, bytNamn } from './vanner.js?v=7';
+import { turnering, spokeSpara, spokeVan, V, startVanner, lista, laggTill, taBort, bjud, lopp, present, taBrev, forstaGP, rekord, veckotid, topplista, bytNamn } from './vanner.js?v=7';
 import { FLERSPEL_RESERV } from './flerspel-lista.js?v=7';
 import { gcLogin, gcScore, gcAchieve, gcShow, gcState } from './gamecenter.js?v=7';
 import { betygOgonblick, betygsatt } from './betyg.js?v=7';
@@ -902,7 +902,7 @@ function showResults() {
     const old = save.records[cfg.track];
     res.record = best && (!old || best < old);
     if (res.record) { save.records[cfg.track] = best; rekord(cfg.track, trackName(cfg.track), best); }
-    if (cfg.weekly && best) veckotid(cfg.track, cfg.weekly, best).then((j) => { if (j && j.plats) res.weeklyPlace = j.plats; });
+    if (cfg.weekly && best) { veckotid(cfg.track, cfg.weekly, best).then((j) => { if (j && j.plats) res.weeklyPlace = j.plats; return turnering(cfg.track, cfg.weekly); }).then((j) => { if (j && j.div) res.div = j; }); gcScore('veckansgp', Math.round(best * 100)); }
     passXP(30);
     res.best = best; res.laps = P.lapTimes;
   } else {
@@ -973,12 +973,13 @@ function drawResults(t) {
   if (res.newCar) return drawNewCar(t);
   if (res.standings) return drawStandings(t, X, W);
   if (res.cfg.mode === 'time') {
-    panel(ctx, X, 16, W, 150);
+    panel(ctx, X, 16, W, res.cfg.weekly ? 160 : 150);
     drawText(ctx, 'TIDSJAKT – ' + trackName(res.cfg.track), VW / 2, 24, { big: true, grad: GRAD.gold, align: 'c' });
     res.laps.forEach((lt, k) => drawText(ctx, `VARV ${k + 1}   ${fmtTime(lt)}`, VW / 2, 46 + k * 10, { color: lt === res.best ? 0xffe080 : 0xd8d4e8, align: 'c' }));
     drawText(ctx, 'BÄSTA VARV ' + fmtTime(res.best), VW / 2, 112, { big: true, grad: GRAD.white, align: 'c' });
     if (res.record && ((t * 3) | 0) % 2) drawText(ctx, 'NYTT REKORD!', VW / 2, 132, { big: true, scale: 2, grad: GRAD.fire, align: 'c' });
     if (res.cfg.weekly) drawText(ctx, res.weeklyPlace ? `VECKANS GP: ${ordinal(res.weeklyPlace)} BLAND DINA VÄNNER` : 'VECKANS GP: TIDEN SKICKAS…', VW / 2, 154, { color: 0xffe080, align: 'c' });
+    if (res.cfg.weekly && res.div) drawText(ctx, `VÄRLDEN: ${ordinal(res.div.plats)} AV ${res.div.antal} · DIVISION ${DIV[res.div.div].namn}`, VW / 2, 164, { color: DIV[res.div.div].col, align: 'c' });
   } else {
     const tip = resTips(res), dub = resDubbla(res);
     const rh = res.rival ? 11 : 0, sh = (res.stj ? 11 : 0) + rh, extra = (res.bonus ? res.bonus.length : 0) * 9 + 10 + sh + (tip ? 11 : 0) + (dub ? 11 : 0);
@@ -2442,10 +2443,45 @@ function afterOnline() {
 }
 
 // ---------- veckans GP ----------
-const WEEK = { bana: null, vecka: null, rader: null };
+const WEEK = { bana: null, vecka: null, rader: null, turn: null };
+// ---------- s5: veckoturneringen – divisionerna Brons, Silver, Guld och Kung över alla spelare ----------
+const DIV = { kung: { namn: 'KUNG', col: 0xffd040, guld: 40 }, guld: { namn: 'GULD', col: 0xf2c21c, guld: 20 }, silver: { namn: 'SILVER', col: 0xd0d8e8, guld: 10 }, brons: { namn: 'BRONS', col: 0xd08850, guld: 5 } };
+const DIV_ORDER = ['brons', 'silver', 'guld', 'kung'];
+const forraVeckan = () => isoWeek(new Date(Date.now() - 7 * 86400000));
+// förra veckans division ger guld en gång (hämtas när Veckans GP öppnas och vid start)
+async function turnBelon() {
+  const v = forraVeckan();
+  if (!V.kod || save.turnBelon?.[v]) return;
+  const j = await turnering(weeklyTrack(v), v);
+  if (!j) return;
+  save.turnBelon = { ...(save.turnBelon || {}), [v]: j.div || '-' };
+  if (j.div && DIV[j.div]) {
+    addGuld(DIV[j.div].guld);
+    toast(`VECKOTURNERINGEN: DIVISION ${DIV[j.div].namn} +${DIV[j.div].guld} GULD`, GRAD.gold, 5);
+    st8('turnering_belon:' + j.div);
+  }
+  persist();
+}
+function drawTurn(LW, y0) {
+  const T = WEEK.turn, cx = 8 + Math.round(LW / 2);
+  ctx.fillStyle = 'rgba(106,100,136,0.5)'; ctx.fillRect(14, y0 - 4, LW - 12, 1);
+  if (!T) { drawText(ctx, V.kod ? 'VÄRLDEN: HÄMTAR…' : 'VÄRLDEN: INGEN KONTAKT', cx, y0, { color: 0x9a94b0, align: 'c' }); return; }
+  if (!T.plats) drawText(ctx, `VÄRLDEN: ${T.antal} FÖRARE · KÖR FÖR ATT FÅ EN DIVISION`, cx, y0, { color: 0xd8d4e8, align: 'c' });
+  else {
+    const d = DIV[T.div], txt = `VÄRLDEN: ${ordinal(T.plats)} AV ${T.antal} · DIVISION ${d.namn}`;
+    drawText(ctx, txt, cx, y0, { color: d.col, align: 'c' });
+    const nasta = DIV_ORDER[DIV_ORDER.indexOf(T.div) + 1];
+    if (nasta && T.gransar?.[nasta]) drawText(ctx, `${DIV[nasta].namn} KRÄVER ${fmtTime(T.gransar[nasta] / 1000)}`, cx, y0 + 10, { color: 0xd8d4e8, align: 'c' });
+    else drawText(ctx, 'DU ÄR BÄST I VÄRLDEN DEN HÄR VECKAN!', cx, y0 + 10, { color: 0xffe080, align: 'c' });
+  }
+  drawText(ctx, 'BELÖNING PÅ MÅNDAG: BRONS 5 · SILVER 10 · GULD 20 · KUNG 40 GULD', cx, y0 + 20, { color: 0x9a94b0, align: 'c' });
+}
 function openWeekly() {
-  WEEK.bana = weeklyTrack(); WEEK.vecka = isoWeek(); WEEK.rader = null;
+  WEEK.bana = weeklyTrack(); WEEK.vecka = isoWeek(); WEEK.rader = null; WEEK.turn = null;
   topplista(WEEK.bana, WEEK.vecka).then((r) => { WEEK.rader = r || []; });
+  turnering(WEEK.bana, WEEK.vecka).then((j) => { WEEK.turn = j; });
+  turnBelon();
+  st8('turnering_oppnad');
   const back = () => { sfx('back'); G.menu = timeMenu(); G.state = 'sub'; };
   G.menu = new Menu('VECKANS GP', [
     { label: 'KÖR!', value: () => trackName(WEEK.bana), ok: () => { sfx('ok'); startRace({ track: WEEK.bana, laps: 5, mode: 'time', opponents: [], prizeMul: 0, weekly: WEEK.vecka }); } },
@@ -2456,13 +2492,18 @@ function openWeekly() {
 function drawWeekly(t) {
   dimBg(0.55);
   const r = G.menu.draw(ctx, VW, VH, t, VW - 228, 6, 220);
-  const { LW, cx } = leftPanel(r, 170);
+  const { LW, LH, cx } = leftPanel(r, 196);
+  const y0 = 8 + LH - 32;
+  drawTurn(LW, y0);
   drawText(ctx, trackName(WEEK.bana), cx, 14, { big: true, grad: GRAD.gold, align: 'c' });
   drawText(ctx, `VECKA ${WEEK.vecka.split('W')[1]} · NOLLAS PÅ MÅNDAG · DITT REKORD ${fmtTime(save.records[WEEK.bana])}`, cx, 28, { color: 0xd8d4e8, align: 'c' });
   if (!WEEK.rader) { drawText(ctx, 'HÄMTAR TOPPLISTAN…', cx, 60, { color: 0x9a94b0, align: 'c' }); return; }
-  if (!WEEK.rader.length) { drawText(ctx, 'INGEN HAR KÖRT ÄN – BLI FÖRST!', cx, 60, { color: 0xffe080, align: 'c' }); return; }
-  const best = WEEK.rader[0].tid;
-  WEEK.rader.slice(0, 10).forEach((x, k) => {
+  // s5: har ingen vän kört visas världens bästa i stället
+  const lista = WEEK.rader.length ? WEEK.rader : (WEEK.turn?.topp || []);
+  if (!lista.length) { drawText(ctx, 'INGEN HAR KÖRT ÄN – BLI FÖRST!', cx, 60, { color: 0xffe080, align: 'c' }); return; }
+  if (!WEEK.rader.length) drawText(ctx, 'VÄRLDENS BÄSTA DEN HÄR VECKAN', cx, 36, { color: 0x9a94b0, align: 'c' });
+  const best = lista[0].tid;
+  lista.slice(0, Math.max(3, Math.floor((y0 - 8 - 44) / 12))).forEach((x, k) => {
     const y = 44 + k * 12, bw = Math.round((LW - 90) * Math.max(0.2, best / x.tid));
     if (x.du) { ctx.fillStyle = 'rgba(200,38,46,0.6)'; ctx.fillRect(14, y - 2, LW - 12, 10); }
     drawText(ctx, String(k + 1), 22, y, { color: k === 0 ? 0xffd040 : 0xffffff, align: 'r' });
@@ -2507,7 +2548,7 @@ let pendingOpen = null;
 function startServices() {
   const q = parseLink(location.href);
   if (q.van && !save.vanKod) { save.vervadAv = q.van; persist(); }
-  startVanner({ namn: myName, rum: () => (NET.role === 'host' ? NET.code : null) }).then(() => { if (q.van && q.van !== V.kod) laggTill(q.van).then((v) => v && toast(`${v.namn} ÄR NU DIN VÄN!`, GRAD.green)); }).catch(() => {});
+  startVanner({ namn: myName, rum: () => (NET.role === 'host' ? NET.code : null) }).then(() => { setTimeout(() => turnBelon().catch(() => {}), 4000); if (q.van && q.van !== V.kod) laggTill(q.van).then((v) => v && toast(`${v.namn} ÄR NU DIN VÄN!`, GRAD.green)); }).catch(() => {});
   startShop((k) => { toast(k ? PRODUCTS[k].name + ' ÄR KLART!' : 'KÖPEN ÄR ÅTERSTÄLLDA', GRAD.green); });
   startNotiser(openFromNotis);
   try { window.Capacitor?.Plugins?.App?.addListener?.('appUrlOpen', (e) => { const l = parseLink(e && e.url); if (l.van && l.van !== V.kod) laggTill(l.van); if (l.rum) openFromNotis({ typ: 'bjud', rum: l.rum }); else if (l.mars) openFromNotis({ open: 'gp' }); }); } catch { /* webben */ }

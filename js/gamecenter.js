@@ -17,6 +17,7 @@ export const GC = {
     gpvinster: 'kurvkungen.gpvinster',   // vunna Grand Prix i stegen, antal
     olympus: 'kurvkungen.olympus',       // bästa varvtiden på Olympus (alla varianter), hundradelar
     vinstvecka: 'kurvkungen.vinstvecka', // vunna lopp den här veckan (återkommande topplista, nollas måndag 00:00)
+    veckansgp: 'kurvkungen.veckansgp',   // s5: bästa varvet i Veckans GP, hundradelar (återkommande, nollas måndag)
   },
   // prestationer: lägg till  nyckel: 'kurvkungen.<nyckel>'  här OCH i app/gamecenter.json (achievements)
   ach: {

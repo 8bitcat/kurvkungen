@@ -710,6 +710,14 @@ export const T = {
 "INGET SPÖKE PÅ BANAN": "PAS DE FANTÔME SUR LE CIRCUIT",
 "EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "UNE VOITURE TRANSPARENTE ROULE TON MEILLEUR TOUR",
 "I VECKANS GP: DEN SNABBASTE VÄNNENS": "DANS LE GP DE LA SEMAINE : CELUI DE TON AMI LE PLUS RAPIDE",
+"KUNG": "ROI",
+"SILVER": "ARGENT",
+"BRONS": "BRONZE",
+"VÄRLDEN: HÄMTAR…": "MONDE : CHARGEMENT…",
+"VÄRLDEN: INGEN KONTAKT": "MONDE : PAS DE CONNEXION",
+"DU ÄR BÄST I VÄRLDEN DEN HÄR VECKAN!": "TU ES LE MEILLEUR DU MONDE CETTE SEMAINE !",
+"BELÖNING PÅ MÅNDAG: BRONS 5 · SILVER 10 · GULD 20 · KUNG 40 GULD": "RÉCOMPENSE LUNDI : BRONZE 5 · ARGENT 10 · OR 20 · ROI 40 OR",
+"VÄRLDENS BÄSTA DEN HÄR VECKAN": "LES MEILLEURS DU MONDE CETTE SEMAINE",
 };
 export const PAT = [
 ["Din streak på (\\d[\\d ]*) dagar tar slut vid midnatt\\. Ett lopp räcker\\.", "Ta série de $1 jours se termine à minuit. Une course suffit."],
@@ -917,5 +925,9 @@ export const PAT = [
 ["(\\d+) BILAR KVAR", "$1 VOITURES RESTANTES"],
 ["ARENAN – (.+)", "ARÈNE – $1"],
 ["MOT SPÖKET ([−+][\\d.]+) S", "CONTRE FANTÔME $1 S"],
-["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "FANTÔME : $1 $2"]
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "FANTÔME : $1 $2"],
+["VÄRLDEN: (\\d+) FÖRARE · KÖR FÖR ATT FÅ EN DIVISION", "MONDE : $1 PILOTES · ROULE POUR OBTENIR UNE DIVISION"],
+["VÄRLDEN: (.+) AV (\\d+) · DIVISION (.+)", "MONDE : $1 SUR $2 · DIVISION $3"],
+["(KUNG|GULD|SILVER) KRÄVER (.+)", "$1 DEMANDE $2"],
+["VECKOTURNERINGEN: DIVISION (.+) \\+(\\d+) GULD", "TOURNOI HEBDO : DIVISION $1 +$2 OR"]
 ];

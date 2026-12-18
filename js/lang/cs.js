@@ -708,6 +708,14 @@ export const T = {
 "INGET SPÖKE PÅ BANAN": "ŽÁDNÝ DUCH NA TRATI",
 "EN GENOMSKINLIG BIL KÖR DITT BÄSTA VARV": "PRŮHLEDNÉ AUTO JEDE TVOJE NEJLEPŠÍ KOLO",
 "I VECKANS GP: DEN SNABBASTE VÄNNENS": "VE TÝDENNÍ GP: NEJRYCHLEJŠÍHO KAMARÁDA",
+"KUNG": "KRÁL",
+"SILVER": "STŘÍBRO",
+"BRONS": "BRONZ",
+"VÄRLDEN: HÄMTAR…": "SVĚT: NAČÍTÁ SE…",
+"VÄRLDEN: INGEN KONTAKT": "SVĚT: BEZ PŘIPOJENÍ",
+"DU ÄR BÄST I VÄRLDEN DEN HÄR VECKAN!": "TENTO TÝDEN JSI NEJLEPŠÍ NA SVĚTĚ!",
+"BELÖNING PÅ MÅNDAG: BRONS 5 · SILVER 10 · GULD 20 · KUNG 40 GULD": "ODMĚNA V PONDĚLÍ: BRONZ 5 · STŘÍBRO 10 · ZLATO 20 · KRÁL 40 ZLATA",
+"VÄRLDENS BÄSTA DEN HÄR VECKAN": "NEJLEPŠÍ NA SVĚTĚ TENTO TÝDEN",
 };
 export const PAT = [
 ["KUNGAPASSET \\+(\\d+) XP  ·  NIVÅ (\\d+)!  ·  DAGENS UTMANING KLAR! \\+1 000 KR \\+5 GULD", "KRÁLOVSKÝ PAS +$1 XP  ·  ÚROVEŇ $2!  ·  DENNÍ VÝZVA SPLNĚNA! +1 000 KR +5 ZLATA"],
@@ -912,5 +920,9 @@ export const PAT = [
 ["(\\d+) BILAR KVAR", "ZBÝVÁ $1 AUT"],
 ["ARENAN – (.+)", "ARÉNA – $1"],
 ["MOT SPÖKET ([−+][\\d.]+) S", "PROTI DUCHOVI $1 S"],
-["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "DUCH: $1 $2"]
+["SPÖKE: (.+?) (\\d+:\\d{2}\\.\\d{2})", "DUCH: $1 $2"],
+["VÄRLDEN: (\\d+) FÖRARE · KÖR FÖR ATT FÅ EN DIVISION", "SVĚT: $1 JEZDCŮ · JEĎ A ZÍSKEJ DIVIZI"],
+["VÄRLDEN: (.+) AV (\\d+) · DIVISION (.+)", "SVĚT: $1 Z $2 · DIVIZE $3"],
+["(KUNG|GULD|SILVER) KRÄVER (.+)", "$1 VYŽADUJE $2"],
+["VECKOTURNERINGEN: DIVISION (.+) \\+(\\d+) GULD", "TÝDENNÍ TURNAJ: DIVIZE $1 +$2 ZLATA"]
 ];

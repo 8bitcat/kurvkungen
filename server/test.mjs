@@ -153,6 +153,12 @@ try {
   r = await api('/topplista', { hemlig: B.h, bana: 'test-bana', vecka });
   ok(r.j.rader?.map((x) => x.kod).join() === [A.kod, B.kod].join(), `B:s topplista (C är inte B:s vän): ${r.j.rader?.length} rader`);
   ok((await api('/topplista', { hemlig: A.h, bana: 'test-bana', vecka: '2026-50' })).status === 400, 'ogiltig vecka → 400');
+  // s5: veckoturneringen (alla spelare, inte bara vänner)
+  r = await api('/turnering', { hemlig: B.h, bana: 'test-bana', vecka });
+  ok(r.status === 200 && r.j.antal === 3 && r.j.plats === 3 && r.j.div === 'brons' && r.j.topp?.[0]?.tid === 99000 && r.j.gransar?.kung === 99000,
+    `turneringen för B: plats ${r.j.plats} av ${r.j.antal}, division ${r.j.div}, kung kräver ${r.j.gransar?.kung}`);
+  r = await api('/turnering', { hemlig: C.h, bana: 'test-bana', vecka });
+  ok(r.j.plats === 1 && r.j.div === 'kung', `turneringen för C: ${r.j.div}`);
 
   // ---------- s2: spöket ----------
   console.log('\n— Spöket i tidsjakten');

@@ -64,5 +64,7 @@ export async function topplista(bana, vecka) { const j = await api('/topplista',
 // s2: spöket i tidsjakten
 export const spokeSpara = (bana, tid, d, bil) => api('/spoke/spara', { bana, tid: Math.round(tid * 1000), d, bil }, 12000);
 export async function spokeVan(bana) { const j = await api('/spoke/van', { bana }); return j?.spoke || null; }
+// s5: veckoturneringen (alla spelare, i divisioner)
+export const turnering = (bana, vecka) => api('/turnering', { bana, vecka });
 export const pushToken = (token, lang = 'sv') => api('/token', { token, lang });
 export const vanMed = (kod) => V.vanner.find((v) => v.kod === kod);

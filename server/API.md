@@ -28,6 +28,7 @@ Spelet skapar själv `hemlig` (32 hex) första gången och sparar den. Den skick
 | `/veckotid` | `{hemlig, bana, vecka, tid}` | `{plats}` – registrerar en tid i veckans GP |
 | `/spoke/spara` | `{hemlig, bana, tid, d, bil?}` | `{sparad}` – spöket i tidsjakten: bästa varvet per bana. `tid` i ms, `d` = positionerna «t,x,y,z,a;…» (t i 1/100 s, a i 1/100 rad, högst 60 000 tecken), `bil` = «modell\|färg\|lack». Sparas bara om tiden är bättre |
 | `/spoke/van` | `{hemlig, bana}` | `{spoke:{kod, namn, tid, d, bil}\|null}` – den snabbaste vännens spöke på banan |
+| `/turnering` | `{hemlig, bana, vecka}` | `{antal, plats, div, tid, gransar:{kung, guld, silver}, topp:[{namn, tid, du}]}` – veckoturneringen: alla spelares tider på veckans bana (från `/veckotid`). `div` = `kung` (topp 2 %, minst 1:an), `guld` (12 %), `silver` (40 %), `brons` eller `null` om spelaren inte kört. `gransar` = sämsta tiden som räcker till divisionen |
 
 Gränser: högst 100 vänner, högst 20 inbjudningar per timme, push aldrig 21–08 svensk tid utom `bjud` och
 vänförfrågan. Token som Apple svarar 410/`BadDeviceToken`/`Unregistered` på tas bort.
