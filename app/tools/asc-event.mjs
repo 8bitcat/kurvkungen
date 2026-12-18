@@ -81,6 +81,30 @@ export const EVENTS = {
       cs: ['Týden Marsu', 'Závoď na Marsu v nízké gravitaci', 'Tři nové tratě na Marsu, dvě nové Grand Prix a dárek každý den. Vyhraj každý den na Marsu a získej zlato navíc.'],
     },
   },
+  // Vinterveckan (s6): vintervärlden (Snöbyn, Isjön, Norrskensleden, VINTERNS GP och NORRSKENETS GP). I spelet: en gåva per
+  // dag och dagens uppdrag (vinn på en vinterbana → 1 500 KR och 15 guld). Svensk tid 1 feb 00:00 – 14 feb 23:59.
+  // Skickas in först när vintern ligger i den släppta appen (OTA 0.10.5 / 1.4), annars finns innehållet inte för granskaren.
+  vinterveckan: {
+    ref: 'Winter Week 2027', lank: 'kurvkungen://gp', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: '2027-01-18T08:00:00Z', start: '2027-01-31T23:00:00Z', slut: '2027-02-14T22:59:00Z',
+    text: {
+      'en-US': ['Winter Week', 'Race on snow and ice under the northern lights', 'Three snowy tracks, two winter Grand Prix and a gift every day. Win in the winter world each day for extra gold.'],
+      sv: ['Vinterveckan', 'Kör på snö och is under norrskenet', 'Tre snöiga banor, två vinter-GP och en gåva varje dag. Vinn i vintervärlden varje dag för extra KR och guld.'],
+      'de-DE': ['Winterwoche', 'Rase auf Schnee und Eis unterm Polarlicht', 'Drei verschneite Strecken, zwei Winter-Grand-Prix und jeden Tag ein Geschenk. Gewinne täglich im Winter für Extra-Gold.'],
+      'fr-FR': ["La semaine d'hiver", 'Pilote sur neige et glace sous les aurores', "Trois circuits enneigés, deux Grands Prix d'hiver et un cadeau par jour. Gagne en hiver chaque jour pour plus d'or."],
+      'es-ES': ['La semana de invierno', 'Corre sobre nieve y hielo bajo la aurora', 'Tres circuitos nevados, dos Grandes Premios de invierno y un regalo diario. Gana en invierno cada día y suma oro.'],
+      it: ["La settimana d'inverno", "Corri su neve e ghiaccio sotto l'aurora", "Tre circuiti innevati, due Gran Premi d'inverno e un regalo al giorno. Vinci in inverno ogni giorno per oro extra."],
+      'pt-BR': ['Semana de Inverno', 'Corra na neve e no gelo sob a aurora', 'Três pistas nevadas, dois Grandes Prêmios de inverno e um presente por dia. Vença no inverno todo dia e ganhe ouro.'],
+      'nl-NL': ['Winterweek', 'Race op sneeuw en ijs onder het noorderlicht', 'Drie besneeuwde circuits, twee winter-Grand Prix en elke dag een cadeau. Win elke dag in de winter voor extra goud.'],
+      no: ['Vinteruka', 'Kjør på snø og is under nordlyset', 'Tre snødekte baner, to vinter-Grand Prix og en gave hver dag. Vinn i vinterverdenen hver dag for ekstra gull.'],
+      da: ['Vinterugen', 'Kør på sne og is under nordlyset', 'Tre snedækkede baner, to vinter-Grand Prix og en gave hver dag. Vind i vinterverdenen hver dag for ekstra guld.'],
+      fi: ['Talviviikko', 'Kaahaa lumella ja jäällä revontulten alla', 'Kolme lumista rataa, kaksi talven Grand Prixia ja lahja joka päivä. Voita talvimaailmassa päivittäin lisäkultaa.'],
+      pl: ['Tydzień Zimy', 'Ścigaj się po śniegu i lodzie pod zorzą', 'Trzy zaśnieżone tory, dwa zimowe Grand Prix i prezent co dzień. Wygrywaj zimą codziennie po dodatkowe złoto.'],
+      tr: ['Kış Haftası', 'Kutup ışıkları altında karda ve buzda yarış', 'Üç karlı pist, iki kış Grand Prix ve her gün bir hediye. Her gün kış dünyasında kazan, ekstra altın topla.'],
+      id: ['Pekan Musim Dingin', 'Balapan di salju dan es di bawah aurora', 'Tiga trek bersalju, dua Grand Prix musim dingin, dan hadiah tiap hari. Menang tiap hari untuk emas ekstra.'],
+      cs: ['Zimní týden', 'Závoď na sněhu a ledu pod polární září', 'Tři zasněžené tratě, dvě zimní Grand Prix a dárek každý den. Vyhraj každý den v zimním světě a získej zlato navíc.'],
+    },
+  },
 };
 for (const [id, E] of Object.entries(EVENTS)) for (const [l, [n, k, lang]] of Object.entries(E.text)) {
   if ([...n].length > 30 || [...k].length > 50 || [...lang].length > 120) throw new Error(`${id} ${l}: ${[...n].length}/30 ${[...k].length}/50 ${[...lang].length}/120`);
