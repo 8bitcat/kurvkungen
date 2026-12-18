@@ -47,8 +47,10 @@ export const PATTERNS = {
   stoftstorm: { name: 'Stoftstorm', price: 2200, mars: true }, kretskort: { name: 'Kretskort', price: 2500, mars: true },
   // s1: låses upp med stjärnor (9, 24 och 45) och gäller då alla bilar – går inte att köpa
   pilar: { name: 'Pilar', price: 0, stj: true }, guldstank: { name: 'Guldstänk', price: 0, stj: true }, kungaguld: { name: 'Kungaguld', price: 0, stj: true },
+  // s4: låses upp första gången du slår en GP-rival
+  racerrand: { name: 'Racerrand', price: 0, rival: true },
 };
-export const PATTERN_ORDER = ['rander', 'enfarg', 'flammor', 'rutor', 'kamo', 'blixtar', 'prickar', 'tiger', 'stjarnor', 'kratrar', 'stoftstorm', 'kretskort', 'pilar', 'guldstank', 'kungaguld'];
+export const PATTERN_ORDER = ['rander', 'enfarg', 'flammor', 'rutor', 'kamo', 'blixtar', 'prickar', 'tiger', 'stjarnor', 'kratrar', 'stoftstorm', 'kretskort', 'pilar', 'guldstank', 'kungaguld', 'racerrand'];
 export const MARS_PATTERNS = ['stjarnor', 'kratrar', 'stoftstorm', 'kretskort'];
 export const MARS_BONUS = 300;
 

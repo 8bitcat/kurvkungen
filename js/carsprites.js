@@ -405,6 +405,11 @@ function paintColor(M, look, lp, n) {
     if (h > 0.86) return 0xffd040; if (h > 0.78) return 0xc8901c;
     return pal.paint;
   }
+  if (pat === 'racerrand') {   // s4: två breda ränder över taket och en rund nummerskylt på sidan
+    if (nz > 0.5 && Math.abs(Math.abs(lp[1]) - 0.9) < 0.55) return 0xfff8ec;
+    if (nz < 0.3 && Math.hypot(lp[0] - (x0 + x1) / 2, lp[2] - 3) < 1.6) return 0xfff8ec;
+    return pal.paint;
+  }
   if (pat === 'kungaguld') {
     if (nz > 0.5 && Math.abs(lp[1]) < 0.8) return pal.paint;
     if (nz < 0.3 && lp[2] < 1.6) return 0x9a6414;

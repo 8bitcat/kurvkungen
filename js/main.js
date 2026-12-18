@@ -684,8 +684,8 @@ function drawGuide(t) {
 }
 
 function startChamp(cup, quiet = false) {
-  const opp = makeOpponents(cup, cup.cars || 5);
-  save.champ = { cup: cup.id, race: 0, opp, pts: Object.fromEntries([...opp.map((o) => [o.name, 0]), ['Du', 0]]), grid: [...opp.map((o) => o.name), 'Du'] };
+  const opp = makeOpponents(cup, cup.cars || 5), rival = rivalGor(cup, opp);
+  save.champ = { cup: cup.id, race: 0, opp, rival, pts: Object.fromEntries([...opp.map((o) => [o.name, 0]), ['Du', 0]]), grid: [...opp.map((o) => o.name), 'Du'] };
   persist();
   if (!quiet) preRace();
 }
@@ -697,7 +697,7 @@ function preRace() {
   const ch = save.champ, cup = gpById(ch.cup);
   const tr = cup.tracks[ch.race];
   G.menu = new Menu(`${cup.name} – LOPP ${ch.race + 1}/${cup.tracks.length}`, [
-    { label: 'KÖR!', value: () => trackName(tr), ok: () => { sfx('ok'); runChampRace(); } },
+    { label: 'KÖR!', value: () => trackName(tr), ok: () => { sfx('ok'); runChampRace(); }, info: () => (ch.rival ? [`RIVAL: ${ch.rival.toUpperCase()} – ${ch.pts[ch.rival] || 0} P MOT DINA ${ch.pts.Du || 0} P`, 'SLÅ RIVALEN I GP:T FÖR GULD'] : '') },
     { label: 'GARAGET', value: () => save.money + ' KR', ok: () => { sfx('ok'); openGarage(preRace); } },
     { label: 'STÄLLNING', ok: () => { sfx('ok'); G.results = { standings: true, back: preRace }; G.state = 'standings'; } },
     { label: 'AVBRYT GP:T', ok: () => { sfx('back'); save.champ = null; persist(); backToMain(); } },
@@ -804,7 +804,7 @@ function openGarage(back) {
     persist(); garage = null; back();
   };
   const toMain = () => { G.menu = main; };
-  const harLack = (p) => g().patterns.includes(p) || (PATTERNS[p].stj && stjLackHar(p));
+  const harLack = (p) => g().patterns.includes(p) || ((PATTERNS[p].stj || PATTERNS[p].rival) && stjLackHar(p));
   const sub = (title, items) => new Menu(title, [...items, { label: 'TILLBAKA', ok: () => { sfx('back'); toMain(); } }], { w: 254, back: toMain, rowH: 14 });
   const main = new Menu('GARAGET', [
     {
@@ -823,11 +823,12 @@ function openGarage(back) {
     { label: 'FÄRG', value: () => '', swatch: () => (owned() ? css(g().color) : null), dis: () => !owned(), left: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + colorList.length - 1 + (i < 0 ? 1 : 0)) % colorList.length]; persist(); }, right: () => { const i = colorList.indexOf(g().color); g().color = colorList[(i + 1) % colorList.length]; persist(); } },
     {
       label: 'LACK', dis: () => !owned(),
-      value: () => PATTERNS[pat].name.toUpperCase() + (owned() && !harLack(pat) ? (PATTERNS[pat].stj ? '  ' + tr(`${stjLackKrav(pat)} STJÄRNOR`) : '  ' + PATTERNS[pat].price + ' KR') : ''),
+      value: () => PATTERNS[pat].name.toUpperCase() + (owned() && !harLack(pat) ? (PATTERNS[pat].rival ? '  RIVAL' : PATTERNS[pat].stj ? '  ' + tr(`${stjLackKrav(pat)} STJÄRNOR`) : '  ' + PATTERNS[pat].price + ' KR') : ''),
       left: () => { const i = PATTERN_ORDER.indexOf(pat); pat = PATTERN_ORDER[(i + PATTERN_ORDER.length - 1) % PATTERN_ORDER.length]; if (harLack(pat)) { g().pattern = pat; persist(); } },
       right: () => { const i = PATTERN_ORDER.indexOf(pat); pat = PATTERN_ORDER[(i + 1) % PATTERN_ORDER.length]; if (harLack(pat)) { g().pattern = pat; persist(); } },
-      ok: () => { if (harLack(pat)) return; if (PATTERNS[pat].stj) { sfx('deny'); toast(`LÅS UPP MED ${stjLackKrav(pat)} STJÄRNOR`, GRAD.gold); return; } if (pay(PATTERNS[pat].price)) { g().patterns.push(pat); g().pattern = pat; persist(); kollaMars(); } },
+      ok: () => { if (harLack(pat)) return; if (PATTERNS[pat].rival) { sfx('deny'); toast('SLÅ RIVALEN I ETT GP FÖR ATT LÅSA UPP', GRAD.gold); return; } if (PATTERNS[pat].stj) { sfx('deny'); toast(`LÅS UPP MED ${stjLackKrav(pat)} STJÄRNOR`, GRAD.gold); return; } if (pay(PATTERNS[pat].price)) { g().patterns.push(pat); g().pattern = pat; persist(); kollaMars(); } },
       info: () => {
+        if (PATTERNS[pat].rival) return harLack(pat) ? 'UPPLÅST – PÅ ALLA BILAR' : 'SLÅ RIVALEN I ETT GP FÖR ATT LÅSA UPP';
         if (PATTERNS[pat].stj) return [harLack(pat) ? 'UPPLÅST MED STJÄRNOR – PÅ ALLA BILAR' : `LÅS UPP MED ${stjLackKrav(pat)} STJÄRNOR`, `STJÄRNOR ${stjTotalt()}/${STJ_MAX} · VINN, UPPDRAG OCH TID PÅ VARJE BANA`];
         const a = owned() && !harLack(pat) ? `KÖP LACKEN FÖR ${PATTERNS[pat].price} KR (ENTER)` : 'BLÄDDRA MED VÄNSTER/HÖGER'; return PATTERNS[pat].mars ? [a, save.marsSamling ? 'MARSSAMLINGEN KLAR' : `MARSSAMLINGEN ${marsHar().length}/${MARS_PATTERNS.length} · ALLA FYRA = ${MARS_BONUS} GULD`] : a;
       },
@@ -914,6 +915,7 @@ function showResults() {
     if (P.bestLap && (!save.records[cfg.track] || P.bestLap < save.records[cfg.track])) save.records[cfg.track] = P.bestLap;
     if (cfg.champ && save.champ) {
       const ch = save.champ;
+      if (ch.rival) { const rp = rivalPlats(R); res.rival = { namn: ch.rival, fore: rp < res.place, txt: RIVAL_HAN[(ch.race || 0) % RIVAL_HAN.length] }; }
       R.finishOrder.forEach((c, k) => { ch.pts[c.isPlayer ? 'Du' : c.name] += POINTS[k] || 0; });
       ch.grid = [...R.finishOrder].reverse().map((c) => (c.isPlayer ? 'Du' : c.name));
       ch.race++;
@@ -923,6 +925,7 @@ function showResults() {
         const place = order.findIndex(([n]) => n === 'Du') + 1;
         res.champEnd = { cup, order, place };
         if (cup.id === GPS[0].id) st8en('gp1_klar');
+        res.champEnd.rival = rivalSlut(cup, order, place);
         const bonus = GP_BONUS[place - 1] || 0;
         res.champEnd.bonus = Math.round(bonus * cup.prize);
         save.money += res.champEnd.bonus;
@@ -970,7 +973,7 @@ function drawResults(t) {
     if (res.cfg.weekly) drawText(ctx, res.weeklyPlace ? `VECKANS GP: ${ordinal(res.weeklyPlace)} BLAND DINA VÄNNER` : 'VECKANS GP: TIDEN SKICKAS…', VW / 2, 154, { color: 0xffe080, align: 'c' });
   } else {
     const tip = resTips(res), dub = resDubbla(res);
-    const sh = res.stj ? 11 : 0, extra = (res.bonus ? res.bonus.length : 0) * 9 + 10 + sh + (tip ? 11 : 0) + (dub ? 11 : 0);
+    const rh = res.rival ? 11 : 0, sh = (res.stj ? 11 : 0) + rh, extra = (res.bonus ? res.bonus.length : 0) * 9 + 10 + sh + (tip ? 11 : 0) + (dub ? 11 : 0);
     // u3: raderna krymper hellre än att panelen går in i knapparna längst ner
     const RH = Math.max(9, Math.min(12, Math.floor((resBtnTop() - 6 - 10 - 44 - 52 - extra) / Math.max(1, res.rows.length))));
     const H = 44 + res.rows.length * RH + 52 + extra;
@@ -1002,7 +1005,8 @@ function drawResults(t) {
     drawText(ctx, `+${fmtKr(vis)} KR   ·   I KASSAN ${fmtKr(save.money - res.money + vis)} KR`, VW / 2, yb + 2, { big: true, grad: GRAD.gold, align: 'c' });
     drawText(ctx, `KUNGAPASSET +${res.xp || 0} XP${res.levels && res.levels.length ? '  ·  NIVÅ ' + res.levels[res.levels.length - 1] + '!' : ''}${res.challenge ? '  ·  DAGENS UTMANING KLAR! +1 000 KR +5 GULD' : ''}`, VW / 2, yb + 16, { color: res.challenge ? 0x7ae06a : 0xd8d4e8, align: 'c' });
     drawText(ctx, `UTSLAGNA BILAR: ${res.kills || 0}   ÖVERKÖRDA DJUR: ${res.roadkill || 0}`, VW / 2, yb + 26, { color: 0x9a94b0, align: 'c' });
-    if (sh) drawStjRad(t, X, W, yb + 35);
+    if (res.stj) drawStjRad(t, X, W, yb + 35);
+    if (rh) { const yr = yb + 35 + (res.stj ? 11 : 0), r = res.rival; drawText(ctx, r.fore ? `${r.namn.toUpperCase()}: «${tr(r.txt)}»` : `DU LÅG FÖRE RIVALEN ${r.namn.toUpperCase()}!`, VW / 2, yr + 1, { color: r.fore ? 0xff8a70 : 0x7ae06a, align: 'c' }); }
     if (tip) { rrect(ctx, X + 10, yb + 35 + sh, W - 20, 10, '#2a2448', 3); drawText(ctx, tip, VW / 2, yb + 37 + sh, { color: 0xffe080, align: 'c' }); }
     if (dub) { const yd = yb + 35 + sh + (tip ? 11 : 0); rrect(ctx, X + 10, yd, W - 20, 10, '#5a3a08', 3); drawText(ctx, dub, VW / 2, yd + 2, { color: 0xffd040, align: 'c' }); }
   }
@@ -1014,14 +1018,16 @@ function drawStandings(t, X, W) {
   const ce = res.champEnd;
   const order = ce ? ce.order : Object.entries(ch.pts).sort((a, b) => b[1] - a[1]);
   const cup = ce ? ce.cup : gpById(ch.cup);
-  const RH = Math.max(9, Math.min(12, Math.floor((resBtnTop() - 6 - 14 - 40 - (ce ? 56 : 10)) / Math.max(1, order.length))));
-  panel(ctx, X, 14, W, 40 + order.length * RH + (ce ? 56 : 10));
+  const rv = ce ? ce.rival : null, rivN = ce ? rv?.namn : ch?.rival, eh = (ce ? 56 : 10) + (rv ? 10 : 0);
+  const RH = Math.max(9, Math.min(12, Math.floor((resBtnTop() - 6 - 14 - 40 - eh) / Math.max(1, order.length))));
+  panel(ctx, X, 14, W, 40 + order.length * RH + eh);
   drawText(ctx, cup.name + (ce ? ' – SLUTSTÄLLNING' : ' – STÄLLNING'), VW / 2, 22, { big: true, grad: GRAD.gold, align: 'c' });
   order.forEach(([n, p], k) => {
     const y = 40 + k * RH, me = n === 'Du';
     if (me) { ctx.fillStyle = 'rgba(200,38,46,0.7)'; ctx.fillRect(X + 4, y - 3, W - 8, RH - 1); }
     drawText(ctx, ordinal(k + 1), X + 10, y, { color: k === 0 ? 0xffd040 : 0xffffff });
-    drawText(ctx, me ? 'DU' : n.toUpperCase(), X + 34, y, { color: 0xffffff });
+    const nw = drawText(ctx, me ? 'DU' : n.toUpperCase(), X + 34, y, { color: 0xffffff });
+    if (!me && n === rivN) drawText(ctx, 'RIVAL', X + 40 + nw, y, { color: 0xff8a70 });
     drawText(ctx, p + ' P', X + W - 10, y, { color: 0xffe080, align: 'r' });
   });
   if (ce) {
@@ -1033,6 +1039,7 @@ function drawStandings(t, X, W) {
     else if (ce.carCash) drawText(ctx, `DU HADE REDAN ${CARS[ce.cup.car].name.toUpperCase()}: +${fmtKr(ce.carCash)} KR`, VW / 2, y + 32, { color: 0x7ae06a, align: 'c' });
     else if (ce.place > 1 && !gpWon(gpIndex(ce.cup.id))) drawText(ctx, `VINN FÖR ATT FÅ ${CARS[ce.cup.car].name.toUpperCase()}`, VW / 2, y + 32, { color: 0xd8d4e8, align: 'c' });
     if (ce.opened) drawText(ctx, `${ce.opened} ÄR ÖPPET!`, VW / 2, y + 42, { color: 0xffe080, align: 'c' });
+    if (rv) drawText(ctx, rv.slog ? [tr(`DU SLOG RIVALEN ${rv.namn.toUpperCase()}!`), rv.guld ? tr(`+${rv.guld} GULD`) : '', rv.lack ? tr('NY LACK: RACERRAND!') : ''].filter(Boolean).join(' · ') : `${rv.namn.toUpperCase()}: «${tr('JAG ÄR KUNGEN HÄR!')}»`, VW / 2, y + 52, { color: rv.slog ? 0x7ae06a : 0xff8a70, align: 'c' });
   }
   drawResBtns(t, resKnappar(res));
 }
@@ -1108,6 +1115,43 @@ async function delaSeger(res) {
   if (r === 'kopierad') toast('LÄNKEN ÄR KOPIERAD', GRAD.green);
   st8('dela_seger:text');
 }
+// ---------- s4: rivalen i varje GP – en namngiven förare med egen bil som utmanar och hånar dig ----------
+// Rivalen är cupens skickligaste datorförare (lite vassare än förut). Slår du rivalen i GP:ts slutställning får du
+// 10 guld första gången per GP, och första rivalen du slår låser upp lacken Racerrand på alla bilar.
+const RIVALER = {
+  gp1: ['Snabb-Sixten', 'komet', 0x2f8fe0, 'blixtar'], gp2: ['Grus-Greta', 'buffel', 0xe07a1c, 'kamo'],
+  gp3: ['Kaktus-Kalle', 'buffel', 0x4aa83a, 'prickar'], gp4: ['Hamn-Hampus', 'muskel', 0x1c3a8a, 'rutor'],
+  gp5: ['Palm-Petra', 'muskel', 0x1cb8a8, 'tiger'], gp6: ['Fjäll-Frida', 'monstret', 0xe8eef4, 'blixtar'],
+  gp7: ['Lava-Lasse', 'svavaren', 0xe0401c, 'flammor'], gp8: ['Natt-Nora', 'raket', 0x5a2a9a, 'stjarnor'],
+  gp9: ['Måne-Mats', 'formeln', 0xb8bcc8, 'kratrar'], gp10: ['Ring-Rut', 'formeln', 0xf2c21c, 'rutor'],
+  gp11: ['Kaos-Kurt', 'pansarvagn', 0x6a7a3a, 'kamo'], gp12: ['Baron Kurva', 'formeln', 0x8a1c2a, 'flammor'],
+  gp13: ['Mars-Maja', 'raket', 0xc85a2a, 'stoftstorm'], gp14: ['Röd-Rolf', 'formeln', 0xa81c1c, 'kretskort'],
+};
+const RIVAL_GULD = 10;
+const RIVAL_START = ['DU HAR INGEN CHANS!', 'SES I MÅL – BAKOM MIG!', 'MIN BIL ÄR SNABBARE ÄN DIN!', 'NU AVGÖR VI DET!'];
+const RIVAL_HAN = ['FÖR LÅNGSAMT!', 'VAR DET ALLT?', 'TRÄNA LITE TILL!', 'BÄTTRE LYCKA NÄSTA GÅNG!'];
+function rivalGor(cup, opp) {
+  const r = RIVALER[cup.id]; if (!r || !opp.length) return null;
+  const o = opp[opp.length - 1];
+  Object.assign(o, { name: r[0], carId: r[1], color: r[2], pattern: r[3], skill: Math.min(1, cup.skill[1] + 0.04), rival: true });
+  o.upg = { ...o.upg, motor: Math.min(4, (o.upg?.motor || 0) + 1) };
+  return r[0];
+}
+const rivalNamn = () => save.champ?.rival || null;
+function rivalPlats(R) { const n = rivalNamn(); if (!n) return 0; const i = R.finishOrder.findIndex((c) => !c.isPlayer && c.name === n); return i < 0 ? 99 : i + 1; }
+// GP:ts slut: slog du rivalen i ställningen?
+function rivalSlut(cup, order, place) {
+  const n = rivalNamn(); if (!n) return null;
+  const rp = order.findIndex(([x]) => x === n) + 1, slog = place < rp;
+  const out = { namn: n, slog, guld: 0, lack: null };
+  if (slog) {
+    st8('rival_slagen:' + cup.id);
+    save.rivaler = save.rivaler || {};
+    if (!save.rivaler[cup.id]) { save.rivaler[cup.id] = 1; out.guld = RIVAL_GULD; addGuld(RIVAL_GULD); }
+    if (!stjLackHar('racerrand')) { save.stjLack = [...(save.stjLack || []), 'racerrand']; out.lack = 'racerrand'; }
+  } else st8('rival_forlust:' + cup.id);
+  return out;
+}
 // ---------- s1: tre stjärnor per bana – vinn, ett uppdrag och ett bästa varv under målet ----------
 // Gäller snabba lopp, cuperna och dagens utmaning (inte tidsjakt, F1 eller online). Natt räknas som samma bana,
 // baklänges är en egen bana. Varje ny stjärna ger 2 guld; vid 9, 24 och 45 stjärnor låses en lack upp på alla bilar.
@@ -1157,7 +1201,7 @@ function ritaStjarna(c, x, y, on, blink) {
 // kortet under nedräkningen: banans tre mål, de man redan tagit lyser
 function drawStjMal(t) {
   const R = G.race; if (!R || R.mode === 'attract' || !stjGaller(G.cfg)) return;
-  if (!(R.phase === 'countdown' || (R.time || 0) < 5)) return;
+  if (!(R.phase === 'countdown' || (R.raceTime || 0) < 4)) return;
   const m = stjMal(G.cfg.track), har = save.stj?.[m.id] | 0, rader = stjTexter(m);
   const w = Math.max(...rader.map((x) => tw(x))) + 26, h = 12 + rader.length * 10, x = Math.round(VW / 2 - w / 2), y = Math.round(VH * 0.6);
   panel(ctx, x, y, w, h, 'rgba(14,10,30,0.86)', '#f2c21c');
@@ -2540,6 +2584,8 @@ function frameBody(now) {
     if (R.player && R.mode !== 'attract') {   // m10: pil mot vägen när bilen varit utanför banan en stund
       const Pl = R.player, ute = G.state === 'race' && R.phase === 'race' && !Pl.finished && Pl.wreckT <= 0 && !['road', 'shoulder', 'hover'].includes(Pl.surf) && Math.abs(Pl.d) > Pl.hw + 4;
       G.uteT = ute ? (G.uteT || 0) + dt : 0; R.vagPil = G.uteT > 1.2;
+      // s4: rivalen hånar dig när GO! har slocknat
+      if (!R.rivalSagt && R.raceTime > 1.5 && G.cfg?.champ && rivalNamn()) { R.rivalSagt = true; G.hud.say(`${rivalNamn().toUpperCase()}: «${tr(RIVAL_START[(save.champ.race || 0) % RIVAL_START.length])}»`, 3.5, GRAD.fire, false); }
     }
     if (G.vapen && R.player && R.player.inp[G.vapen] && R.phase === 'race' && !G.vapenKlar) { G.vapenKlar = true; st8en('vapen_lart:' + G.vapen); }
     if (R.mirror && NET.mirror) {
@@ -2663,6 +2709,6 @@ boot().catch((e) => { console.error(e); G.msg = 'FEL: ' + e.message; });
 requestAnimationFrame(frame);
 
 // testkrokar
-window.KK = { G, handle, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE, setTouch, segerBild, stjRakna, stjMal };
+window.KK = { G, handle, openFlerspel, shareInvite, FS, startRace, CUPS, save, NET, hostRoom, joinRoom, hostStart, startGP, gpGrid, gpField, lapEstimate, f1Stats, teamById, openLadder, openShop, openPass, openFriends, openWeekly, openDaily, openCode, openGarage, startChamp, preRace, makeOpponents, backToMain, V, GPS, toast, notisMenu, settingsMenu, quickMenu, SAFE, setTouch, segerBild, stjRakna, stjMal, rivalSlut };
 void onlineMenu; void SHOP_LEGENDS; void dayKey; void payGuld; void carGP; void notisApp; void CAR_ORDER;
 void THEMES; void TRACKS; void carSprite; void tw; void stopMusic; void REAR;
