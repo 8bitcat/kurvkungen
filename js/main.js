@@ -546,8 +546,9 @@ function drawHeroGP(c, r0, st) {
   // E6: «NYTT» tills spelaren har öppnat GP-stegen efter uppdateringen, och Marsveckan medan den pågår
   if (!save.sagMars) badge(c, r.x + 8 + tw('GRAND PRIX', { big: true }) + 20, r.y + 11 + d, 'NYTT', '#d83a2a');
   // u2: Mars syns på kortet tills spelaren har kört där (i dag står bara ett litet NYTT)
-  if (!handelseAktiv() && !save.cups?.gp13 && !save.cups?.gp14) { const mw = tw('NY VÄRLD: MARS · GP 13–14') + 8; rrect(c, r.x + 6, r.y + 29 + d, Math.min(mw, r.w - 12), 10, '#5a1e14', 3); drawText(c, 'NY VÄRLD: MARS · GP 13–14', r.x + 10, r.y + 32 + d, { color: 0xff9a6a }); }
-  if (handelseAktiv()) drawText(c, uppdragKlart() ? `${HANDELSE.namn} · DAGENS UPPDRAG KLART` : `${HANDELSE.namn} · VINN PÅ MARS: +${fmtKr(HANDELSE.kr)} KR`, r.x + 8, r.y + 31 + d, { color: uppdragKlart() ? 0x7ae06a : 0xff8a5a });
+  if (!handelseAktiv() && gpOpen(gpIndex('gp15')) && !save.cups?.gp15) { const vw = tw('NY VÄRLD: VINTER · GP 15–16') + 8; rrect(c, r.x + 6, r.y + 29 + d, Math.min(vw, r.w - 12), 10, '#1e3a6a', 3); drawText(c, 'NY VÄRLD: VINTER · GP 15–16', r.x + 10, r.y + 32 + d, { color: 0xa8d8ff }); }
+  else if (!handelseAktiv() && !save.cups?.gp13 && !save.cups?.gp14) { const mw = tw('NY VÄRLD: MARS · GP 13–14') + 8; rrect(c, r.x + 6, r.y + 29 + d, Math.min(mw, r.w - 12), 10, '#5a1e14', 3); drawText(c, 'NY VÄRLD: MARS · GP 13–14', r.x + 10, r.y + 32 + d, { color: 0xff9a6a }); }
+  if (handelseAktiv()) drawText(c, uppdragKlart() ? `${HANDELSE.namn} · DAGENS UPPDRAG KLART` : `${HANDELSE.namn} · VINN PÅ ${HANDELSE.varld}: +${fmtKr(HANDELSE.kr)} KR`, r.x + 8, r.y + 31 + d, { color: uppdragKlart() ? 0x7ae06a : 0xff8a5a });
   const car = g.car, own = !!save.garage[car];
   const py = r.y + Math.round(r.h * 0.5) - 18 + d;
   spinCar(car, cx, py, t, !own && !gpOpen(i));
@@ -592,7 +593,7 @@ function tab(ic, label, extra) {
 // u2/p3: BUTIK får märket ERBJUDANDE när ett erbjudande gäller som spelaren inte har sett i dag
 function erbjudandeNu() {
   if (startErbjudande()) return 'start';
-  if (handelseAktiv() && !save.kop?.marspaket) return 'marspaket';
+  if (handelseAktiv() && HANDELSE.id === 'marsveckan' && !save.kop?.marspaket) return 'marspaket';
   return null;
 }
 // p3: Startpaketet som erbjudande – en gång efter ett lopp från tredje speltillfället, i 72 timmar. Priset är detsamma;
@@ -937,7 +938,7 @@ function showResults() {
         const bonus = GP_BONUS[place - 1] || 0;
         res.champEnd.bonus = Math.round(bonus * cup.prize);
         save.money += res.champEnd.bonus;
-        const gi = gpIndex(cup.id), next = GPS[gi + 1], wasOpen = next ? gpOpen(gi + 1) : true;
+        const gi = gpIndex(cup.id), oppnaFore = GPS.map((x, k) => gpOpen(k));
         const prev = save.cups[cup.id];
         save.cups[cup.id] = { best: prev ? Math.min(prev.best, place) : place };
         if (place === 1) {
@@ -951,7 +952,8 @@ function showResults() {
           const gpAch = { gp12: 'kungens_gp', gp13: 'mars_gp', gp14: 'roda_planeten' }[cup.id];
           if (gpAch) gcAchieve(gpAch);
         }
-        if (next && !wasOpen && gpOpen(gi + 1)) res.champEnd.opened = next.name;
+        const nyOppen = GPS.find((x, k) => !oppnaFore[k] && gpOpen(k));   // s6: vintern öppnar efter Fjällets GP
+        if (nyOppen) res.champEnd.opened = nyOppen.name;
         save.champ = null;
       }
     }
@@ -1177,6 +1179,7 @@ const RIVALER = {
   gp9: ['Måne-Mats', 'formeln', 0xb8bcc8, 'kratrar'], gp10: ['Ring-Rut', 'formeln', 0xf2c21c, 'rutor'],
   gp11: ['Kaos-Kurt', 'pansarvagn', 0x6a7a3a, 'kamo'], gp12: ['Baron Kurva', 'formeln', 0x8a1c2a, 'flammor'],
   gp13: ['Mars-Maja', 'raket', 0xc85a2a, 'stoftstorm'], gp14: ['Röd-Rolf', 'formeln', 0xa81c1c, 'kretskort'],
+  gp15: ['Is-Ingrid', 'buffel', 0x9ad0f0, 'pilar'], gp16: ['Polar-Pontus', 'formeln', 0x22c890, 'blixtar'],
 };
 const RIVAL_GULD = 10;
 const RIVAL_START = ['DU HAR INGEN CHANS!', 'SES I MÅL – BAKOM MIG!', 'MIN BIL ÄR SNABBARE ÄN DIN!', 'NU AVGÖR VI DET!'];

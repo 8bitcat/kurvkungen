@@ -96,6 +96,19 @@ export const THEMES = {
     rocks: 0.55, mesa: 0.63, mesaH: 26, fill: 2.2, cut: 0.8, outside: 0xdcae96, ground: 'moon', craters: true, grav: 0.6, lamps: true,
     stone: 0x5a4246, dust: 0xd88a5a, animals: ['alien'],
   },
+  // Vinter (s6): packad snö på vägen (halare än asfalt, vagGrip), blå-vita kantstenar, gatlyktor, frusna sjöar man kan
+  // köra på (ice) och snöfall (snofall). Samma snömark och snögranar som fjället, i blåare kvällsljus.
+  vinter: {
+    name: 'Vinter',
+    grass: 0xe4ecf8, grass2: 0xf8fbff, grass3: 0xc8d4ea, dirt: 0xa09aa8, sand: 0xd8e2f0, sand2: 0xc2cee2,
+    road: 0xaebccf, line: 0xe8463a, edge: 0xf8fbff, shoulder: 0xccd6e6, curbR: 0x2a62d0, curbW: 0xf4f8ff,
+    rock: 0x6a7086, rock2: 0x8288a0, rockDk: 0x363a50, deck: 0x8e7a68,
+    water: 0x96c8e6, water2: 0xc4e8fa, waterDeep: 0x72a8d4, foam: 0xf0faff, ice: true,
+    leaf: 0x1a4636, leaf2: 0x2a6246, leafDk: 0x0c261e, trunk: 0x4a3428,
+    hillAmp: 12, detAmp: 3, cliffShore: 0.4, beach: 26, forest: 0.5, treeDensity: 0.62, trees: ['snogran', 'snogran', 'snogran', 'gran'],
+    rocks: 0.3, fill: 2.0, cut: 0.7, outside: 0xe4ecf8, ground: 'snow', lamps: true, vagGrip: 0.86, snofall: true,
+    animals: ['ren', 'ren', 'hare', 'rav', 'hare'],
+  },
 };
 
 export const TRACKS = {
@@ -233,6 +246,17 @@ export const TRACKS = {
     lakes: [], rivers: [],
   },
 };
+// ---------- Vinter (s6): tre banor, spegelvända former av befintliga banor (säker geometri) med egen terräng ----------
+const spegel = (d, o) => ({
+  ...d, ...o, theme: 'vinter',
+  points: d.points.map(([x, y, z, e]) => (e ? [2048 - x, y, z, e] : [2048 - x, y, z])),
+  lakes: (o.lakes || d.lakes || []).map((l) => ({ ...l, x: 2048 - l.x, rot: -(l.rot || 0) })),
+  rivers: (o.rivers || d.rivers || []).map((r) => ({ ...r, pts: r.pts.map(([x, y]) => [2048 - x, y]) })),
+});
+TRACKS.snoby = spegel(TRACKS.hostgarden, { id: 'snoby', name: 'Snöbyn', seed: 307 });
+TRACKS.isjon = spegel(TRACKS.sjoviken, { id: 'isjon', name: 'Isjön', seed: 311 });
+TRACKS.norrsken = spegel(TRACKS.manbasen, { id: 'norrsken', name: 'Norrskensleden', seed: 317, lakes: [{ x: 1080, y: 1050, rx: 300, ry: 200, rot: 0.2 }] });
+export const VINTER_BANOR = ['snoby', 'isjon', 'norrsken'];
 // Varje bana finns även baklänges och på natten (samma terräng)
 for (const id of Object.keys(TRACKS)) {
   const t = TRACKS[id];
@@ -322,7 +346,7 @@ for (const id of Object.keys(GP_TRACKS)) {
   TRACKS[id + '_n'] = { ...GP_TRACKS[id], id: id + '_n', base: id, night: true };
 }
 export const GP_ORDER = ['kungsringen', 'okenringen', 'hamnslingan', 'fjallringen', 'hostringen', 'palmringen'];
-export const BASE_TRACKS = ['sjoviken', 'kanjonen', 'fjallet', 'hostgarden', 'hamnstaden', 'palmon', 'vulkanen', 'manbasen', 'marsbasen', 'rodakanjonen', 'olympus'];
+export const BASE_TRACKS = ['sjoviken', 'kanjonen', 'fjallet', 'hostgarden', 'hamnstaden', 'palmon', 'vulkanen', 'manbasen', 'marsbasen', 'rodakanjonen', 'olympus', 'snoby', 'isjon', 'norrsken'];
 export const TRACK_ORDER = BASE_TRACKS.flatMap((b) => [b, b + '_r', b + '_n', b + '_r_n']);
 export const trackName = (id) => {
   const t = TRACKS[id], base = TRACKS[t.base || id];

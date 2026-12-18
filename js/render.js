@@ -180,6 +180,7 @@ export function drawRace(ctx, R, cam, vw, vh, t) {
     }
     drawText(ctx, 'VÄGEN', Math.round(ox + dx * 24), Math.round(oy + dy * 24) - 3, { color: 0xfff2a0, align: 'c' });
   }
+  if (th.snofall) drawSno(ctx, vw, vh, t, x0, y0);   // s6: snöfall i vintervärlden
   return { x0, y0 };
 }
 
@@ -244,6 +245,17 @@ function silhuett(spr) {
   const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff2a0'; g.fillRect(0, 0, c.width, c.height);
   silCache.set(src, c);
   return c;
+}
+// s6: snöflingor i två lager (stora närmare, långsamma små längre bort), följer kameran lite så att de ligger i världen
+function drawSno(ctx, vw, vh, t, x0, y0) {
+  for (let k = 0; k < 170; k++) {
+    const nara = k % 3 === 0, h1 = Math.sin(k * 12.9898) * 43758.5453, h2 = Math.sin(k * 78.233) * 24634.6345;
+    const fx = h1 - Math.floor(h1), fy = h2 - Math.floor(h2), par = nara ? 0.5 : 0.25;
+    const x = (((fx * (vw + 40) + Math.sin(t * 0.9 + k) * 6 - x0 * par + t * (nara ? 9 : 5)) % (vw + 40)) + vw + 40) % (vw + 40) - 20;
+    const y = (((fy * (vh + 40) + t * (nara ? 34 : 20) - y0 * par) % (vh + 40)) + vh + 40) % (vh + 40) - 20;
+    ctx.fillStyle = nara ? '#ffffff' : '#e4ecfa';
+    ctx.fillRect(Math.round(x), Math.round(y), nara ? 2 : 1, nara ? 2 : 1);
+  }
 }
 // s2: spöket – samma bil, genomskinlig, med förarens namn när det är en väns spöke
 function drawSpoke(ctx, g, P) {

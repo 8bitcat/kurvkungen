@@ -134,6 +134,7 @@ export class Car {
     const S = SURF[surf];
     const offK = surf === 'road' || surf === 'shoulder' || surf === 'hover' ? 1 : st.offroad;
     let grip = S.grip * Math.min(1.25, offK), vmaxMul = Math.min(1, S.vmax * offK);
+    if (W.th.vagGrip && (surf === 'road' || surf === 'shoulder')) grip *= st.spikeProof ? Math.min(1, W.th.vagGrip + 0.1) : W.th.vagGrip;   // s6: vintervägen är hal (spikdäck hjälper)
     if (this.f1) {
       const v = Math.abs(this.vx * Math.cos(this.ang) + this.vy * Math.sin(this.ang));
       // däcken, framvingen och smutsig luft styr hur skarpt bilen kan svänga (understyrning) och greppet

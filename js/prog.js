@@ -29,12 +29,15 @@ export const GPS = [
   // Mars (1.2): två GP efter Kungens GP, svårast i stegen
   { id: 'gp13', name: 'MARS GP', tracks: ['marsbasen', 'rodakanjonen', 'olympus'], car: 'marsrovern', prize: 5.5, skill: [0.8, 1.0], laps: 3, cars: 8, models: ['raket', 'formeln', 'monstret', 'svavaren', 'pansarvagn'], upg: 3 },
   { id: 'gp14', name: 'RÖDA PLANETENS GP', tracks: ['marsbasen_r_n', 'rodakanjonen_r', 'olympus_n', 'olympus_r'], car: 'rodaraketen', prize: 6, skill: [0.82, 1.0], laps: 4, cars: 8, models: ['formeln', 'raket', 'pansarvagn', 'svavaren', 'monstret'], upg: 3 },
+  // Vinter (s6): öppnar redan efter Fjällets GP (oppnas), så att vintern nås mitt i stegen och inte först efter Mars
+  { id: 'gp15', name: 'VINTERNS GP', tracks: ['snoby', 'isjon', 'norrsken'], car: 'isbjornen', prize: 2.6, skill: [0.5, 0.8], laps: 3, cars: 6, models: ['buffel', 'monstret', 'muskel', 'polisen', 'skolbussen'], upg: 2, oppnas: 'gp6' },
+  { id: 'gp16', name: 'NORRSKENETS GP', tracks: ['snoby_r_n', 'isjon_r', 'norrsken_n', 'norrsken_r'], car: 'norrskenet', prize: 3.4, skill: [0.6, 0.9], laps: 3, cars: 7, models: ['raket', 'monstret', 'svavaren', 'muskel', 'buffel'], upg: 2, oppnas: 'gp15' },
 ];
 export const gpById = (id) => GPS.find((g) => g.id === id);
 export const gpIndex = (id) => GPS.findIndex((g) => g.id === id);
 export const gpDone = (i) => !!save.cups[GPS[i].id];
 export const gpWon = (i) => save.cups[GPS[i].id]?.best === 1;
-export const gpOpen = (i) => i === 0 || (save.cups[GPS[i - 1].id]?.best ?? 99) <= 3;
+export const gpOpen = (i) => i === 0 || (save.cups[GPS[i].oppnas || GPS[i - 1].id]?.best ?? 99) <= 3;
 export const nextGP = () => { const i = GPS.findIndex((g, k) => gpOpen(k) && !gpWon(k)); return i < 0 ? GPS.length - 1 : i; };
 export const GP_BONUS = [2000, 1000, 500];
 
@@ -44,6 +47,9 @@ export const LEGENDS = {
   kronan: { base: 'raket', name: 'Kronan', color: 0xffcc33, pattern: 'blixtar', neon: true, how: 'gp', desc: 'Kurvkungens guldbil. Bara för den som vinner Kungens GP.' },
   marsrovern: { base: 'monstret', name: 'Marsrovern', color: 0xb8482a, pattern: 'rutor', neon: false, how: 'gp', desc: 'Roströd rover med stora hjul. Bara för den som vinner Mars GP.' },
   rodaraketen: { base: 'raket', name: 'Röda raketen', color: 0xc01e26, pattern: 'blixtar', neon: true, how: 'gp', desc: 'Raketen från den röda planeten. Bara för den som vinner Röda planetens GP.' },
+  // s6: vinterns bilar
+  isbjornen: { base: 'buffel', name: 'Isbjörnen', color: 0xeef4fa, pattern: 'pilar', neon: false, how: 'gp', desc: 'Vit pickup som biter i isen. Bara för den som vinner Vinterns GP.' },
+  norrskenet: { base: 'komet', name: 'Norrskenet', color: 0x22c890, pattern: 'blixtar', neon: true, how: 'gp', desc: 'Kupén som lyser som norrskenet. Bara för den som vinner Norrskenets GP.' },
   // 1.2 (E2): Stjärnbussen ingår i Marspaketet (butiken), Dammstormen köps för guld
   stjarnbussen: { base: 'skolbussen', name: 'Stjärnbussen', color: 0x23306e, pattern: 'stjarnor', neon: true, how: 'kop', desc: 'Skolbussen under stjärnhimlen. Ingår i Marspaketet.' },
   dammstormen: { base: 'buffel', name: 'Dammstormen', color: 0xc8662a, pattern: 'stoftstorm', neon: false, guld: 750, desc: 'Bufflen som kör rakt genom stoftstormen.' },
